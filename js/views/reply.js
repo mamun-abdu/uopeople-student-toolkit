@@ -57,7 +57,7 @@ export async function render(el) {
       }).join("");
   }
   function draw() {
-    el.innerHTML = '<div class="note">' + icon("shield-check", { size: 16 }) + " Reply Guide never writes or rewrites anything. It only checks structure, so your post stays your own work. Your draft stays on this device.</div>" +
+    el.innerHTML = '<div class="note">' + icon("shield-check", { size: 16 }) + " This checklist never writes or rewrites anything. It only checks structure, so your post stays your own work. Your draft stays on this device.</div>" +
       '<div class="grid g2"><div class="card"><div class="field"><div class="seg" role="group" aria-label="Type of post">' + Object.entries(MODES).map(([k, v]) => '<button type="button" data-mode="' + k + '" aria-pressed="' + (st.mode === k) + '">' + v.label + "</button>").join("") + "</div></div>" +
       '<div class="field"><label for="tg">Word target <span class="hint">check your instructions</span></label><input id="tg" type="number" min="0" step="10" value="' + esc(st.target[st.mode]) + '" style="max-width:140px"></div>' +
       '<label for="tx">Your draft <span class="hint">optional: paste it to auto-check the items with a marker</span></label><textarea id="tx" style="min-height:280px" placeholder="Paste your draft here, including the References section">' + esc(st.text) + "</textarea></div>" +

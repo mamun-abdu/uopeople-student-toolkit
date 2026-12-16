@@ -13,7 +13,8 @@ test("service worker precaches only files that exist", () => {
 
 test("every tool view exists and exports render", () => {
   const views = [...read("js/app.js").matchAll(/import\("\.\/(views\/[\w-]+\.js)"\)/g)].map((m) => m[1]);
-  assert.ok(views.length >= 15);
+  assert.ok(views.length >= 12);
+  for (const v of ["views/apacheck.js", "views/lists.js"]) for (const m of read("js/" + v).matchAll(/from "\.\/([\w-]+\.js)"/g)) assert.match(read("js/views/" + m[1]), /export async function render\(/, m[1]);
   for (const v of views) assert.match(read("js/" + v), /export async function render\(/, v);
 });
 

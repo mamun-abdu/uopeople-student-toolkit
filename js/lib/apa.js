@@ -401,7 +401,7 @@ export function checkApa(body, refsText, { now = new Date() } = {}) {
   }
 
   // Reference list.
-  for (let i = 1; i < refs.length; i++) if (refs[i].year && refs[i - 1].year && sortKey(refs[i].ref) < sortKey(refs[i - 1].ref)) { add("error", "order", "References are not in alphabetical order: \"" + short(refs[i].ref, 40) + "\" should come before \"" + short(refs[i - 1].ref, 40) + "\".", "Sort by the first author's surname (letter by letter). Ref Tidy can do it for you."); break; }
+  for (let i = 1; i < refs.length; i++) if (refs[i].year && refs[i - 1].year && sortKey(refs[i].ref) < sortKey(refs[i - 1].ref)) { add("error", "order", "References are not in alphabetical order: \"" + short(refs[i].ref, 40) + "\" should come before \"" + short(refs[i - 1].ref, 40) + "\".", "Sort by the first author's surname (letter by letter). The Tidy tab can sort it for you."); break; }
   let noLink = 0;
   for (const r of refs) {
     if (!r.year) { add("error", "year", "No date in parentheses after the author: " + short(r.ref), "Use (2020), (2020, March 5), (n.d.) or (in press)."); continue; }

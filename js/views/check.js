@@ -19,7 +19,9 @@ export async function render(el) {
     const order = { error: 0, warn: 1, info: 2 };
     issues.sort((a, b) => order[a.level] - order[b.level]);
     const n = issues.filter((i) => i.level !== "info").length;
-    el.querySelector("#count").textContent = n ? n + " to review" : "no problems found";
+    const empty = !st.body.trim() && !st.refs.trim();
+    el.querySelector("#count").textContent = empty ? "" : n ? n + " to review" : "no problems found";
+    el.querySelector("#count").hidden = empty;
     el.querySelector("#count").className = "badge " + (n ? "warn" : "ok");
     el.querySelector("#res").innerHTML = (!st.body.trim() && !st.refs.trim()) ? '<p class="muted">Paste your text and references to start.</p>' : issues.map((i) => '<div class="issue">' + icon[i.level] + "<div><p>" + esc(i.message) + "</p>" + (i.fix ? '<p class="fix">' + esc(i.fix) + "</p>" : "") + "</div></div>").join("");
   };
