@@ -1,0 +1,26 @@
+name: Bug report
+description: Something is broken or calculates the wrong result
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Which tool?
+      placeholder: e.g. Degree Planner, APA Checker
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: e.g. Android, Chrome 131
+  - type: markdown
+    attributes:
+      value: Please do not paste personal data, grades with your name, or your student ID.
