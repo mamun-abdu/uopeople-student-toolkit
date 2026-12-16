@@ -3,6 +3,7 @@ import { esc, loadData, seg, fmt, sourceNote, toast } from "../ui.js";
 import { assignSlots, creditSummary, openRequirements, scheduleTerms, termLabel, transferMatches, slotLabel, isTaken, programCourses } from "../lib/planner.js";
 import { termStatus } from "../lib/deadlines.js";
 import { encodePlan } from "../lib/share.js";
+import { openShareCard } from "./sharecard.js";
 
 const DEF = { programId: "bs-cs", statuses: {}, custom: [], perTerm: 2, breaks: "", start: null, feeOverride: null };
 
@@ -71,7 +72,7 @@ export async function render(el) {
       "</div>" +
       '<div class="card" style="margin-top:16px"><div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Degree progress"><span style="width:' + pct + '%"></span></div><p class="small muted" style="margin:6px 0 0">' + pct + "% of " + esc(program.name) + " (" + open.length + " courses to go)</p></div>" +
 
-      '<div class="card"><div class="sect" style="margin:0 0 12px"><h2>Term-by-term plan</h2><span class="inline no-print"><button class="btn small" id="sharePlan" type="button">Share plan link</button><button class="btn small" id="printPlan" type="button">Print or save as PDF</button></span></div><p class="print-only small">Termwise degree plan, printed ' + esc(new Date().toLocaleDateString()) + '. Unofficial; confirm with your Program Advisor.</p>' +
+      '<div class="card"><div class="sect" style="margin:0 0 12px"><h2>Term-by-term plan</h2><span class="inline no-print"><button class="btn small" id="shareCard" type="button">Share my progress</button><button class="btn small" id="sharePlan" type="button">Share plan link</button><button class="btn small" id="printPlan" type="button">Print or save as PDF</button></span></div><p class="print-only small">Termwise degree plan, printed ' + esc(new Date().toLocaleDateString()) + '. Unofficial; confirm with your Program Advisor.</p>' +
         (plan.warnings.length ? '<div class="note warn">' + plan.warnings.map(esc).join("<br>") + "</div>" : "") +
         '<div class="terms">' + plan.terms.map((t) => { const l = lbl(t.offset); const k = knownTerm(l); return '<div class="term"><h3><span>' + esc(l.label) + "</span>" + (k ? '<span class="badge">' + esc(k.start) + "</span>" : "") + "</h3>" + (t.break ? '<p class="muted small">Break term</p>' : "<ul>" + t.items.map((it) => "<li>" + (it.code ? "<b class=mono>" + esc(it.code) + "</b> " + esc(C[it.code]?.title || "") + (it.slot.group && it.slot.group !== "major" ? ' <span class="small muted">(' + esc(slotLabel(it.slot, D.genEd)) + ", or another option)</span>" : it.slot.group === "major" ? ' <span class="small muted">(major elective)</span>' : "") : '<span class="muted">General elective (any course)</span>') + "</li>").join("") + "</ul>") + "</div>"; }).join("") + "</div>" +
         (plan.terms.length ? "" : '<p>All requirements are covered. Nice work: you’re on the home stretch.</p>') +
@@ -106,6 +107,20 @@ export async function render(el) {
     if (e.target.closest && e.target.closest("#sharePlan")) {
       const url = location.origin + location.pathname + "#/plan/" + (await encodePlan(st));
       try { await navigator.clipboard.writeText(url); toast("Link copied. It holds only your program and course statuses."); } catch { prompt("Copy this link", url); }
+      return;
+    }
+    if (e.target.closest && e.target.closest("#shareCard")) {
+      openShareCard(() => {
+        const program = D.programs.programs.find((p) => p.id === st.programId) || D.programs.programs[0];
+        const custom = st.custom || [];
+        const sum = creditSummary(assignSlots(program, D.genEd, st.statuses, custom), C, st.statuses, custom, program);
+        const taken = new Set(Object.keys(st.statuses).filter((k) => isTaken(st.statuses[k]))); custom.forEach((c) => isTaken(c.status) && taken.add(c.code));
+        const breaks = String(st.breaks || "").split(/[ ,]+/).map(Number).filter((n) => n > 0).map((n) => n - 1);
+        const plan = scheduleTerms(openRequirements(assignSlots(program, D.genEd, st.statuses, custom), {}, st.statuses), programCourses(C, program), taken, { perTerm: st.perTerm, breaks });
+        const last = plan.terms.length ? termLabel(st.start.year, st.start.term, plan.terms.length - 1).label : null;
+        const g = store.get("cgpa", null);
+        return { program: program.name, earned: sum.earned + sum.progress, total: sum.total, pct: Math.min(100, Math.round(((sum.earned + sum.progress) / sum.total) * 100)), finalTerm: last, gpa: g && g.cgpa !== "" && !isNaN(+g.cgpa) ? (+g.cgpa).toFixed(2) : "" };
+      });
       return;
     }
     if (e.target.closest && e.target.closest("#printPlan")) { window.print(); return; }
