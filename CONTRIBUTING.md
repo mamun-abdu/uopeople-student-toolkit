@@ -1,6 +1,8 @@
 # Contributing
 
-Thanks for helping UoPeople students! Everyone is welcome: first-time contributors, CS students, and students from other programs who spot a wrong course or date.
+Thanks for stopping by! You don't need to be a programmer to help. If you notice a wrong course, date or typo, that's already a useful contribution, and first-time contributors are very welcome.
+
+Not sure where to start? Have a look at the [good first issues](https://github.com/mamun-abdu/uopeople-student-toolkit/labels/good%20first%20issue), or ask in [Discussions](https://github.com/mamun-abdu/uopeople-student-toolkit/discussions).
 
 By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -8,7 +10,7 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 1. **Never guess university data.** Every course, rule, fee or date must come from an official UoPeople source (the catalog PDF at catalog.uopeople.edu, uopeople.edu, or official UoPeople guides). Put the link in your pull request.
 2. **Academic integrity first.** Features may help with planning, organising and formatting. They must never write, rewrite or answer coursework.
-3. **Privacy.** No trackers, no analytics, no accounts. Student data stays in localStorage.
+3. **Privacy.** No accounts, and no tracking turned on by default. Student data stays in localStorage.
 4. **Keep it light.** Plain HTML, CSS and ES modules, with no framework and no build step.
 
 ## Updating course data (most valuable contribution)
