@@ -41,6 +41,23 @@ export const TOOLS = [
     lede: "Someone shared their degree plan with you.", load: () => import("./views/shared.js") },
 ];
 // Old links keep working.
+const NOT_FOUND = { group: "Termwise", id: "404", ico: "circle-alert", title: "Page not found", hidden: true,
+  lede: "That page isn't here, but these are.", load: async () => ({ render(el) {
+    el.innerHTML = '<div class="card nf"><p class="nf-code" aria-hidden="true">404</p><p>The link may be old or mistyped. Try one of these instead:</p><div class="inline" style="flex-wrap:wrap">' +
+      [["", "Home"], ["planner", "Degree Planner"], ["grades", "Grade Calculator"], ["cite", "APA Citation Generator"], ["deadlines", "Deadline Clock"]].map(([i, t]) => '<a class="btn' + (i ? "" : " primary") + '" href="#/' + i + '">' + t + "</a>").join("") +
+      '</div><p class="small muted" style="margin-top:12px">Or press <span class="kbd">Ctrl K</span> to search every tool. <a href="#/about">Report a broken link</a>.</p></div>';
+  } }) };
+
+const CHANGES = [
+  ["Progress card", "Share a picture of your degree progress from the Degree Planner."],
+  ["Graduation countdown", "Home shows the terms and weeks left, and celebrates milestones."],
+  ["New look", "A paper-and-ink design with a warmer, calmer feel."],
+  ["All programs", "Health Science, A.S. Business Administration and General Studies joined the planner."],
+  ["Course Directory", "Search every course and see its prerequisites and programs."],
+  ["Share plan link", "Send your degree plan as a read-only link."],
+  ["Study Timer & Notes", "Session log and totals; notes with search, tags and Markdown."],
+];
+
 const ALIASES = { refs: "check", reply: "lists", checklists: "lists" };
 
 function renderNav(active) {
@@ -64,7 +81,9 @@ async function route() {
   let [id, ...rest] = path.split("/");
   const arg = rest.join("/");
   if (ALIASES[id]) { id = ALIASES[id]; history.replaceState(null, "", "#/" + id); }
-  const tool = TOOLS.find((t) => t.id === id) || TOOLS[0];
+  const found = TOOLS.find((t) => t.id === id);
+  const missing = !found && id !== "";
+  const tool = missing ? NOT_FOUND : found || TOOLS[0];
   renderNav(tool.hidden ? "planner" : tool.id);
   closeMenu();
   if (typeof cleanup === "function") { try { cleanup(); } catch {} }
@@ -137,6 +156,26 @@ document.addEventListener("keydown", (e) => {
 
 window.addEventListener("hashchange", route);
 route();
+
+// "What's new" popover in the footer, with a dot until it has been opened for this version.
+const WHATS_NEW = "3.2";
+const foot = document.querySelector("footer p:last-child");
+if (foot) {
+  const fresh = store.get("whatsnew:seen", "") !== WHATS_NEW;
+  foot.insertAdjacentHTML("afterbegin", '<button class="linkbtn" id="whatsNew" type="button" aria-expanded="false" aria-controls="whatsNewBox">What\'s new' + (fresh ? '<span class="dot" aria-label="(new)"></span>' : "") + '</button> · <button class="linkbtn" id="keysBtn" type="button" aria-expanded="false" aria-controls="keysBox">Keyboard shortcuts</button> · ');
+  foot.insertAdjacentHTML("beforebegin", '<div class="pop" id="whatsNewBox" role="dialog" aria-label="What\'s new in Termwise" hidden><h2>What\'s new</h2><ul>' + CHANGES.map(([t, d]) => "<li><b>" + esc(t) + "</b> " + esc(d) + "</li>").join("") + '</ul></div>' +
+    '<div class="pop" id="keysBox" role="dialog" aria-label="Keyboard shortcuts" hidden><h2>Keyboard shortcuts</h2><dl><dt><span class="kbd">Ctrl K</span> or <span class="kbd">/</span></dt><dd>Find a tool</dd><dt><span class="kbd">↑</span> <span class="kbd">↓</span></dt><dd>Move through results</dd><dt><span class="kbd">Enter</span></dt><dd>Open the selected tool</dd><dt><span class="kbd">Esc</span></dt><dd>Close a dialog or menu</dd><dt><span class="kbd">Tab</span></dt><dd>Move to the next control</dd></dl></div>');
+  const toggle = (btn, box, other) => {
+    const open = box.hidden; box.hidden = !open; other.box.hidden = true; other.btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-expanded", String(open));
+    if (open) { box.style.bottom = (innerHeight - foot.getBoundingClientRect().top + 8) + "px"; box.querySelector("h2").tabIndex = -1; box.querySelector("h2").focus(); }
+  };
+  const wn = $("#whatsNew"), wb = $("#whatsNewBox"), kb = $("#keysBtn"), kbox = $("#keysBox");
+  wn.addEventListener("click", () => { toggle(wn, wb, { btn: kb, box: kbox }); store.set("whatsnew:seen", WHATS_NEW); wn.querySelector(".dot")?.remove(); });
+  kb.addEventListener("click", () => toggle(kb, kbox, { btn: wn, box: wb }));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { wb.hidden = true; kbox.hidden = true; wn.setAttribute("aria-expanded", "false"); kb.setAttribute("aria-expanded", "false"); } });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".pop") && !e.target.closest(".linkbtn")) { wb.hidden = true; kbox.hidden = true; } });
+}
 
 // Visit counter (GoatCounter): only when a site code is set in config.js. No cookies.
 if (GOATCOUNTER && location.protocol === "https:") {

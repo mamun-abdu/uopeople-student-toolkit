@@ -320,3 +320,28 @@ details.card>summary{cursor:pointer}
   .term{border:1px solid #999}
   a{color:inherit;text-decoration:none}
 }
+
+/* Graduation countdown, share card, milestone bits */
+.grad h2,.dates h2{font-size:1.2rem;margin:0 0 var(--s2)}
+.grad-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.miles{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.miles li{font-size:var(--t-xs);font-weight:600;background:var(--hl);color:var(--ink);padding:2px 9px;border-radius:99px}
+[data-theme="dark"] .miles li{background:rgba(255,210,60,.25);color:var(--ink)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:200}
+.sharecard{position:fixed;inset:0;z-index:150;background:rgba(30,26,21,.45);display:grid;place-items:center;padding:var(--s4);overflow:auto}
+.sharecard-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:var(--s5);width:min(560px,100%);box-shadow:var(--shadow-lg)}
+.sharecard canvas{display:block;width:100%;height:auto;margin-top:12px;border:1px solid var(--line);border-radius:8px}
+
+/* 404, What's new and shortcut hints */
+.nf{text-align:center;padding:var(--s6) var(--s5)}
+.nf-code{font-family:var(--display);font-size:4.5rem;font-weight:600;line-height:1;margin:0 0 var(--s3);color:var(--accent)}
+.nf .inline{justify-content:center}
+.linkbtn{border:0;background:none;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:4px;vertical-align:middle}
+.pop{position:fixed;right:var(--s5);bottom:60px;z-index:120;width:min(360px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:10px;padding:var(--s4) var(--s5);box-shadow:var(--shadow-lg);font-size:var(--t-sm)}
+.pop[hidden]{display:none}
+.pop h2{font-size:1.2rem;margin:0 0 var(--s2)}
+.pop ul{margin:0;padding-left:1.1em}
+.pop li{margin:4px 0}
+.pop dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;align-items:center}
+.pop dd{margin:0}
