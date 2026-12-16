@@ -1,106 +1,107 @@
 <div align="center">
 
-<img src="assets/icon.svg" width="72" alt="">
+<img src="assets/logo.svg" width="84" alt="Kalam logo: a pen nib with a clock hand at 11:55">
 
-# UoPeople Student Toolkit
+# Kalam
 
-**A free, open-source, all-in-one toolkit for University of the People students.**<br>
-Plan your degree, find out what grade you need, cite in APA 7 and keep track of the weekly deadline, all in one place.
+### The unofficial UoPeople student toolkit
 
-[**Open the toolkit →**](https://mamun-abdu.github.io/uopeople-student-toolkit/)
+Plan your degree, find the grade you need, cite in APA 7 and beat the Wednesday 11:55 deadline.<br>
+Free, open source, works offline. Your data never leaves your browser.
+
+[**Open Kalam →**](https://mamun-abdu.github.io/uopeople-student-toolkit/)
 
 [![Tests](https://github.com/mamun-abdu/uopeople-student-toolkit/actions/workflows/test.yml/badge.svg)](https://github.com/mamun-abdu/uopeople-student-toolkit/actions/workflows/test.yml)
 [![Deploy](https://github.com/mamun-abdu/uopeople-student-toolkit/actions/workflows/pages.yml/badge.svg)](https://github.com/mamun-abdu/uopeople-student-toolkit/actions/workflows/pages.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)
-![Works offline](https://img.shields.io/badge/PWA-works%20offline-5a2fea)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1e5b47.svg)](LICENSE)
+![No tracking](https://img.shields.io/badge/tracking-none-1e5b47)
+![Works offline](https://img.shields.io/badge/PWA-works%20offline-e8a317)
+
+<img src="docs/screenshots/demo.gif" width="860" alt="Kalam demo: the Today dashboard, finding Cite Kit with Ctrl K, building an APA 7 reference, the reference page preview, Grade Compass and the 11:55 Clock">
 
 </div>
 
 > [!IMPORTANT]
-> **Unofficial.** This is a student project. It is not affiliated with, endorsed by, or connected to University of the People. Your official Learning Pathway, degree audit, syllabus and the UoPeople Catalog always take priority.
+> **Unofficial.** Kalam is a student project. It is not affiliated with, endorsed by, or connected to University of the People. Your official Learning Pathway, degree audit, syllabus and the UoPeople Catalog always win.
 
-![Dashboard](docs/screenshots/dashboard.png)
+## Why Kalam?
 
-## Why
+*Kalam* means “pen” in Bangla, Hindi and Urdu (from the Arabic *qalam*). It's what I wished I had in my first UoPeople term: one place that answers the questions every student asks each week.
 
-Every UoPeople term brings the same questions: *How many credits do I have left? When will I graduate? What do I need on the final? Is my APA right? When exactly is the Wednesday deadline in my time zone?* The answers are spread across the catalog, the portal and many forum threads. This toolkit puts them in one fast, private web app built on data checked against official UoPeople documents.
+- How many credits do I have left, and when will I graduate?
+- What do I need on the rest of this course to get a B?
+- Is my APA right?
+- When exactly is Wednesday 11:55 PM where I live?
 
-## Features
+Every rule and number comes from an official UoPeople document or apastyle.apa.org, with the link and the date it was checked. Anything that isn't official is labelled and can be edited.
 
-### Plan
-- **🎓 Degree Planner:** pick your program (B.S. or A.S. Computer Science, B.S. Business Administration), tick finished, in-progress and transferred courses, and see credits earned and left. It builds an **automatic term-by-term plan that respects prerequisites** and your course load, gives your **expected final term**, and includes a **what-if simulator** (1–4 courses per term, break terms), a **Sophia transfer-credit mapper** (official list only) and a **remaining fee estimate** (official $180 assessment fee per course, editable).
-- **🎯 What Do I Need? (mid-term grade planner):** paste your Brightspace grades page or enter items. It shows your **real current grade** (graded work only, unlike the grades page, which counts ungraded work as 0), the **maximum still possible**, and the **average you need on the remaining work for every letter grade** on the official scale. It also flags targets that are impossible or already guaranteed.
-- **📈 CGPA & Honors:** project your term GPA and new CGPA, use **reverse mode** to find the grade each course needs for a target CGPA (lock some courses), see your **course-load limit** from the catalog rules, and check the **Latin honors outlook**.
+## Tools
 
-### Write (APA 7)
-- **📚 Citation generator:** journal articles, books, webpages and reports, with reference entries (copied with italics) plus **parenthetical and narrative in-text citations**. **DOI autofill** uses the public Crossref API, and you can keep a saved reference list.
-- **✅ APA checker:** paste your post and reference list. It flags citations missing from the reference list and the reverse, alphabetical order, *et al.* use, “&” vs “and”, direct quotes without page numbers, missing DOI/URL, old `doi:` format, “Retrieved from”, Title Case titles, year format and the hanging indent.
-- **🧹 Reference list formatter:** cleans numbering and bullets, fixes DOI links, removes duplicates and sorts alphabetically. It uses heuristics and never invents details.
-- **🔢 Word counter** with a word target that can leave out your References section.
+| | Tool | What it does |
+|---|---|---|
+| **Plan** | **Pathway** | Tick finished, in-progress and transferred courses. Get a term-by-term plan in prerequisite order, your expected final term, a what-if for 1–4 courses per term and break terms, remaining fees, Sophia transfer matches, and a print or PDF version. |
+| | **Grade Compass** | Paste your grades page (desktop or mobile copy). See your real current grade (graded work only), the most you can still get, and the average you need on what's left for every letter. It tells you when a grade is guaranteed or out of reach. |
+| | **CGPA Lab** | Project this term's GPA and your new CGPA, work backwards from a target CGPA with locked courses, check Latin honors and the catalog's course-load limits. |
+| **Write** | **Cite Kit** | APA 7 references for journal articles, books, edited books, chapters, webpages, reports, YouTube videos and course slides or lecture notes. Handles 1–20 and 21+ authors, group authors and abbreviations, no author, no date, retrieval dates, and DOI autofill via Crossref. Includes a References page preview with hanging indents that pastes into Word or Google Docs with italics intact. |
+| | **Citation Check** | Matches in-text citations to your reference list in both directions and flags et al., & vs and, quotes without page numbers, block quotes, ordering, DOI format, “Retrieved from” and Title Case titles. It has been tuned to cut false alarms. |
+| | **Ref Tidy** | Cleans, de-duplicates and alphabetises a pasted reference list. |
+| | **Paper Setup** | APA 7 student title page builder, plus font, margin, spacing and heading rules with links to APA Style. |
+| | **Word Meter** | Word count against your target, with or without the reference list. |
+| | **Reply Guide** | A structure checklist for discussion posts and peer replies. It never writes or rewrites anything. |
+| **Week** | **11:55 Clock** | The weekly deadline and the learning journal deadline in any time zone (DST-aware), the week-by-week term schedule, the 2026–27 calendar and an `.ics` file for your calendar app. |
+| | **This Week** | A per-course checklist that resets itself each learning week. You can tick items off from the dashboard. |
+| | **Focus Timer**, **Unit Notes**, **Ready Lists** | A Pomodoro timer, reading notes by unit, and checklists for submitting, peer assessment and exam prep. |
 
-### Your week
-- **⏰ Deadline Clock:** live countdown to the weekly deadline (Wednesday 11:55 pm UoPeople Time, GMT-5) **in your time zone**, the week-by-week term schedule, the 2026–27 academic calendar, and **.ics export** for Google Calendar, Outlook and Apple Calendar.
-- **🗓️ Weekly tracker** that resets itself every learning week, **⏱️ Pomodoro study timer**, **📝 reading notes** per course and unit (export to Markdown), and **☑️ checklists** for discussion posts and replies, peer assessment and final/proctored exam prep.
-- **🔎 Command palette** (`Ctrl K` or `/`), dark and light mode, mobile-first layout, keyboard and screen-reader friendly.
-
-### Private by design
-No login, no analytics, no cookies. Everything is saved **only in your browser** (localStorage), and you can export or delete it at any time. It installs as an app and **works offline**.
-
-### Academic integrity
-The toolkit helps you **plan, organise and format**. It never writes, rewrites or answers coursework.
+Press `Ctrl K` or `/` anywhere to jump to a tool. There's a dark mode, a mobile layout, and full keyboard and screen-reader support. You can install Kalam as an app and use it offline, and back everything up to a JSON file.
 
 ## Screenshots
 
-| Degree planner | What do I need? |
+| Today | Cite Kit |
 |---|---|
-| ![Degree planner](docs/screenshots/degree-planner.png) | ![Grade planner](docs/screenshots/grade-planner.png) |
-| **APA checker** | **Citation generator** |
-| ![APA checker](docs/screenshots/apa-checker.png) | ![Citation generator](docs/screenshots/citation-generator.png) |
+| ![Today dashboard with deadline countdown and this week's tasks](docs/screenshots/today.png) | ![Cite Kit building an APA 7 journal reference](docs/screenshots/cite-kit.png) |
+| **Grade Compass** | **Citation Check** |
+| ![Grade Compass showing what is needed for each letter grade](docs/screenshots/grade-compass.png) | ![Citation Check results](docs/screenshots/citation-check.png) |
 
-<p align="center"><img src="docs/screenshots/dashboard-mobile-dark.png" width="260" alt="Mobile, dark mode"> <img src="docs/screenshots/deadlines-mobile-dark.png" width="260" alt="Deadline clock on mobile"></p>
+<p align="center">
+<img src="docs/screenshots/mobile-today-light.png" width="250" alt="Today on mobile">
+<img src="docs/screenshots/mobile-cite.png" width="250" alt="Cite Kit on mobile">
+<img src="docs/screenshots/mobile-today-dark.png" width="250" alt="Dark mode on mobile">
+</p>
 
-## Where the data comes from
+## Accuracy
 
-All university data lives in [`/data`](data) as plain JSON. Each file records its **source URL** and **last-verified date**:
-
-| Data | Source | Verified |
-|---|---|---|
-| Programs, learning pathways, courses, credits, prerequisites, gen-ed requirements | [UoPeople Undergraduate Catalog AY2026–2027 (Sept. update)](https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf) | 2026-12-16 |
-| Fees, grading scale, honors, course-load rules, academic calendar 2026–27, learning week | Same catalog | 2026-12-16 |
-| Transfer credit rules | [UoPeople transfer credit guide](https://files.uopeople.edu/guide/transfer_credit_ENG.pdf) | 2026-12-16 |
-| Sophia equivalencies | [UoPeople Sophia recommended course list](https://www.uopeople.edu/wp-content/uploads/2023/07/Sophia-Recommended-Course-List.pdf) | 2026-12-16 |
-
-Anything not confirmed by an official source, such as the example grade weights, the course cap for CGPA 2.00–2.99, terms after 2026–27 and the suggested checklists, is **labelled “unverified” and editable** in the app. See the in-app **About the Data** page.
+- **APA 7:** the formatter and checker have unit tests that use reference examples from [apastyle.apa.org](https://apastyle.apa.org/style-grammar-guidelines/references/examples). They cover author rules (1, 2, 3–20, 21+), group authors, missing information, edited books and chapters, webpages, reports, videos, course materials, in-text citations (narrative and parenthetical, et al. from the first citation, abbreviations, locators) and sentence case.
+- **UoPeople rules:** fees, the grading scale, honors, course load, the calendar and the learning week all come from the [Undergraduate Catalog 2026–27](https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf). Transfer credit comes from the [official guide](https://files.uopeople.edu/guide/transfer_credit_ENG.pdf). Each file in [`/data`](data) records its source URL and verification date, and so does the in-app **Sources & Backup** page.
+- **Calculators:** tested against the catalog tables, including edge cases like impossible or guaranteed targets, deadlines across time zones and daylight saving, and RFC 5545-valid `.ics` files.
 
 ## Run locally
 
-No build step. It is plain HTML, CSS and ES modules.
+No build step. Kalam is plain HTML, CSS and ES modules.
 
 ```bash
 git clone https://github.com/mamun-abdu/uopeople-student-toolkit.git
 cd uopeople-student-toolkit
-python3 -m http.server 5173   # or: npx serve .
-# open http://localhost:5173
-npm test                      # Node 18+; runs the planner, APA, grade and deadline tests
+python3 -m http.server 5173   # then open http://localhost:5173
+npm test                      # Node 18+
 ```
 
-## Project structure
-
 ```
-data/            Official data (JSON) with sources and verification dates
-js/lib/          Pure logic: planner, APA, grades, grade planner, deadlines (unit tested)
-js/views/        One file per tool
-tests/           node:test unit tests
-sw.js            Offline cache (PWA)
+data/        Official data (JSON) with sources and verification dates
+js/lib/      Pure logic: planner, APA, grades, grade planner, deadlines (unit tested)
+js/views/    One file per tool
+tests/       node:test suites
 ```
 
 ## Contributing
 
-Contributions from UoPeople students and anyone else are very welcome, whether that's fixing course data, adding a program (Health Science is next!), translating, or improving the APA checker. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and look for issues labelled [`good first issue`](https://github.com/mamun-abdu/uopeople-student-toolkit/labels/good%20first%20issue).
+Course data fixes, new programs (Health Science is next), translations and APA edge cases are all welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and pick a [`good first issue`](https://github.com/mamun-abdu/uopeople-student-toolkit/labels/good%20first%20issue).
 
-If this toolkit helps you, please ⭐ **star the repo** and share it with classmates.
+If Kalam saves you time, star the repo and share it with your classmates.
 
-## License
+## Credits and license
 
-[MIT](LICENSE) © 2026 Md. Abdullah Al Mamun. University of the People and UoPeople are names of their respective owner and are used here only to describe who the tool is for.
+[MIT](LICENSE) © 2026 Md. Abdullah Al Mamun.
+
+- Fonts: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) and [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/), both under the SIL Open Font License.
+- Icons: [Lucide](https://lucide.dev) (ISC).
+- University of the People and UoPeople are names of their owner. They are used here only to say who the tool is for, and no UoPeople logos or branding are used.
