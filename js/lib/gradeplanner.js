@@ -1,22 +1,42 @@
 // Mid-term "What do I need?" planner and CGPA projection.
 
-/** Parse text copied from a Brightspace grades page. Heuristic: review the result. */
+const FRACTION = /(-|\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/g;
+const num = (s) => Number(String(s).replace(",", "."));
+
+/**
+ * Parse text copied from a Brightspace (D2L) grades page.
+ * Works with one row per line (tab separated) and with one cell per line (mobile copy).
+ * Rows with two fractions are items ("94 / 100" points, "6.27 / 6.67" weight achieved);
+ * rows with one fraction are category totals; zero-weight items and the final grade are skipped.
+ * Items showing 0 or "-" are marked "not yet graded" because the page shows ungraded work as 0.
+ * Heuristic: always review the result.
+ */
 export function parseGradesText(text) {
-  const items = [];
-  let category = "";
+  const rows = [];
+  let cur = null;
   for (const raw of String(text || "").split(/\r?\n/)) {
     const line = raw.replace(/\t+/g, "  ").replace(/\s+/g, " ").trim();
     if (!line) continue;
-    const fr = [...line.matchAll(/(-|\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/g)];
-    if (!fr.length) continue;
-    const name = line.slice(0, fr[0].index).replace(/[\s:–-]+$/, "").trim();
-    if (!name || /^final (calculated|adjusted) grade/i.test(name)) continue;
-    if (fr.length === 1) { category = name; continue; } // category row: "Discussion Forum 25.40 / 40"
-    const [pts, ptsMax] = [fr[0][1], +fr[0][2]];
-    const [, weightMax] = [fr[1][1], +fr[1][2]];
-    if (!(weightMax > 0)) continue; // zero-weight items (e.g. learning activities) do not count
-    const score = pts === "-" ? null : (+pts / ptsMax) * 100;
-    items.push({ name, category, weight: weightMax, score: score === null ? null : Math.round(score * 100) / 100, status: score === null || score === 0 ? "future" : "graded" });
+    if (/^grade item\b/i.test(line) || /^(points|weight achieved|grade|comments( and assessments)?)$/i.test(line)) continue;
+    const fr = [...line.matchAll(FRACTION)];
+    const name = (fr.length ? line.slice(0, fr[0].index) : line).replace(/[\s:–-]+$/, "").trim();
+    const hasName = /\p{L}/u.test(name) && !/^\d+(?:[.,]\d+)?\s*%$/.test(name);
+    if (hasName) { cur = { name, fr: [] }; rows.push(cur); }
+    if (cur) for (const f of fr) cur.fr.push([f[1], num(f[2])]);
+  }
+  const items = [];
+  let category = "";
+  for (const r of rows) {
+    if (/^final (calculated|adjusted) grade/i.test(r.name)) continue;
+    if (r.fr.length === 1) { category = r.name; continue; }
+    if (r.fr.length < 2) continue;
+    const [[pts, ptsMax], [wa, waMax]] = r.fr;
+    if (!(waMax > 0)) continue; // zero-weight items (e.g. ungraded learning activities) do not count
+    let score = null;
+    if (pts !== "-" && ptsMax > 0) score = (num(pts) / ptsMax) * 100;
+    else if (wa !== "-") score = (num(wa) / waMax) * 100;
+    const graded = score !== null && score > 0;
+    items.push({ name: r.name, category, weight: waMax, score: score === null ? null : Math.round(score * 100) / 100, status: graded ? "graded" : "future" });
   }
   return items;
 }

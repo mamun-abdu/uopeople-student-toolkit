@@ -45,6 +45,24 @@ export function countdown(ms) {
 }
 
 function icsDate(ms) { return new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+/** Format an instant as wall-clock text in an IANA time zone (DST handled by Intl). */
+export function formatInZone(ms, timeZone, opts = { weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) {
+  return new Intl.DateTimeFormat("en-US", { timeZone, ...opts }).format(ms);
+}
+
+/** RFC 5545 line folding: lines longer than 75 octets continue on the next line after a space. */
+export function foldLine(line) {
+  const enc = new TextEncoder();
+  if (enc.encode(line).length <= 75) return line;
+  const out = []; let cur = "", limit = 75;
+  for (const ch of line) {
+    if (enc.encode(cur + ch).length > limit) { out.push(cur); cur = ch; limit = 74; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out.join("\r\n ");
+}
+
 function esc(s) { return String(s).replace(/[\\,;]/g, (c) => "\\" + c).replace(/\n/g, "\\n"); }
 
 /** iCalendar file with the unit deadlines (and journal deadlines) of one term. */
@@ -58,5 +76,5 @@ export function termIcs(term, calendar, { journals = true, stamp = Date.now() } 
     if (journals) ev("t" + term.term + "-" + term.start + "-lj" + w, due + DAY, "Learning Journal " + w + " due", "Learning Journal for Unit " + w + " due Thursday 11:55 pm UoPeople Time (GMT-5).");
   }
   lines.push("END:VCALENDAR");
-  return lines.join("\r\n") + "\r\n";
+  return lines.map(foldLine).join("\r\n") + "\r\n";
 }
