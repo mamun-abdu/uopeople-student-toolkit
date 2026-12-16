@@ -3,6 +3,305 @@
   "lastVerified": "2026-12-16",
   "programs": [
     {
+      "id": "as-ba",
+      "name": "A.S. Business Administration",
+      "degree": "Associate",
+      "totalCredits": 60,
+      "courses": 20,
+      "majorElectives": [],
+      "pathway": [
+        {
+          "group": "univ"
+        },
+        {
+          "course": "BUS 1101"
+        },
+        {
+          "course": "ENGL 1102"
+        },
+        {
+          "course": "BUS 1102"
+        },
+        {
+          "group": "social"
+        },
+        {
+          "course": "BUS 1103"
+        },
+        {
+          "group": "social"
+        },
+        {
+          "course": "BUS 1104"
+        },
+        {
+          "group": "math"
+        },
+        {
+          "course": "BUS 2201"
+        },
+        {
+          "group": "math"
+        },
+        {
+          "course": "BUS 2202"
+        },
+        {
+          "group": "values"
+        },
+        {
+          "course": "BUS 2203"
+        },
+        {
+          "group": "natural"
+        },
+        {
+          "course": "COM 2001"
+        },
+        {
+          "group": "humanities"
+        },
+        {
+          "course": "BUS 2204"
+        },
+        {
+          "group": "civ"
+        },
+        {
+          "course": "BUS 2207"
+        }
+      ],
+      "notes": [
+        "BUS 1101 is the major prerequisite.",
+        "Catalog: for the Associate degree, courses 1-20 of the B.S. Business Administration learning sequence serve as the learning sequence.",
+        "The pathway is the catalog's example sequence for a student with no transfer credit; your official Learning Pathway may differ."
+      ]
+    },
+    {
+      "id": "bs-ba",
+      "name": "B.S. Business Administration",
+      "degree": "Bachelor",
+      "totalCredits": 120,
+      "courses": 40,
+      "majorElectives": [
+        "BUS 3301",
+        "BUS 3302",
+        "BUS 3304",
+        "BUS 4401",
+        "BUS 4404",
+        "BUS 4407"
+      ],
+      "pathway": [
+        {
+          "group": "univ"
+        },
+        {
+          "course": "BUS 1101"
+        },
+        {
+          "course": "ENGL 1102"
+        },
+        {
+          "course": "BUS 1102"
+        },
+        {
+          "group": "social"
+        },
+        {
+          "course": "BUS 1103"
+        },
+        {
+          "group": "social"
+        },
+        {
+          "course": "BUS 1104"
+        },
+        {
+          "group": "math"
+        },
+        {
+          "course": "BUS 2201"
+        },
+        {
+          "group": "math"
+        },
+        {
+          "course": "BUS 2202"
+        },
+        {
+          "group": "values"
+        },
+        {
+          "course": "BUS 2203"
+        },
+        {
+          "group": "natural"
+        },
+        {
+          "course": "COM 2001"
+        },
+        {
+          "group": "humanities"
+        },
+        {
+          "course": "BUS 2204"
+        },
+        {
+          "group": "civ"
+        },
+        {
+          "course": "BUS 2207"
+        },
+        {
+          "group": "humanities"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "course": "BUS 3303"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "course": "BUS 3305"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "course": "BUS 3306"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "course": "BUS 4402"
+        },
+        {
+          "course": "BUS 4403"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "course": "BUS 4405"
+        },
+        {
+          "course": "BUS 4406"
+        },
+        {
+          "group": "major"
+        }
+      ],
+      "notes": [
+        "BUS 1101 is the major prerequisite.",
+        "The pathway is the catalog's example sequence for a student with no transfer credit; your official Learning Pathway may differ."
+      ]
+    },
+    {
+      "id": "as-cs",
+      "name": "A.S. Computer Science",
+      "degree": "Associate",
+      "totalCredits": 60,
+      "courses": 20,
+      "majorElectives": [
+        "CS 3304",
+        "CS 3308",
+        "CS 3340",
+        "CS 3440",
+        "CS 4403",
+        "CS 4404",
+        "CS 4405",
+        "CS 4406",
+        "CS 4408"
+      ],
+      "pathway": [
+        {
+          "group": "univ"
+        },
+        {
+          "course": "CS 1111"
+        },
+        {
+          "course": "ENGL 1102"
+        },
+        {
+          "course": "CS 1101"
+        },
+        {
+          "group": "social"
+        },
+        {
+          "course": "CS 1102"
+        },
+        {
+          "course": "MATH 1201"
+        },
+        {
+          "course": "CS 1103"
+        },
+        {
+          "group": "values"
+        },
+        {
+          "course": "CS 1105"
+        },
+        {
+          "course": "MATH 1280"
+        },
+        {
+          "course": "CS 2203"
+        },
+        {
+          "course": "CS 2204"
+        },
+        {
+          "group": "natural"
+        },
+        {
+          "course": "CS 2205"
+        },
+        {
+          "course": "COM 2001"
+        },
+        {
+          "group": "humanities"
+        },
+        {
+          "course": "CS 2301"
+        },
+        {
+          "group": "civ"
+        },
+        {
+          "course": "CS 2401"
+        }
+      ],
+      "notes": [
+        "Catalog: for the Associate degree, courses 1-20 of the B.S. CS learning sequence serve as the learning sequence."
+      ]
+    },
+    {
       "id": "bs-cs",
       "name": "B.S. Computer Science",
       "degree": "Bachelor",
@@ -147,168 +446,165 @@
       ]
     },
     {
-      "id": "as-cs",
-      "name": "A.S. Computer Science",
+      "id": "as-hs",
+      "name": "A.S. Health Science",
       "degree": "Associate",
-      "totalCredits": 60,
+      "totalCredits": 62,
       "courses": 20,
       "majorElectives": [
-        "CS 3304",
-        "CS 3308",
-        "CS 3340",
-        "CS 3440",
-        "CS 4403",
-        "CS 4404",
-        "CS 4405",
-        "CS 4406",
-        "CS 4408"
+        "HS 3210",
+        "HS 3814",
+        "HS 1111"
       ],
       "pathway": [
         {
           "group": "univ"
         },
         {
-          "course": "CS 1111"
+          "course": "HS 1101"
         },
         {
           "course": "ENGL 1102"
         },
         {
-          "course": "CS 1101"
+          "course": "PSYC 1111"
         },
         {
           "group": "social"
         },
         {
-          "course": "CS 1102"
+          "course": "SOC 1502"
         },
         {
-          "course": "MATH 1201"
+          "group": "math"
         },
         {
-          "course": "CS 1103"
+          "course": "BIOL 1121"
+        },
+        {
+          "group": "math"
+        },
+        {
+          "course": "BIOL 1122"
+        },
+        {
+          "course": "HS 2611"
         },
         {
           "group": "values"
         },
         {
-          "course": "CS 1105"
-        },
-        {
-          "course": "MATH 1280"
-        },
-        {
-          "course": "CS 2203"
-        },
-        {
-          "course": "CS 2204"
+          "course": "HS 2711"
         },
         {
           "group": "natural"
         },
         {
-          "course": "CS 2205"
-        },
-        {
-          "course": "COM 2001"
+          "group": "major"
         },
         {
           "group": "humanities"
         },
         {
-          "course": "CS 2301"
+          "course": "COM 2001"
         },
         {
           "group": "civ"
         },
         {
-          "course": "CS 2401"
+          "course": "HS 2211"
+        },
+        {
+          "course": "HS 2212"
         }
       ],
       "notes": [
-        "Catalog: for the Associate degree, courses 1-20 of the B.S. CS learning sequence serve as the learning sequence."
+        "Catalog: pass BIOL 1121, HS 1101 and SOC 1502 before courses in the major. BIOL 1121 and BIOL 1122 carry 4 credits each.",
+        "Built from the catalog's A.S. requirements: the 10 Associate General Education courses, the 3 major prerequisites, the 6 required courses and one program elective. The catalog also says courses 1-20 of the B.S. sequence serve as the A.S. sequence, but that list leaves out the required HS 2212, so check your own Learning Pathway.",
+        "The pathway is the catalog's example sequence for a student with no transfer credit; your official Learning Pathway may differ."
       ]
     },
     {
-      "id": "bs-ba",
-      "name": "B.S. Business Administration",
+      "id": "bs-hs",
+      "name": "B.S. Health Science",
       "degree": "Bachelor",
-      "totalCredits": 120,
+      "totalCredits": 122,
       "courses": 40,
       "majorElectives": [
-        "BUS 3301",
-        "BUS 3302",
-        "BUS 3304",
-        "BUS 4401",
-        "BUS 4404",
-        "BUS 4407"
+        "HS 1111",
+        "HS 3210",
+        "CHEM 3212",
+        "HS 3810",
+        "HS 3814",
+        "HS 4812"
       ],
       "pathway": [
         {
           "group": "univ"
         },
         {
-          "course": "BUS 1101"
+          "course": "HS 1101"
         },
         {
           "course": "ENGL 1102"
         },
         {
-          "course": "BUS 1102"
+          "course": "PSYC 1111"
         },
         {
           "group": "social"
         },
         {
-          "course": "BUS 1103"
+          "course": "SOC 1502"
         },
         {
           "group": "social"
         },
         {
-          "course": "BUS 1104"
+          "course": "BIOL 1121"
+        },
+        {
+          "group": "math",
+          "prefer": "MATH 1280"
+        },
+        {
+          "course": "BIOL 1122"
         },
         {
           "group": "math"
         },
         {
-          "course": "BUS 2201"
-        },
-        {
-          "group": "math"
-        },
-        {
-          "course": "BUS 2202"
+          "course": "HS 2611"
         },
         {
           "group": "values"
         },
         {
-          "course": "BUS 2203"
+          "course": "HS 2711"
         },
         {
           "group": "natural"
         },
         {
-          "course": "COM 2001"
+          "group": "major"
         },
         {
           "group": "humanities"
         },
         {
-          "course": "BUS 2204"
+          "course": "COM 2001"
         },
         {
           "group": "civ"
         },
         {
-          "course": "BUS 2207"
+          "course": "HS 2211"
         },
         {
           "group": "humanities"
         },
         {
-          "group": "major"
+          "course": "HS 2212"
         },
         {
           "group": "general"
@@ -320,7 +616,7 @@
           "group": "general"
         },
         {
-          "course": "BUS 3303"
+          "course": "HS 3311"
         },
         {
           "group": "major"
@@ -329,46 +625,222 @@
           "group": "general"
         },
         {
-          "course": "BUS 3305"
+          "course": "HS 3610"
         },
         {
           "group": "general"
         },
         {
-          "course": "BUS 3306"
+          "course": "HS 3914"
         },
         {
           "group": "general"
+        },
+        {
+          "course": "HS 4212"
+        },
+        {
+          "course": "HS 4241"
+        },
+        {
+          "course": "HS 4510"
+        },
+        {
+          "course": "HS 4810"
         },
         {
           "group": "major"
         },
         {
-          "group": "general"
-        },
-        {
-          "course": "BUS 4402"
-        },
-        {
-          "course": "BUS 4403"
+          "course": "HS 4990"
         },
         {
           "group": "major"
+        },
+        {
+          "course": "HS 4991"
+        }
+      ],
+      "notes": [
+        "Catalog: pass BIOL 1121, HS 1101 and SOC 1502 before courses in the major. BIOL 1121 and BIOL 1122 carry 4 credits each.",
+        "HS 4510 Biostatistics needs MATH 1280, so the planner picks it for one of the two math courses.",
+        "Capstone: 6 credits through either HS 4990 + HS 4991 (shown here) or the HS 3995 Internship (6 credits). Both need 80 credits including 10 core courses, and a grade of at least C-.",
+        "The pathway is the catalog's example sequence for a student with no transfer credit; your official Learning Pathway may differ."
+      ]
+    },
+    {
+      "id": "ba-gs-pm",
+      "name": "B.A. General Studies (Project Management)",
+      "degree": "Bachelor",
+      "totalCredits": 120,
+      "priorCredits": 60,
+      "courses": 20,
+      "majorElectives": [],
+      "pathway": [
+        {
+          "course": "UNIV 3001"
+        },
+        {
+          "course": "DGT 1000"
+        },
+        {
+          "group": "social"
+        },
+        {
+          "course": "ECON 1580"
+        },
+        {
+          "course": "SOC 1502"
+        },
+        {
+          "course": "PHIL 1402"
+        },
+        {
+          "group": "math"
+        },
+        {
+          "course": "PM 2101"
+        },
+        {
+          "course": "COM 2001"
+        },
+        {
+          "course": "BUS 2205"
+        },
+        {
+          "course": "PSYC 3000"
         },
         {
           "course": "BUS 4405"
         },
         {
-          "course": "BUS 4406"
+          "group": "humanities"
         },
         {
-          "group": "major"
+          "course": "PM 2102"
+        },
+        {
+          "course": "PM 2103"
+        },
+        {
+          "course": "PM 3104"
+        },
+        {
+          "course": "PM 4105"
+        },
+        {
+          "course": "PM 4106"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "course": "GENS 4000"
         }
       ],
       "notes": [
-        "BUS 1101 is the major prerequisite.",
-        "The pathway is the catalog's example sequence for a student with no transfer credit; your official Learning Pathway may differ."
-      ]
+        "Admission requires at least 60 transfer credits (up to 90 can transfer). The planner counts 60 of them automatically; mark any of the 20 courses below that you also transferred.",
+        "Catalog: UNIV 3001 is the major prerequisite. Capstones: GENS 4000 plus the capstone of each concentration (grade C or higher).",
+        "You may take both concentrations; the second adds its six courses as electives.",
+        "The pathway is the catalog's example sequence for a student with 60 transfer credits; your official Learning Pathway may differ.",
+        "Prerequisites for General Studies: BUS 4402 needs OM 2101 (UoPeople course page). DGT 1000 lists UNIV 1001, which UNIV 3001 replaces for transfer students. No prerequisite is published for BUS 4405 in this program (the business program requires BUS 3303), so ask your Program Advisor."
+      ],
+      "prereqOverrides": {
+        "BUS 4402": [
+          "OM 2101"
+        ],
+        "BUS 4405": [],
+        "DGT 1000": [
+          "UNIV 3001"
+        ]
+      }
+    },
+    {
+      "id": "ba-gs-om",
+      "name": "B.A. General Studies (Organizational Management)",
+      "degree": "Bachelor",
+      "totalCredits": 120,
+      "priorCredits": 60,
+      "courses": 20,
+      "majorElectives": [],
+      "pathway": [
+        {
+          "course": "UNIV 3001"
+        },
+        {
+          "course": "DGT 1000"
+        },
+        {
+          "course": "ECON 1580"
+        },
+        {
+          "course": "SOC 1502"
+        },
+        {
+          "course": "PHIL 1402"
+        },
+        {
+          "course": "OM 2101"
+        },
+        {
+          "group": "values"
+        },
+        {
+          "course": "COM 2001"
+        },
+        {
+          "course": "BUS 2205"
+        },
+        {
+          "group": "humanities"
+        },
+        {
+          "course": "PSYC 3000"
+        },
+        {
+          "course": "BUS 4405"
+        },
+        {
+          "course": "FIN 2205"
+        },
+        {
+          "course": "HRM 2000"
+        },
+        {
+          "course": "BUS 4406"
+        },
+        {
+          "group": "anygened"
+        },
+        {
+          "course": "BUS 4402"
+        },
+        {
+          "course": "OM 4106"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "course": "GENS 4000"
+        }
+      ],
+      "notes": [
+        "Admission requires at least 60 transfer credits (up to 90 can transfer). The planner counts 60 of them automatically; mark any of the 20 courses below that you also transferred.",
+        "Catalog: UNIV 3001 is the major prerequisite. Capstones: GENS 4000 plus the capstone of each concentration (grade C or higher).",
+        "You may take both concentrations; the second adds its six courses as electives.",
+        "The pathway is the catalog's example sequence for a student with 60 transfer credits; your official Learning Pathway may differ.",
+        "Prerequisites for General Studies: BUS 4402 needs OM 2101 (UoPeople course page). DGT 1000 lists UNIV 1001, which UNIV 3001 replaces for transfer students. No prerequisite is published for BUS 4405 in this program (the business program requires BUS 3303), so ask your Program Advisor."
+      ],
+      "prereqOverrides": {
+        "BUS 4402": [
+          "OM 2101"
+        ],
+        "BUS 4405": [],
+        "DGT 1000": [
+          "UNIV 3001"
+        ]
+      }
     }
   ]
 }

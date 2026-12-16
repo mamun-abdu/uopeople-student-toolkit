@@ -13,13 +13,25 @@ function slotOptions(slot, program, genEd) {
   if (slot.course) return [slot.course];
   if (slot.group === "major") return program.majorElectives;
   if (slot.group === "general") return null; // any course
-  return genEd.groups[slot.group]?.options ?? [];
+  if (slot.group === "anygened") return [...new Set(Object.values(genEd.groups).flatMap((g) => g.options))];
+  const opts = genEd.groups[slot.group]?.options ?? [];
+  return slot.prefer && opts.includes(slot.prefer) ? [slot.prefer, ...opts.filter((o) => o !== slot.prefer)] : opts;
+}
+
+/** Course data with a program's own prerequisite rules applied (e.g. General Studies). */
+export function programCourses(courses, program) {
+  const ov = program?.prereqOverrides;
+  if (!ov) return courses;
+  const out = { ...courses };
+  for (const [code, prereqs] of Object.entries(ov)) if (out[code]) out[code] = { ...out[code], prereqs };
+  return out;
 }
 
 export function slotLabel(slot, genEd) {
   if (slot.course) return slot.course;
   if (slot.group === "major") return "Major elective";
   if (slot.group === "general") return "General elective";
+  if (slot.group === "anygened") return "Gen Ed: any area";
   return "Gen Ed: " + (genEd.groups[slot.group]?.label ?? slot.group);
 }
 
@@ -54,7 +66,7 @@ export function assignSlots(program, genEd, statuses, custom = []) {
 export function creditSummary(assignment, courses, statuses, custom = [], program) {
   const credit = (code) => courses[code]?.credits ?? custom.find((c) => c.code === code)?.credits ?? 3;
   const status = (code) => statuses[code] ?? custom.find((c) => c.code === code)?.status;
-  let done = 0, progress = 0, transfer = 0;
+  let done = 0, progress = 0, transfer = program?.priorCredits || 0; // e.g. General Studies admits with 60 transfer credits
   for (const s of assignment.slots) {
     if (!s.assigned) continue;
     const st = status(s.assigned), cr = credit(s.assigned);

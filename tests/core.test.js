@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { assignSlots, openRequirements, scheduleTerms, creditSummary, termLabel, transferMatches } from "../js/lib/planner.js";
+import { assignSlots, openRequirements, scheduleTerms, creditSummary, termLabel, transferMatches, programCourses } from "../js/lib/planner.js";
 
 const load = (p) => JSON.parse(readFileSync(new URL("../data/" + p, import.meta.url)));
 const courses = load("courses.json").courses;
@@ -16,9 +16,9 @@ function termIndex(plan) {
   plan.terms.forEach((t, i) => t.items.forEach((it) => it.code && (idx[it.code] = i)));
   return idx;
 }
-function assertPrereqOrder(plan, taken = new Set()) {
+function assertPrereqOrder(plan, taken = new Set(), C = courses) {
   const idx = termIndex(plan);
-  for (const [code, t] of Object.entries(idx)) for (const pre of courses[code]?.prereqs ?? []) {
+  for (const [code, t] of Object.entries(idx)) for (const pre of C[code]?.prereqs ?? []) {
     if (taken.has(pre)) continue;
     assert.ok(pre in idx, code + " needs " + pre + " which is missing");
     assert.ok(idx[pre] < t, pre + " (term " + idx[pre] + ") must come before " + code + " (term " + t + ")");
@@ -35,27 +35,51 @@ test("data: every referenced course and prerequisite exists; no prerequisite cyc
   Object.keys(courses).forEach((c) => visit(c));
 });
 
-test("data: credits per program match the catalog (120 bachelor's, 60 associate)", () => {
+const CATALOG = { "as-ba": 60, "bs-ba": 120, "as-cs": 60, "bs-cs": 120, "as-hs": 62, "bs-hs": 122, "ba-gs-pm": 120, "ba-gs-om": 120 };
+test("data: every current undergraduate program is present and credit totals match the catalog", () => {
+  assert.deepEqual(programs.map((p) => p.id).sort(), Object.keys(CATALOG).sort());
+  for (const p of programs) assert.equal(p.totalCredits, CATALOG[p.id], p.id);
+});
+
+test("data: health science and general studies requirements are all in their pathways", () => {
+  const has = (id, list) => { const codes = prog(id).pathway.map((s) => s.course); for (const c of list) assert.ok(codes.includes(c), id + " " + c); };
+  const hsReq = ["BIOL 1121", "HS 1101", "SOC 1502", "BIOL 1122", "HS 2211", "HS 2212", "HS 2611", "HS 2711", "PSYC 1111"];
+  has("as-hs", hsReq);
+  has("bs-hs", [...hsReq, "HS 3311", "HS 3610", "HS 4212", "HS 4241", "HS 4510", "HS 4810", "HS 4990", "HS 4991"]);
+  const gs = ["UNIV 3001", "DGT 1000", "PHIL 1402", "ECON 1580", "SOC 1502", "COM 2001", "BUS 2205", "PSYC 3000", "BUS 4405", "GENS 4000"];
+  has("ba-gs-pm", [...gs, "PM 2101", "PM 2102", "PM 2103", "PM 3104", "PM 4105", "PM 4106"]);
+  has("ba-gs-om", [...gs, "OM 2101", "FIN 2205", "HRM 2000", "BUS 4406", "BUS 4402", "OM 4106"]);
+  has("as-ba", ["BUS 1101", "BUS 1102", "BUS 1103", "BUS 1104", "COM 2001", "BUS 2201", "BUS 2202", "BUS 2203", "BUS 2204", "BUS 2207"]);
+  assert.equal(courses["BIOL 1122"].credits, 4); assert.equal(courses["HS 3995"].credits, 6);
+});
+
+test("planner: General Studies counts the 60 admission transfer credits", () => {
+  const p = prog("ba-gs-pm");
+  const sum = creditSummary(assignSlots(p, genEd, {}), courses, {}, [], p);
+  assert.equal(sum.transfer, 60); assert.equal(sum.remaining, 60);
+});
+
+test("data: credits per program match the catalog", () => {
   for (const p of programs) {
     const a = assignSlots(p, genEd, {});
     const items = openRequirements(a);
     const credits = items.reduce((s, it) => s + (it.code ? courses[it.code].credits : 3), 0);
     assert.equal(items.length, p.courses, p.id + " course count");
-    assert.equal(credits, p.totalCredits, p.id + " credits");
+    assert.equal(credits + (p.priorCredits || 0), p.totalCredits, p.id + " credits");
   }
   // Catalog fee table: application fee + assessment fee x number of courses.
   assert.equal(fees.applicationFee + fees.assessmentFeePerCourse * 40, fees.catalogTotals["bs-cs"]);
   assert.equal(fees.applicationFee + fees.assessmentFeePerCourse * 20, fees.catalogTotals["as-cs"]);
 });
 
-for (const id of ["bs-cs", "as-cs", "bs-ba"]) for (const n of [1, 2, 3, 4]) {
+for (const id of Object.keys(CATALOG)) for (const n of [1, 2, 3, 4]) {
   test("planner: " + id + " with " + n + " course(s)/term respects prerequisites and load", () => {
     const p = prog(id);
-    const plan = scheduleTerms(openRequirements(assignSlots(p, genEd, {})), courses, new Set(), { perTerm: n });
+    const plan = scheduleTerms(openRequirements(assignSlots(p, genEd, {})), programCourses(courses, p), new Set(), { perTerm: n });
     assert.deepEqual(plan.warnings, []);
     assert.equal(plan.unscheduled.length, 0);
     for (const t of plan.terms) assert.ok(t.items.length <= n);
-    assertPrereqOrder(plan);
+    assertPrereqOrder(plan, new Set(), programCourses(courses, p));
     assert.ok(plan.terms.length >= Math.ceil(p.courses / n));
   });
 }

@@ -1,7 +1,7 @@
 {
   "source": "https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf",
   "lastVerified": "2026-12-16",
-  "note": "Codes, titles, credits and prerequisites as printed in the UoPeople Undergraduate Catalog AY2026-2027 (September update). English-program codes only.",
+  "note": "Codes, titles, credits and prerequisites as printed in the UoPeople Undergraduate Catalog AY2026-2027 (September update). Courses with a 'source' field (mostly General Studies) are not described in the catalog; their prerequisites come from the official UoPeople course page linked there. English-program codes only.",
   "courses": {
     "UNIV 1001": {
       "title": "Online Education Strategies",
@@ -505,6 +505,334 @@
         "BUS 4402"
       ],
       "proctored": false
+    },
+    "HS 1101": {
+      "title": "Introduction to Health Science",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "BIOL 1122": {
+      "title": "Biology 2 for Health Studies Majors",
+      "credits": 4,
+      "prereqs": [
+        "BIOL 1121",
+        "HS 1101",
+        "SOC 1502"
+      ],
+      "proctored": false
+    },
+    "HS 1111": {
+      "title": "Introduction to Medical Terminology",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false,
+      "note": "The catalog lists this elective without a course description, so its prerequisites are not confirmed."
+    },
+    "HS 2211": {
+      "title": "Human Anatomy & Physiology",
+      "credits": 3,
+      "prereqs": [
+        "BIOL 1122"
+      ],
+      "proctored": true
+    },
+    "HS 2212": {
+      "title": "Infectious Diseases",
+      "credits": 3,
+      "prereqs": [
+        "BIOL 1122"
+      ],
+      "proctored": false
+    },
+    "HS 2611": {
+      "title": "Nutrition",
+      "credits": 3,
+      "prereqs": [
+        "BIOL 1122"
+      ],
+      "proctored": false
+    },
+    "HS 2711": {
+      "title": "Health Science 1: Health Education and Behavior",
+      "credits": 3,
+      "prereqs": [
+        "BIOL 1122"
+      ],
+      "proctored": true
+    },
+    "HS 3914": {
+      "title": "Health Science 2",
+      "credits": 3,
+      "prereqs": [
+        "HS 2711"
+      ],
+      "proctored": false,
+      "note": "Some catalog lists call this course HS 2712."
+    },
+    "HS 3210": {
+      "title": "Human Diseases",
+      "credits": 3,
+      "prereqs": [
+        "HS 2211"
+      ],
+      "proctored": false
+    },
+    "CHEM 3212": {
+      "title": "Biochemistry",
+      "credits": 3,
+      "prereqs": [
+        "HS 2212"
+      ],
+      "proctored": false
+    },
+    "HS 3311": {
+      "title": "Epidemiology",
+      "credits": 3,
+      "prereqs": [
+        "HS 2211"
+      ],
+      "proctored": true
+    },
+    "HS 3610": {
+      "title": "Human Development in a Global Perspective",
+      "credits": 3,
+      "prereqs": [
+        "HS 2711"
+      ],
+      "proctored": true
+    },
+    "HS 3810": {
+      "title": "Health Systems and Structures",
+      "credits": 3,
+      "prereqs": [
+        "HS 2711"
+      ],
+      "proctored": false
+    },
+    "HS 3814": {
+      "title": "Community Health",
+      "credits": 3,
+      "prereqs": [
+        "HS 2711"
+      ],
+      "proctored": false
+    },
+    "HS 3995": {
+      "title": "Internship",
+      "credits": 6,
+      "prereqs": [
+        "BIOL 1122",
+        "HS 2211",
+        "HS 2212",
+        "HS 2611",
+        "HS 2711",
+        "HS 3914",
+        "HS 3311",
+        "HS 3610",
+        "HS 4510",
+        "HS 4810"
+      ],
+      "proctored": false,
+      "minCredits": 80,
+      "note": "Requires at least 80 credits including the 10 listed courses, and an approved application the term before."
+    },
+    "HS 4212": {
+      "title": "Genetics",
+      "credits": 3,
+      "prereqs": [
+        "HS 3311"
+      ],
+      "proctored": true
+    },
+    "HS 4241": {
+      "title": "Psychopathology and Mental Health",
+      "credits": 3,
+      "prereqs": [
+        "HS 2211",
+        "PSYC 1111"
+      ],
+      "proctored": true
+    },
+    "HS 4510": {
+      "title": "Biostatistics",
+      "credits": 3,
+      "prereqs": [
+        "MATH 1280",
+        "HS 3311"
+      ],
+      "proctored": true
+    },
+    "HS 4810": {
+      "title": "Health Policy and Management",
+      "credits": 3,
+      "prereqs": [
+        "HS 3914"
+      ],
+      "proctored": true
+    },
+    "HS 4812": {
+      "title": "Bioethics",
+      "credits": 3,
+      "prereqs": [
+        "HS 3610"
+      ],
+      "proctored": false,
+      "source": "https://www.uopeople.edu/programs/course/bioethics/",
+      "note": "Prerequisite from the UoPeople course page; the catalog's printed prerequisite is unclear."
+    },
+    "HS 4990": {
+      "title": "Research Methods in Health Science",
+      "credits": 3,
+      "prereqs": [
+        "BIOL 1122",
+        "HS 2211",
+        "HS 2212",
+        "HS 2611",
+        "HS 2711",
+        "HS 3914",
+        "HS 3311",
+        "HS 3610",
+        "HS 4510",
+        "HS 4810"
+      ],
+      "proctored": false,
+      "minCredits": 80,
+      "note": "Requires at least 80 credits including the 10 listed courses."
+    },
+    "HS 4991": {
+      "title": "Health Science Capstone",
+      "credits": 3,
+      "prereqs": [
+        "HS 4990"
+      ],
+      "proctored": false
+    },
+    "DGT 1000": {
+      "title": "Digital Literacy",
+      "credits": 3,
+      "prereqs": [
+        "UNIV 1001"
+      ],
+      "proctored": true,
+      "source": "https://www.uopeople.edu/programs/course/digital-literacy-dgt-1000/"
+    },
+    "BUS 2205": {
+      "title": "Business Law and Ethics",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": true,
+      "source": "https://www.uopeople.edu/programs/course/business-law-and-ethics-proctored/"
+    },
+    "PSYC 3000": {
+      "title": "Psychology in the Workplace",
+      "credits": 3,
+      "prereqs": [
+        "UNIV 3001"
+      ],
+      "proctored": false,
+      "source": "https://www.uopeople.edu/programs/course/psychology-in-the-workplace/"
+    },
+    "GENS 4000": {
+      "title": "General Studies Capstone",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false,
+      "source": "https://www.uopeople.edu/programs/course/general-studies-capstone/"
+    },
+    "PM 2101": {
+      "title": "Introduction to Project Management",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false,
+      "source": "https://www.uopeople.edu/programs/course/introduction-to-project-management/"
+    },
+    "PM 2102": {
+      "title": "Project Scope, Scheduling, and Budgeting",
+      "credits": 3,
+      "prereqs": [
+        "PM 2101"
+      ],
+      "proctored": false,
+      "source": "https://www.uopeople.edu/programs/course/project-scope-scheduling-and-budgeting/"
+    },
+    "PM 2103": {
+      "title": "Project Risk and Procurement Management",
+      "credits": 3,
+      "prereqs": [
+        "PM 2101"
+      ],
+      "proctored": false,
+      "source": "https://www.uopeople.edu/programs/course/project-risk-and-procurement-management/"
+    },
+    "PM 3104": {
+      "title": "Introduction to Agile Project Management",
+      "credits": 3,
+      "prereqs": [
+        "PM 2101"
+      ],
+      "proctored": false,
+      "source": "https://www.uopeople.edu/programs/course/introduction-to-agile-project-management/"
+    },
+    "PM 4105": {
+      "title": "Project Stakeholder Engagement and Communication",
+      "credits": 3,
+      "prereqs": [
+        "PM 2101"
+      ],
+      "proctored": true,
+      "source": "https://www.uopeople.edu/programs/course/project-stakeholder-engagement-and-communication/"
+    },
+    "PM 4106": {
+      "title": "Project Management Capstone",
+      "credits": 3,
+      "prereqs": [
+        "PM 2101",
+        "PM 2102",
+        "PM 2103",
+        "PM 3104",
+        "PM 4105"
+      ],
+      "proctored": false,
+      "source": "https://www.uopeople.edu/programs/course/capstone-course-for-pm/"
+    },
+    "OM 2101": {
+      "title": "Introduction to Organizational Management",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false,
+      "source": "https://www.uopeople.edu/programs/course/introduction-to-organizational-management/"
+    },
+    "FIN 2205": {
+      "title": "Principles of Finance for Non-Financial Managers",
+      "credits": 3,
+      "prereqs": [
+        "OM 2101"
+      ],
+      "proctored": false,
+      "source": "https://www.uopeople.edu/programs/course/principles-of-finance-for-non-finance-managers/"
+    },
+    "HRM 2000": {
+      "title": "Human Resource Management",
+      "credits": 3,
+      "prereqs": [
+        "OM 2101"
+      ],
+      "proctored": false,
+      "source": "https://www.uopeople.edu/programs/course/human-resource-management-2/"
+    },
+    "OM 4106": {
+      "title": "Organizational Management Capstone",
+      "credits": 3,
+      "prereqs": [
+        "OM 2101",
+        "BUS 2205",
+        "HRM 2000",
+        "BUS 4406",
+        "BUS 4402"
+      ],
+      "proctored": false,
+      "source": "https://www.uopeople.edu/programs/course/capstone-course-for-om-om-4106/"
     }
   }
 }
