@@ -8,6 +8,8 @@ export const TOOLS = [
   { group: "", id: "", ico: "home", title: "Home", desc: "Next deadline and quick start" },
   { group: "Plan", id: "planner", ico: "route", title: "Degree Planner", desc: "Credits left, term-by-term plan, graduation term",
     lede: "Mark the courses you've finished. You'll get the rest of your degree laid out term by term, in prerequisite order.", load: () => import("./views/planner.js") },
+  { group: "Plan", id: "courses", ico: "book-open", title: "Course Directory", desc: "Every course: credits, prerequisites, what it unlocks",
+    lede: "Search every undergraduate course in the catalog: credits, prerequisites, what each one unlocks and which programs use it.", load: () => import("./views/courses.js") },
   { group: "Plan", id: "cgpa", ico: "chart-line", title: "GPA Calculator", desc: "Term GPA, CGPA, target CGPA and honors",
     lede: "See how this term changes your CGPA, or work out the grades you need to reach a target.", load: () => import("./views/cgpa.js") },
   { group: "Grades", id: "grades", ico: "target", title: "Grade Calculator", desc: "What you need on the rest of a course",
@@ -34,6 +36,8 @@ export const TOOLS = [
     lede: "Ask questions, find study partners and share tips with other UoPeople students.", load: () => import("./views/community.js") },
   { group: "More", id: "about", ico: "info", title: "About & Backup", desc: "Data sources, privacy, backup",
     lede: "Where the rules and numbers come from, how your data is kept, and backup tools.", load: () => import("./views/about.js") },
+  { group: "Plan", id: "plan", ico: "route", title: "Shared Degree Plan", desc: "", hidden: true,
+    lede: "Someone shared their degree plan with you.", load: () => import("./views/shared.js") },
 ];
 // Old links keep working.
 const ALIASES = { refs: "check", reply: "lists", checklists: "lists" };
@@ -41,6 +45,7 @@ const ALIASES = { refs: "check", reply: "lists", checklists: "lists" };
 function renderNav(active) {
   let html = "", last = null, inMore = false;
   for (const t of TOOLS) {
+    if (t.hidden) continue;
     if (t.group !== last) {
       if (t.group === "More") { html += '<details' + (TOOLS.some((x) => x.group === "More" && x.id === active) ? " open" : "") + "><summary>More</summary>"; inMore = true; }
       else if (t.group) html += '<div class="nav-group">' + esc(t.group) + "</div>";
@@ -54,10 +59,12 @@ function renderNav(active) {
 
 let cleanup = null;
 async function route() {
-  let id = location.hash.replace(/^#\/?/, "").split("?")[0];
+  const path = location.hash.replace(/^#\/?/, "").split("?")[0];
+  let [id, ...rest] = path.split("/");
+  const arg = rest.join("/");
   if (ALIASES[id]) { id = ALIASES[id]; history.replaceState(null, "", "#/" + id); }
   const tool = TOOLS.find((t) => t.id === id) || TOOLS[0];
-  renderNav(tool.id);
+  renderNav(tool.hidden ? "planner" : tool.id);
   closeMenu();
   if (typeof cleanup === "function") { try { cleanup(); } catch {} }
   cleanup = null;
@@ -75,7 +82,7 @@ async function route() {
       el.innerHTML = '<header class="page-head"><div class="eyebrow">' + icon(tool.ico, { size: 14 }) + esc(tool.group) + '</div><h1>' + esc(tool.title) + "</h1><p>" + esc(tool.lede) + '</p></header><div class="view"></div>';
       target = el.querySelector(".view");
     }
-    cleanup = await mod.render(target);
+    cleanup = await mod.render(target, arg);
   } catch (e) {
     console.error(e);
     el.innerHTML = '<div class="empty">' + icon("circle-alert", { size: 28 }) + "<b>That didn't load</b>" + esc(e.message) + ' <p><a class="btn" href="#/">Back to Today</a></p></div>';
@@ -101,7 +108,7 @@ const pal = $("#palette"), pin = $("#paletteInput"), plist = $("#paletteList");
 let sel = 0, matches = [], lastFocus = null;
 function drawPalette() {
   const q = pin.value.toLowerCase().trim();
-  matches = TOOLS.filter((t) => !q || (t.title + " " + t.desc + " " + t.group).toLowerCase().includes(q));
+  matches = TOOLS.filter((t) => !t.hidden).filter((t) => !q || (t.title + " " + t.desc + " " + t.group).toLowerCase().includes(q));
   sel = Math.min(sel, Math.max(0, matches.length - 1));
   plist.innerHTML = matches.map((t, i) => '<li role="option" id="opt-' + i + '" data-id="' + t.id + '" aria-selected="' + (i === sel) + '">' + icon(t.ico) + "<span><b>" + esc(t.title) + '</b><br><span class="small muted">' + esc(t.desc) + "</span></span></li>").join("") || '<li class="muted">Nothing matches. Try “apa”, “deadline” or “gpa”.</li>';
   pin.setAttribute("aria-activedescendant", matches.length ? "opt-" + sel : "");
