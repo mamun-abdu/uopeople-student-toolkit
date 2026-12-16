@@ -1,0 +1,57 @@
+// Offline support: precache the app shell, then serve stale-while-revalidate.
+const VERSION = "v1.0.0";
+const CACHE = "uopeople-toolkit-" + VERSION;
+const FILES = [
+  "./",
+  "assets/icon.svg",
+  "css/styles.css",
+  "data/calendar.json",
+  "data/courses.json",
+  "data/fees.json",
+  "data/general-education.json",
+  "data/grading.json",
+  "data/programs.json",
+  "data/transfer.json",
+  "index.html",
+  "js/app.js",
+  "js/lib/apa.js",
+  "js/lib/deadlines.js",
+  "js/lib/gradeplanner.js",
+  "js/lib/grades.js",
+  "js/lib/planner.js",
+  "js/store.js",
+  "js/ui.js",
+  "js/views/about.js",
+  "js/views/cgpa.js",
+  "js/views/check.js",
+  "js/views/checklists.js",
+  "js/views/cite.js",
+  "js/views/dashboard.js",
+  "js/views/deadlines.js",
+  "js/views/gradeplanner.js",
+  "js/views/notes.js",
+  "js/views/planner.js",
+  "js/views/refs.js",
+  "js/views/timer.js",
+  "js/views/week.js",
+  "js/views/words.js",
+  "manifest.webmanifest",
+  "assets/icon-192.png",
+  "assets/icon-512.png"
+];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== location.origin) return; // never cache Crossref lookups
+  e.respondWith(caches.open(CACHE).then(async (cache) => {
+    const cached = await cache.match(e.request, { ignoreSearch: true });
+    const network = fetch(e.request).then((res) => { if (res.ok) cache.put(e.request, res.clone()); return res; }).catch(() => cached);
+    return cached || network;
+  }));
+});
