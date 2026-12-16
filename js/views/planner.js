@@ -24,6 +24,8 @@ export async function render(el) {
   }
 
   function draw() {
+    const openDetails = [...el.querySelectorAll("details[open] > summary")].map((s) => s.textContent);
+    const y = window.scrollY;
     const program = D.programs.programs.find((p) => p.id === st.programId) || D.programs.programs[0];
     const custom = st.custom || [];
     const a = assignSlots(program, D.genEd, st.statuses, custom);
@@ -67,7 +69,7 @@ export async function render(el) {
       "</div>" +
       '<div class="card" style="margin-top:16px"><div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Degree progress"><span style="width:' + pct + '%"></span></div><p class="small muted" style="margin:6px 0 0">' + pct + "% of " + esc(program.name) + " (" + open.length + " courses to go)</p></div>" +
 
-      '<div class="card"><div class="sect" style="margin:0 0 12px"><h2>Term-by-term plan</h2><button class="btn small no-print" id="printPlan" type="button">Print or save as PDF</button></div><p class="print-only small">Kalam degree plan, printed ' + esc(new Date().toLocaleDateString()) + '. Unofficial; confirm with your Program Advisor.</p>' +
+      '<div class="card"><div class="sect" style="margin:0 0 12px"><h2>Term-by-term plan</h2><button class="btn small no-print" id="printPlan" type="button">Print or save as PDF</button></div><p class="print-only small">Termwise degree plan, printed ' + esc(new Date().toLocaleDateString()) + '. Unofficial; confirm with your Program Advisor.</p>' +
         (plan.warnings.length ? '<div class="note warn">' + plan.warnings.map(esc).join("<br>") + "</div>" : "") +
         '<div class="terms">' + plan.terms.map((t) => { const l = lbl(t.offset); const k = knownTerm(l); return '<div class="term"><h3><span>' + esc(l.label) + "</span>" + (k ? '<span class="badge">' + esc(k.start) + "</span>" : "") + "</h3>" + (t.break ? '<p class="muted small">Break term</p>' : "<ul>" + t.items.map((it) => "<li>" + (it.code ? "<b class=mono>" + esc(it.code) + "</b> " + esc(C[it.code]?.title || "") + (it.slot.group && it.slot.group !== "major" ? ' <span class="small muted">(' + esc(slotLabel(it.slot, D.genEd)) + ", or another option)</span>" : it.slot.group === "major" ? ' <span class="small muted">(major elective)</span>' : "") : '<span class="muted">General elective (any course)</span>') + "</li>").join("") + "</ul>") + "</div>"; }).join("") + "</div>" +
         (plan.terms.length ? "" : '<p>All requirements are covered. Nice work: you’re on the home stretch.</p>') +
@@ -75,12 +77,12 @@ export async function render(el) {
         '<p class="small muted">Plans follow the catalog\'s example learning pathway order and course prerequisites. Dates are shown only for terms published in the 2026–27 academic calendar; later terms are estimates (5 terms per year).</p>' +
       "</div>" +
 
-      '<div class="grid g2">' +
-        '<div class="card"><h2>Remaining fees (estimate)</h2><div class="row"><div class="field"><label for="fee">Assessment fee per course (USD)</label><input id="fee" type="number" min="0" step="1" value="' + fee + '"></div></div>' +
+      '<div class="grid g2" style="align-items:start">' +
+        '<details class="card"><summary>Remaining fees (estimate)</summary><div class="row"><div class="field"><label for="fee">Assessment fee per course (USD)</label><input id="fee" type="number" min="0" step="1" value="' + fee + '"></div></div>' +
         '<div class="stat"><div class="v">$' + (open.length * fee).toLocaleString() + '</div><div class="l">' + open.length + " remaining courses × $" + fee + "</div></div>" +
-        '<p class="small muted">Official: $' + D.fees.applicationFee + " one-time application fee; $" + D.fees.assessmentFeePerCourse + " assessment fee per undergraduate course (catalog total for this degree: $" + (D.fees.catalogTotals[program.id] ?? "–").toLocaleString() + "). Transfer credits and scholarships can lower this; repeating a course costs another fee.</p>" + sourceNote(D.fees) + "</div>" +
-        '<div class="card"><h2>Transfer-credit ideas (Sophia)</h2>' + (matches.length ? '<div class="table-wrap"><table><thead><tr><th>Sophia course</th><th>Could cover</th></tr></thead><tbody>' + matches.map((m) => "<tr><td>" + esc(m.sophia) + "</td><td class=mono>" + esc(m.covers.join(" / ")) + (m.note ? '<br><span class="small muted">' + esc(m.note) + "</span>" : "") + "</td></tr>").join("") + "</tbody></table></div>" : '<p class="muted">No listed Sophia course matches your open requirements.</p>') +
-        '<p class="small muted">From UoPeople\'s published Sophia recommended course list (' + esc(D.transfer.sophia.listDate) + "). " + esc(D.transfer.disclaimer) + " Max transfer: " + D.transfer.maxCredits.Bachelor + " credits (bachelor's), " + D.transfer.maxCredits.Associate + " (associate). UNIV 1001 must be taken at UoPeople. Other accepted sources include " + esc(D.transfer.acceptedSources.slice(1).join("; ")) + '.</p><p class="small muted">Sources: <a href="' + esc(D.transfer.sources[0]) + '" target="_blank" rel="noopener">transfer credit guide</a>, <a href="' + esc(D.transfer.sources[1]) + '" target="_blank" rel="noopener">Sophia list</a> · verified ' + esc(D.transfer.lastVerified) + "</p></div>" +
+        '<p class="small muted">Official: $' + D.fees.applicationFee + " one-time application fee; $" + D.fees.assessmentFeePerCourse + " assessment fee per undergraduate course (catalog total for this degree: $" + (D.fees.catalogTotals[program.id] ?? "–").toLocaleString() + "). Transfer credits and scholarships can lower this; repeating a course costs another fee.</p>" + sourceNote(D.fees) + "</details>" +
+        '<details class="card"><summary>Transfer-credit ideas (Sophia)</summary>' + (matches.length ? '<div class="table-wrap"><table><thead><tr><th>Sophia course</th><th>Could cover</th></tr></thead><tbody>' + matches.map((m) => "<tr><td>" + esc(m.sophia) + "</td><td class=mono>" + esc(m.covers.join(" / ")) + (m.note ? '<br><span class="small muted">' + esc(m.note) + "</span>" : "") + "</td></tr>").join("") + "</tbody></table></div>" : '<p class="muted">No listed Sophia course matches your open requirements.</p>') +
+        '<p class="small muted">From UoPeople\'s published Sophia recommended course list (' + esc(D.transfer.sophia.listDate) + "). " + esc(D.transfer.disclaimer) + " Max transfer: " + D.transfer.maxCredits.Bachelor + " credits (bachelor's), " + D.transfer.maxCredits.Associate + " (associate). UNIV 1001 must be taken at UoPeople. Other accepted sources include " + esc(D.transfer.acceptedSources.slice(1).join("; ")) + '.</p><p class="small muted">Sources: <a href="' + esc(D.transfer.sources[0]) + '" target="_blank" rel="noopener">transfer credit guide</a>, <a href="' + esc(D.transfer.sources[1]) + '" target="_blank" rel="noopener">Sophia list</a> · verified ' + esc(D.transfer.lastVerified) + "</p></details>" +
       "</div>" +
 
       '<div class="card"><h2>Your courses</h2><p class="small muted">Mark what you have finished, are taking now, or transferred. Saved on this device only.</p>' +
@@ -93,6 +95,8 @@ export async function render(el) {
         "<h3>Program notes</h3><ul class=small>" + program.notes.map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul>" + sourceNote(D.programs) +
         '<button class="btn small" id="reset">Reset planner</button>' +
       "</div>";
+    el.querySelectorAll("details > summary").forEach((s) => { if (openDetails.includes(s.textContent)) s.parentElement.open = true; });
+    if (openDetails.length) window.scrollTo(0, y);
   }
 
   draw();

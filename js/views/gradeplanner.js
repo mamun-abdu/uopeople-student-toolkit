@@ -2,6 +2,7 @@ import { store } from "../store.js";
 import { esc, loadData, fmt, fmtUp, toast, sourceNote } from "../ui.js";
 import { standing, neededFor, targetsTable, parseGradesText } from "../lib/gradeplanner.js";
 import { letterFor } from "../lib/grades.js";
+import { icon } from "../icons.js";
 
 // Example structure only (made-up numbers). Weights differ between courses: copy yours from the syllabus or grades page.
 function exampleItems() {
@@ -47,14 +48,14 @@ export async function render(el) {
   function draw() {
     const c = cur();
     el.innerHTML =
-      '<div class="card"><div class="row" style="align-items:center"><div><label for="csel">Course</label><select id="csel">' + st.courses.map((x) => '<option value="' + x.id + '"' + (x.id === c.id ? " selected" : "") + ">" + esc(x.name) + "</option>").join("") + '</select></div><div style="flex:0 0 auto" class="inline"><button class="btn" id="addCourse">+ Course</button><button class="btn" id="delCourse">Delete</button></div></div>' +
+      '<div class="card no-print"><div class="row" style="align-items:center"><div><label for="csel">Course</label><select id="csel">' + st.courses.map((x) => '<option value="' + x.id + '"' + (x.id === c.id ? " selected" : "") + ">" + esc(x.name) + "</option>").join("") + '</select></div><div style="flex:0 0 auto" class="inline"><button class="btn" id="addCourse">+ Course</button><button class="btn" id="delCourse">Delete</button></div></div>' +
       '<div class="row"><div><label for="cname">Course name</label><input id="cname" value="' + esc(c.name) + '"></div><div style="flex:0 1 110px"><label for="ccred">Credits</label><input id="ccred" type="number" min="1" value="' + c.credits + '"></div><div style="flex:0 1 140px"><label for="cweek">Current unit (1–9)</label><input id="cweek" type="number" min="1" max="9" value="' + c.week + '"></div></div>' +
       '<p class="small muted">The starting items are an <b>example structure with made-up weights</b>. Weights differ by course: edit them to match your syllabus or paste your grades page below.</p></div>' +
-      '<div class="card"><h2>Results</h2>' + results(c) + "</div>" +
+      '<div class="card"><div class="sect" style="margin:0 0 12px"><h2>Results</h2><button class="btn small no-print" id="printSum" type="button">' + icon("printer", { size: 16 }) + ' Print or save summary</button></div><p class="print-only"><b>Grade summary: ' + esc(c.name) + "</b> · " + esc(new Date().toLocaleDateString()) + " · made with Termwise (unofficial)</p>" + results(c) + "</div>" +
       '<div class="card"><h2>Items</h2><div class="table-wrap"><table><thead><tr><th>Item</th><th style="width:90px">Weight %</th><th style="width:150px">Status</th><th style="width:100px">Score %</th><th><span class="sr-only">Remove</span></th></tr></thead><tbody>' +
       c.items.map((it, i) => '<tr><td><input aria-label="Item name" data-i="' + i + '" data-f="name" value="' + esc(it.name) + '"></td><td><input aria-label="Weight" type="number" step="0.01" min="0" data-i="' + i + '" data-f="weight" value="' + it.weight + '"></td><td><select aria-label="Status" data-i="' + i + '" data-f="status"><option value="graded"' + (it.status === "graded" ? " selected" : "") + '>Graded</option><option value="pending"' + (it.status === "pending" ? " selected" : "") + '>Submitted</option><option value="future"' + (it.status === "future" ? " selected" : "") + '>Not yet due</option></select></td><td><input aria-label="Score percent" type="number" step="0.1" min="0" max="100" data-i="' + i + '" data-f="score" value="' + (it.score ?? "") + '"' + (it.status === "graded" ? "" : " disabled") + '></td><td><button class="btn small" data-rm="' + i + '" aria-label="Remove item">✕</button></td></tr>').join("") +
       '</tbody></table></div><div class="inline" style="margin-top:10px;flex-wrap:wrap"><button class="btn" id="addItem">+ Item</button><button class="btn" id="example">Reset to example</button></div></div>' +
-      '<div class="card"><h2>Paste your grades page</h2><p class="small muted">Open Grades in your course, select the table, copy, and paste here. Lines like <span class="mono">Discussion Forum Unit 1 … 94 / 100 6.27 / 6.67</span> become items. Items showing 0 are treated as not yet graded (change them if you really got 0). Nothing leaves your device.</p><textarea id="paste" placeholder="Paste grades here"></textarea><button class="btn primary" id="parse" style="margin-top:8px">Import items</button></div>';
+      '<div class="card no-print"><h2>Paste your grades page</h2><p class="small muted">Open Grades in your course, select the table, copy, and paste here. Lines like <span class="mono">Discussion Forum Unit 1 … 94 / 100 6.27 / 6.67</span> become items. Items showing 0 are treated as not yet graded (change them if you really got 0). Nothing leaves your device.</p><textarea id="paste" placeholder="Paste grades here"></textarea><button class="btn primary" id="parse" style="margin-top:8px">Import items</button></div>';
   }
 
   draw();
@@ -73,7 +74,7 @@ export async function render(el) {
     } else return;
     save(); draw();
   });
-  el.addEventListener("click", (e) => {
+  el.addEventListener("click", (e) => { if (e.target.closest("#printSum")) { window.print(); return; }
     const c = cur(), t = e.target;
     if (t.id === "addCourse") { const n = newCourse(st.courses.length + 1); st.courses.push(n); st.active = n.id; }
     else if (t.id === "delCourse") { if (st.courses.length === 1 || !confirm("Delete " + c.name + "?")) return; st.courses = st.courses.filter((x) => x !== c); st.active = st.courses[0].id; }
