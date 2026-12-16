@@ -1,5 +1,4 @@
 import { esc, loadData } from "../ui.js";
-import { TOOLS } from "../app.js";
 import { store } from "../store.js";
 import { icon } from "../icons.js";
 import { weeklyDeadline, termStatus, countdown } from "../lib/deadlines.js";
@@ -73,14 +72,13 @@ export async function render(el) {
     if (!pl) return "";
     const p = progressOf(D, pl, ts);
     if (!p.started) return "";
-    const reached = milestones(p);
+    const reached = milestones(p), latest = reached[reached.length - 1];
     const wl = weeksLeft(p, D.calendar);
-    const big = p.terms ? p.terms + (p.terms === 1 ? " term" : " terms") : "Done!";
-    return '<section class="grad" aria-labelledby="gh"><h2 id="gh">Graduation countdown</h2><div class="grad-row"><div><div class="big-num">' + big + '</div><div class="small muted">' + (p.terms ? "left, about " + wl + " weeks" : "All requirements covered") + "</div></div>" +
-      '<div><div class="big-num">' + p.pct + '%</div><div class="small muted">' + (p.sum.earned + p.sum.progress) + " of " + p.sum.total + ' credits</div></div></div>' +
-      (p.last ? '<p class="small" style="margin:8px 0 0">Expected final term: <b>' + esc(p.last.label) + "</b></p>" : "") +
-      (reached.length ? '<ul class="miles" aria-label="Milestones reached">' + reached.map((m) => '<li title="' + esc(m.label) + '"><span aria-hidden="true">★</span> ' + esc(m.label) + "</li>").join("") + "</ul>" : "") +
-      '<p class="small muted" style="margin:8px 0 0">' + esc(p.program.name) + ' · <a href="#/planner">Update in the planner</a></p></section>';
+    const stats = p.terms
+      ? "<b>" + p.terms + (p.terms === 1 ? " term" : " terms") + '</b> left <span class="muted">(about ' + wl + ' weeks)</span> · <b>' + p.pct + '%</b> done' + (p.last ? " · final term <b>" + esc(p.last.label.replace("AY ", "")) + "</b>" : "")
+      : "<b>All requirements covered.</b>";
+    return '<section class="grad" aria-labelledby="gh"><h2 id="gh">Graduation countdown</h2><p class="grad-line">' + stats + "</p>" +
+      (latest ? '<p class="miles"><span class="mile"><span aria-hidden="true">★</span> ' + esc(latest.label) + "</span></p>" : "") + "</section>";
   }
   function celebrate() {
     const pl = store.get("planner", null); if (!pl) return;
@@ -96,7 +94,7 @@ export async function render(el) {
     const cv = document.createElement("canvas"); cv.className = "confetti"; cv.setAttribute("aria-hidden", "true");
     cv.width = innerWidth; cv.height = innerHeight; document.body.appendChild(cv);
     const ctx = cv.getContext("2d"), colors = ["#b83a24", "#ffe36e", "#1e1a15", "#f2c500", "#ffffff"];
-    const bits = Array.from({ length: 90 }, () => ({ x: cv.width / 2 + (Math.random() - 0.5) * 200, y: cv.height * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 12 - 4, s: 5 + Math.random() * 6, r: Math.random() * 6, c: colors[(Math.random() * colors.length) | 0] }));
+    const bits = Array.from({ length: 45 }, () => ({ x: cv.width / 2 + (Math.random() - 0.5) * 200, y: cv.height * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 12 - 4, s: 5 + Math.random() * 6, r: Math.random() * 6, c: colors[(Math.random() * colors.length) | 0] }));
     const t0 = performance.now();
     (function frame(t) {
       const dt = Math.min(40, t - t0) / 1000; ctx.clearRect(0, 0, cv.width, cv.height);
@@ -105,7 +103,7 @@ export async function render(el) {
     })(t0);
   }
   function dates() {
-    const list = keyDates(D.calendar, now);
+    const list = keyDates(D.calendar, now, 2);
     if (!list.length) return "";
     return '<section class="dates" aria-labelledby="kd"><h2 id="kd">Key dates</h2><ol>' + list.map((x) => '<li><span class="d">' + esc(fd(x.date, { day: "numeric" })) + "<small>" + esc(fd(x.date, { month: "short" })) + '</small></span><span class="t">' + esc(x.label) + "<span>Term " + x.term + " · AY " + esc(D.calendar.academicYear) + "</span></span></li>").join("") +
       '</ol><p class="small muted" style="margin:8px 0 0">From the UoPeople academic calendar. <a href="#/deadlines">All dates</a></p></section>';
@@ -120,8 +118,7 @@ export async function render(el) {
       '<div class="small" style="margin-top:8px">' + esc(termLine ? termLine + " · " : "") + "Wed 11:55 PM UoPeople Time</div></a>" +
       graduation() +
       dates() +
-      '<p class="note-aside">Termwise is a student project, not an official UoPeople service. Your syllabus and the Catalog come first. Back up your data in <a href="#/about">About &amp; Backup</a>.</p></aside></div>' +
-      '<section class="alltools"><h2>All tools</h2><ul class="links">' + TOOLS.filter((t) => t.id && !t.hidden).map((t) => '<li><a href="#/' + t.id + '">' + icon(t.ico, { size: 18 }) + esc(t.title) + "</a></li>").join("") + "</ul></section>";
+      "</aside></div>";
     tick();
   }
   const tick = () => { const n = el.querySelector("#dcd"); if (n) n.textContent = countdown(weeklyDeadline(Date.now()) - Date.now()).text; };

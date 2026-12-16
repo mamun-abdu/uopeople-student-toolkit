@@ -345,3 +345,15 @@ details.card>summary{cursor:pointer}
 .pop li{margin:4px 0}
 .pop dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;align-items:center}
 .pop dd{margin:0}
+.grad-line{margin:0;font-size:var(--t-sm)}
+.miles{margin:8px 0 0}
+.mile{display:inline-block;font-size:var(--t-xs);font-weight:600;background:var(--hl);color:var(--ink);padding:2px 9px;border-radius:99px}
+[data-theme="dark"] .mile{background:rgba(255,210,60,.25)}
+@media (max-width:720px){
+  .hero{padding-bottom:var(--s4)}
+  .tile .mini{display:none}
+  .tile,.spread .tile.wide{padding:var(--s4)}
+  .tile h2,.spread .tile.wide h2{font-size:1.2rem}
+  .spread{gap:var(--s3)}
+  .side{gap:var(--s4)}
+}
