@@ -1,9 +1,17 @@
 // Offline support: precache the app shell, then serve stale-while-revalidate.
-const VERSION = "v1.0.0";
-const CACHE = "uopeople-toolkit-" + VERSION;
+const VERSION = "v2.0.0";
+const CACHE = "kalam-" + VERSION;
 const FILES = [
   "./",
-  "assets/icon.svg",
+  "assets/apple-touch-icon.png",
+  "assets/fonts/atkinson-400.woff2",
+  "assets/fonts/atkinson-400i.woff2",
+  "assets/fonts/atkinson-700.woff2",
+  "assets/fonts/bricolage.woff2",
+  "assets/icon-192.png",
+  "assets/icon-512.png",
+  "assets/icon-maskable-512.png",
+  "assets/logo.svg",
   "css/styles.css",
   "data/calendar.json",
   "data/courses.json",
@@ -12,8 +20,10 @@ const FILES = [
   "data/grading.json",
   "data/programs.json",
   "data/transfer.json",
+  "favicon.ico",
   "index.html",
   "js/app.js",
+  "js/icons.js",
   "js/lib/apa.js",
   "js/lib/deadlines.js",
   "js/lib/gradeplanner.js",
@@ -30,14 +40,14 @@ const FILES = [
   "js/views/deadlines.js",
   "js/views/gradeplanner.js",
   "js/views/notes.js",
+  "js/views/paper.js",
   "js/views/planner.js",
   "js/views/refs.js",
+  "js/views/reply.js",
   "js/views/timer.js",
   "js/views/week.js",
   "js/views/words.js",
-  "manifest.webmanifest",
-  "assets/icon-192.png",
-  "assets/icon-512.png"
+  "manifest.webmanifest"
 ];
 
 self.addEventListener("install", (e) => {
