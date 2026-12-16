@@ -63,14 +63,14 @@ export async function render(el) {
         '<div class="stat"><div class="v">' + sum.earned + '</div><div class="l">credits earned (incl. ' + sum.transfer + " transfer)</div></div>" +
         '<div class="stat"><div class="v">' + sum.progress + '</div><div class="l">credits in progress</div></div>' +
         '<div class="stat"><div class="v">' + sum.remaining + '</div><div class="l">credits left of ' + sum.total + "</div></div>" +
-        '<div class="stat"><div class="v">' + (last ? esc(last.label.replace("AY ", "")) : "🎉") + '</div><div class="l">expected final term' + (lastKnown ? " (starts " + esc(lastKnown.start) + ")" : last ? " (estimate)" : "") + "</div></div>" +
+        '<div class="stat"><div class="v">' + (last ? esc(last.label.replace("AY ", "")) : "Done") + '</div><div class="l">expected final term' + (lastKnown ? " (starts " + esc(lastKnown.start) + ")" : last ? " (estimate)" : "") + "</div></div>" +
       "</div>" +
       '<div class="card" style="margin-top:16px"><div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Degree progress"><span style="width:' + pct + '%"></span></div><p class="small muted" style="margin:6px 0 0">' + pct + "% of " + esc(program.name) + " (" + open.length + " courses to go)</p></div>" +
 
-      '<div class="card"><h2>Term-by-term plan</h2>' +
+      '<div class="card"><div class="sect" style="margin:0 0 12px"><h2>Term-by-term plan</h2><button class="btn small no-print" id="printPlan" type="button">Print or save as PDF</button></div><p class="print-only small">Kalam degree plan, printed ' + esc(new Date().toLocaleDateString()) + '. Unofficial; confirm with your Program Advisor.</p>' +
         (plan.warnings.length ? '<div class="note warn">' + plan.warnings.map(esc).join("<br>") + "</div>" : "") +
-        '<div class="terms">' + plan.terms.map((t) => { const l = lbl(t.offset); const k = knownTerm(l); return '<div class="term"><h4><span>' + esc(l.label) + "</span>" + (k ? '<span class="badge">' + esc(k.start) + "</span>" : "") + "</h4>" + (t.break ? '<p class="muted small">Break term</p>' : "<ul>" + t.items.map((it) => "<li>" + (it.code ? "<b class=mono>" + esc(it.code) + "</b> " + esc(C[it.code]?.title || "") + (it.slot.group && it.slot.group !== "major" ? ' <span class="small muted">(' + esc(slotLabel(it.slot, D.genEd)) + ", or another option)</span>" : it.slot.group === "major" ? ' <span class="small muted">(major elective)</span>' : "") : '<span class="muted">General elective (any course)</span>') + "</li>").join("") + "</ul>") + "</div>"; }).join("") + "</div>" +
-        (plan.terms.length ? "" : '<p>All requirements are covered. Congratulations! 🎓</p>') +
+        '<div class="terms">' + plan.terms.map((t) => { const l = lbl(t.offset); const k = knownTerm(l); return '<div class="term"><h3><span>' + esc(l.label) + "</span>" + (k ? '<span class="badge">' + esc(k.start) + "</span>" : "") + "</h3>" + (t.break ? '<p class="muted small">Break term</p>' : "<ul>" + t.items.map((it) => "<li>" + (it.code ? "<b class=mono>" + esc(it.code) + "</b> " + esc(C[it.code]?.title || "") + (it.slot.group && it.slot.group !== "major" ? ' <span class="small muted">(' + esc(slotLabel(it.slot, D.genEd)) + ", or another option)</span>" : it.slot.group === "major" ? ' <span class="small muted">(major elective)</span>' : "") : '<span class="muted">General elective (any course)</span>') + "</li>").join("") + "</ul>") + "</div>"; }).join("") + "</div>" +
+        (plan.terms.length ? "" : '<p>All requirements are covered. Nice work: you’re on the home stretch.</p>') +
         '<h3>What-if: courses per term</h3><div class="table-wrap"><table><thead><tr><th>Courses / term</th><th>Terms needed</th><th>Final term</th></tr></thead><tbody>' + whatIf.map((w) => "<tr" + (w.n === st.perTerm ? ' style="font-weight:700"' : "") + "><td>" + w.n + "</td><td>" + w.terms + "</td><td>" + esc(w.label) + "</td></tr>").join("") + "</tbody></table></div>" +
         '<p class="small muted">Plans follow the catalog\'s example learning pathway order and course prerequisites. Dates are shown only for terms published in the 2026–27 academic calendar; later terms are estimates (5 terms per year).</p>' +
       "</div>" +
@@ -96,7 +96,7 @@ export async function render(el) {
   }
 
   draw();
-  el.addEventListener("click", (e) => {
+  el.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#printPlan")) { window.print(); return; }
     const b = e.target.closest("[data-seg] button");
     if (b) { const code = b.parentElement.dataset.seg.slice(3); if (b.dataset.v) st.statuses[code] = b.dataset.v; else delete st.statuses[code]; save(); draw(); return; }
     const del = e.target.closest("[data-del]");

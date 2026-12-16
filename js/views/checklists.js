@@ -2,9 +2,8 @@ import { store } from "../store.js";
 import { esc } from "../ui.js";
 
 const LISTS = {
-  discussion: { title: "Discussion post & replies", items: [
-    "Answered every part of the discussion question", "Used the unit's reading and cited it in APA 7 (in-text + reference list)", "Added page or paragraph numbers to direct quotes", "Wrote in my own words; quotes are short and in quotation marks", "Checked the word count asked for in the instructions", "Ended with a question or idea that invites replies",
-    "Replies: responded to the number of classmates my syllabus requires", "Replies: added something new (example, source, respectful counterpoint), not just \"I agree\"", "Replies: addressed classmates by name and stayed respectful", "Proofread spelling and grammar before posting" ] },
+  submit: { title: "Before you submit an assignment", items: [
+    "Re-read the assignment instructions and the rubric", "Answered every part that was asked, in the order asked", "Met the word count or page length in the instructions", "Every source is cited in-text and in the reference list (APA 7)", "Ran the draft through Citation Check", "File type and name match what the instructions ask for", "Opened the uploaded file to make sure it isn't blank or broken", "Submitted before Wednesday 11:55 PM UoPeople Time" ] },
   peer: { title: "Peer assessment", items: [
     "Read the assignment instructions and the rubric first", "Read the whole submission before grading", "Scored each rubric criterion honestly and consistently", "Wrote specific feedback: what works and one concrete improvement", "Kept comments kind, constructive and professional", "Finished all required peer assessments before the deadline" ] },
   exam: { title: "Final / proctored exam prep", items: [
@@ -14,7 +13,7 @@ const LISTS = {
 export async function render(el) {
   const st = store.get("checklists", {});
   const draw = () => {
-    el.innerHTML = '<div class="note">Suggested checklists based on good study practice, not official UoPeople requirements. Your course instructions always come first.</div><div class="grid g3">' +
+    el.innerHTML = '<div class="note">These lists come from good study habits, not from an official UoPeople rulebook. Your course instructions always come first. For discussion posts, use the <a href="#/reply">Reply Guide</a>.</div><div class="grid g3">' +
       Object.entries(LISTS).map(([id, l]) => { const done = l.items.filter((_, i) => st[id + i]).length; return '<div class="card"><h2>' + esc(l.title) + ' <span class="badge ' + (done === l.items.length ? "ok" : "") + '">' + done + "/" + l.items.length + "</span></h2>" + l.items.map((it, i) => '<label class="check' + (st[id + i] ? " done" : "") + '"><input type="checkbox" data-k="' + id + i + '"' + (st[id + i] ? " checked" : "") + "><span>" + esc(it) + "</span></label>").join("") + '<button class="btn small" data-reset="' + id + '" style="margin-top:10px">Reset</button></div>'; }).join("") + "</div>";
   };
   draw();
