@@ -1,7 +1,7 @@
 // GPA, honors and course-grade maths based on the UoPeople catalog scale.
 
 export function letterFor(percent, scale) {
-  const p = Math.round(Number(percent));
+  const p = Number(percent); // no rounding: the catalog lists integer ranges only
   return scale.find((s) => p >= s.min) ?? scale[scale.length - 1];
 }
 
