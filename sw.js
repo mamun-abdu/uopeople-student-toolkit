@@ -1,9 +1,10 @@
 // Offline support: precache the app shell, then serve stale-while-revalidate.
-const VERSION = "v3.0.0";
+const VERSION = "v3.1.0";
 const CACHE = "termwise-" + VERSION;
 const FILES = [
   "./",
   "assets/apple-touch-icon.png",
+  "assets/fonts/fraunces.woff2",
   "assets/fonts/inter.woff2",
   "assets/icon-192.png",
   "assets/icon-512.png",
@@ -20,12 +21,15 @@ const FILES = [
   "favicon.ico",
   "index.html",
   "js/app.js",
+  "js/config.js",
   "js/icons.js",
   "js/lib/apa.js",
   "js/lib/deadlines.js",
   "js/lib/gradeplanner.js",
   "js/lib/grades.js",
   "js/lib/planner.js",
+  "js/lib/share.js",
+  "js/lib/study.js",
   "js/store.js",
   "js/ui.js",
   "js/views/about.js",
@@ -35,6 +39,7 @@ const FILES = [
   "js/views/checklists.js",
   "js/views/cite.js",
   "js/views/community.js",
+  "js/views/courses.js",
   "js/views/dashboard.js",
   "js/views/deadlines.js",
   "js/views/gradeplanner.js",
@@ -44,6 +49,7 @@ const FILES = [
   "js/views/planner.js",
   "js/views/refs.js",
   "js/views/reply.js",
+  "js/views/shared.js",
   "js/views/timer.js",
   "js/views/week.js",
   "js/views/words.js",

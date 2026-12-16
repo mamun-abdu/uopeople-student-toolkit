@@ -13,9 +13,9 @@ No sign-up. Works offline. Your data stays in your browser.
 
 [![Tests](https://github.com/mamun-abdu/uopeople-student-toolkit/actions/workflows/test.yml/badge.svg)](https://github.com/mamun-abdu/uopeople-student-toolkit/actions/workflows/test.yml)
 [![Deploy](https://github.com/mamun-abdu/uopeople-student-toolkit/actions/workflows/pages.yml/badge.svg)](https://github.com/mamun-abdu/uopeople-student-toolkit/actions/workflows/pages.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-0b6e99.svg)](LICENSE)
-![No tracking](https://img.shields.io/badge/tracking-none-0b6e99)
-![Works offline](https://img.shields.io/badge/PWA-works%20offline-0b6e99)
+[![License: MIT](https://img.shields.io/badge/License-MIT-b83a24.svg)](LICENSE)
+![No cookies](https://img.shields.io/badge/cookies-none-b83a24)
+![Works offline](https://img.shields.io/badge/PWA-works%20offline-b83a24)
 
 <img src="docs/screenshots/demo.gif" width="860" alt="Termwise demo: home page, searching for the APA Citation Generator, building a reference, the reference page preview, the Grade Calculator and the Deadline Clock">
 
@@ -32,7 +32,8 @@ Every term, UoPeople students ask the same questions: How many credits do I have
 
 | Section | Tool | What it does |
 |---|---|---|
-| **Plan** | **Degree Planner** | Mark finished, in-progress and transferred courses. Get a term-by-term plan in prerequisite order and your expected final term. Fees and Sophia transfer ideas are tucked away under expandable sections. Prints or saves as PDF. |
+| **Plan** | **Degree Planner** | All current undergraduate programs: A.S. and B.S. in Business Administration, Computer Science and Health Science, and the B.A. in General Studies (Project Management or Organizational Management). Mark finished, in-progress and transferred courses. Get a term-by-term plan in prerequisite order and your expected final term. Share your plan as a link (read-only, with "Copy to my planner"), or print it. |
+| | **Course Directory** | Every course with credits, prerequisites, what it unlocks and which programs use it, one page per course. |
 | | **GPA Calculator** | Term GPA and new CGPA, target CGPA (reverse mode), Latin honors and the catalog's course-load limits. |
 | **Grades** | **Grade Calculator** | Paste your grades page or enter items. See your current grade, the most you can still get, and what you need on the remaining work for each letter. Print or save a grade summary. |
 | **Write** | **APA Citation Generator** | APA 7 references and in-text citations for journals, books, chapters, webpages, reports, videos and course materials, with DOI autofill and a References page preview that pastes into Word or Google Docs. |
@@ -41,7 +42,8 @@ Every term, UoPeople students ask the same questions: How many credits do I have
 | | **Word Counter** | Word count against your target, with or without references. |
 | **Week** | **Deadline Clock** | Weekly and learning-journal deadlines in your time zone (DST-aware), the term schedule and an `.ics` calendar file. |
 | | **Weekly Checklist** | A per-course checklist that resets every learning week. |
-| | **Study Timer** / **Notes** | Focus sessions with breaks, and reading notes by course and unit. |
+| | **Study Timer** | Custom focus and break lengths, a long break after N sessions, optional sound and notification, sessions linked to a course, and daily and weekly totals. |
+| | **Notes** | Notes per course and unit with search, #tags, basic Markdown and export to `.md` or `.txt`. |
 | **More** | **Checklists** | Discussion posts (structure only, it never writes text), assignments, peer assessment and exams. |
 | | **Community** | Questions, study partners, tips and feedback via GitHub Discussions, with community guidelines. |
 | | **About & Backup** | Sources, privacy and JSON backup or restore. |
@@ -67,6 +69,16 @@ Press `Ctrl K` or `/` to search. Light and dark mode, a mobile layout, and keybo
 - **APA 7:** the formatter and checker have unit tests that use reference examples from [apastyle.apa.org](https://apastyle.apa.org/style-grammar-guidelines/references/examples). They cover author rules (1, 2, 3–20, 21+), group authors, missing information, edited books and chapters, webpages, reports, videos, course materials, in-text citations (narrative and parenthetical, et al. from the first citation, abbreviations, locators) and sentence case.
 - **UoPeople rules:** fees, the grading scale, honors, course load, the calendar and the learning week all come from the [Undergraduate Catalog 2026–27](https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf). Transfer credit comes from the [official guide](https://files.uopeople.edu/guide/transfer_credit_ENG.pdf). Each file in [`/data`](data) records its source URL and verification date, and so does the in-app **Sources & Backup** page.
 - **Calculators:** tested against the catalog tables, including edge cases like impossible or guaranteed targets, deadlines across time zones and daylight saving, and RFC 5545-valid `.ics` files.
+
+## Privacy and the optional visit counter
+
+Everything you enter stays in your browser's local storage. Termwise has no accounts and no cookies, and it never uses Google Analytics.
+
+Visit counting is off by default. To count visits privately with [GoatCounter](https://www.goatcounter.com) (free for non-commercial use, no cookies, no personal data):
+
+1. Sign up at <https://www.goatcounter.com/signup> and choose a code, for example `termwise` (the dashboard is then at `termwise.goatcounter.com`).
+2. Put that code in [`js/config.js`](js/config.js): `export const GOATCOUNTER = "termwise";`
+3. Commit and push. The site then counts page views per tool (such as `/planner`). Nothing else is sent.
 
 ## Run locally
 
