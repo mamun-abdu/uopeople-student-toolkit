@@ -66,15 +66,18 @@ export function looksTitleCase(title) {
 export function sentenceCase(title, { keep = [] } = {}) {
   const t = String(title || "").trim().replace(/\s+/g, " ");
   if (!t) return "";
-  const keepSet = new Set(keep.map((k) => k.trim().toLowerCase()).filter(Boolean));
+  // Multi-word proper nouns ("United States") are kept word by word.
+  const keepSet = new Set(keep.flatMap((k) => k.trim().toLowerCase().split(/\s+/)).map(core).filter(Boolean));
   const convert = looksTitleCase(t);
   const tokens = t.split(" ");
-  let capNext = true;
+  let capNext = true, labelNext = false;
   return tokens.map((w, i) => {
     const c = core(w);
     const next = core(tokens[i + 1] || "");
     let out = w;
-    const keepWord = isAcronym(c) || keepSet.has(c.toLowerCase()) || (/^\p{Lu}/u.test(c) && /^(\d+[\p{L}]?|[A-Z])$/u.test(next));
+    const nounLabel = /^\p{Lu}/u.test(c) && !/[:?!.—,;]$/.test(w) && /^(\d+[\p{L}]?|[A-Z])$/u.test(next) && !(next === "A" && i + 2 < tokens.length && /^\p{Ll}/u.test(tokens[i + 2]));
+    const keepWord = isAcronym(c) || keepSet.has(c.toLowerCase()) || nounLabel || (labelNext && /^[A-Z]$/.test(c));
+    labelNext = nounLabel;
     if (convert && !keepWord) out = w.toLocaleLowerCase();
     if (capNext) out = out.replace(/\p{L}/u, (ch) => ch.toLocaleUpperCase());
     out = out.replace(/([—–]|:)(\p{L})/gu, (m, d, ch) => d + ch.toLocaleUpperCase()); // "play—The"
@@ -322,11 +325,14 @@ export function parseCitations(body) {
     }
     if (ok) taken.push([m.index, m.index + m[0].length]);
   }
-  const narr = /((?:\p{Lu}[\p{L}'’\-]+)(?:\s+(?:and|&)\s+\p{Lu}[\p{L}'’\-]+|\s+et\.?\s+al\.?)?)\s+\((\d{4}[a-z]?|n\.d\.|in press)((?:,\s*(?:p|pp|para)\.[^)]*)?)\)/gu;
+  const narr = /((?:\p{Lu}[\p{L}'’\-]+)(?:,\s+\p{Lu}[\p{L}'’\-]+)*(?:,?\s+(?:and|&)\s+\p{Lu}[\p{L}'’\-]+|\s+et\.?\s+al\.?)?)\s+\((\d{4}[a-z]?|n\.d\.|in press)((?:,\s*(?:p|pp|para)\.[^)]*)?)\)/gu;
   while ((m = narr.exec(text))) {
     const idx = m.index + m[0].indexOf("(");
     if (taken.some(([a, b]) => idx >= a && idx < b)) continue;
-    out.push({ kind: "narrative", names: m[1].trim(), year: m[2].toLowerCase(), rest: m[3], index: m.index, raw: m[0] });
+    let names = m[1].trim(), start = m.index;
+    // "However, Smith (2019)": a comma list without "and" is not an author list; keep the last name.
+    if (names.includes(",") && !/\s(?:and|&)\s|et\.?\s+al/.test(names)) { const cut = names.lastIndexOf(",") + 1; start += m[0].indexOf(names) + cut; names = names.slice(cut).trim(); while (text[start] === " ") start++; }
+    out.push({ kind: "narrative", names, year: m[2].toLowerCase(), rest: m[3], index: start, raw: text.slice(start, m.index + m[0].length) });
   }
   return out.sort((a, b) => a.index - b.index);
 }
@@ -358,7 +364,12 @@ export function checkApa(body, refsText, { now = new Date() } = {}) {
 
   const cited = new Set();
   for (const c of cites) {
-    const r = matchRef(c);
+    let r = matchRef(c);
+    // "Moreover, Smith and Jones (2019)": drop leading words of a narrative list until it matches.
+    if (!r && c.kind === "narrative" && c.names.includes(",")) {
+      const parts = c.names.split(/,\s*/);
+      for (let k = 1; k < parts.length && !r; k++) { const v = { ...c, names: parts.slice(k).join(", ").replace(/^(?:and|&)\s+/, "") }; r = matchRef(v); if (r) { c.names = v.names; c.raw = c.raw.slice(c.raw.indexOf(parts[k])); } }
+    }
     if (!r) {
       const word = firstName(c.names).toLowerCase();
       if (c.kind === "narrative" && (COMMON.has(word) || !refs.length)) continue; // "In March (2020)" etc.

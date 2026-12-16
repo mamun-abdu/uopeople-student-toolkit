@@ -187,3 +187,21 @@ test("reference formatter: cleans, de-duplicates and sorts letter by letter", ()
   const out = formatReferenceList("References\n2. Browning, A. (2020). T. doi:10.1/abc\n1. Brown, J. (2019). Retrieved from https://x.org\n1. Brown, J. (2019). Retrieved from https://x.org\nBrown, J. (2018). Earlier. Pub.");
   assert.deepEqual(out, ["Brown, J. (2018). Earlier. Pub.", "Brown, J. (2019). https://x.org", "Browning, A. (2020). T. https://doi.org/10.1/abc"]);
 });
+
+test("sentence case: colon followed by A, multi-word proper nouns, labelled nouns", () => {
+  assert.equal(sentenceCase("Emotions in Storybooks: A Comparison of Storybooks That Represent Ethnic and Racial Groups in the United States", { keep: ["United States"] }),
+    "Emotions in storybooks: A comparison of storybooks that represent ethnic and racial groups in the United States");
+  assert.equal(sentenceCase("Results of Experiment 2 and Group B Outcomes"), "Results of Experiment 2 and Group B outcomes");
+  assert.equal(sentenceCase("Toward a Theory of Learning"), "Toward a theory of learning");
+});
+
+test("checker: narrative author lists and sentence adverbs", () => {
+  const refs = "Brown, E., Diaz, F., & Chen, G. (2020). Self-regulation online. Online Learning, 24(1), 1–15. https://doi.org/10.0000/x\nSmith, A., & Jones, B. (2019). Deadlines and completion. Journal of Distance Education, 4(2), 10–20. https://doi.org/10.0000/y";
+  const a = checkApa("Brown, Diaz, and Chen (2020) disagree with Smith and Jones (2019).", refs);
+  assert.ok(!a.some((i) => i.rule === "missing-reference"), "the three-author list matches Brown et al.");
+  assert.ok(a.some((i) => i.rule === "et-al" && /Brown et al\./.test(i.fix)), "suggests et al. from the first citation");
+  const b = checkApa("However, Smith and Jones (2019) found it. Moreover, Brown et al. (2020) agreed.", refs);
+  assert.ok(!b.some((i) => i.rule === "missing-reference" || i.rule === "et-al"), JSON.stringify(b.filter((i) => i.level !== "info")));
+  const c = checkApa("Moreover, Smith and Jones (2019) found it, as did Brown et al. (2020).", refs);
+  assert.ok(!c.some((i) => i.rule === "missing-reference"));
+});
