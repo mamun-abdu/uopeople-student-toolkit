@@ -3,6 +3,7 @@ import { TOOLS } from "../app.js";
 import { store } from "../store.js";
 import { icon } from "../icons.js";
 import { weeklyDeadline, termStatus, countdown } from "../lib/deadlines.js";
+import { progressOf, weeksLeft, milestones } from "../lib/progress.js";
 import { isTaken } from "../lib/planner.js";
 
 const PLANNER_DEFAULT = { statuses: {}, custom: [], perTerm: 2, breaks: "", start: null, feeOverride: null };
@@ -67,6 +68,42 @@ export async function render(el) {
       t("week", "Week", "Plan my week", "A small checklist per course, reset every week.", weekMini(), "Open this week", true) +
       "</div>";
   }
+  function graduation() {
+    const pl = store.get("planner", null);
+    if (!pl) return "";
+    const p = progressOf(D, pl, ts);
+    if (!p.started) return "";
+    const reached = milestones(p);
+    const wl = weeksLeft(p, D.calendar);
+    const big = p.terms ? p.terms + (p.terms === 1 ? " term" : " terms") : "Done!";
+    return '<section class="grad" aria-labelledby="gh"><h2 id="gh">Graduation countdown</h2><div class="grad-row"><div><div class="big-num">' + big + '</div><div class="small muted">' + (p.terms ? "left, about " + wl + " weeks" : "All requirements covered") + "</div></div>" +
+      '<div><div class="big-num">' + p.pct + '%</div><div class="small muted">' + (p.sum.earned + p.sum.progress) + " of " + p.sum.total + ' credits</div></div></div>' +
+      (p.last ? '<p class="small" style="margin:8px 0 0">Expected final term: <b>' + esc(p.last.label) + "</b></p>" : "") +
+      (reached.length ? '<ul class="miles" aria-label="Milestones reached">' + reached.map((m) => '<li title="' + esc(m.label) + '"><span aria-hidden="true">★</span> ' + esc(m.label) + "</li>").join("") + "</ul>" : "") +
+      '<p class="small muted" style="margin:8px 0 0">' + esc(p.program.name) + ' · <a href="#/planner">Update in the planner</a></p></section>';
+  }
+  function celebrate() {
+    const pl = store.get("planner", null); if (!pl) return;
+    const p = progressOf(D, pl, ts); if (!p.started) return;
+    const seen = new Set(store.get("milestones", []));
+    const fresh = milestones(p).filter((m) => !seen.has(m.id));
+    if (!fresh.length) return;
+    fresh.forEach((m) => seen.add(m.id)); store.set("milestones", [...seen]);
+    const msg = document.createElement("div"); msg.className = "toast show"; msg.setAttribute("role", "status");
+    msg.textContent = "Milestone reached: " + fresh.map((m) => m.label).join(" and ") + ". Nice work!";
+    document.body.appendChild(msg); setTimeout(() => msg.remove(), 6000);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cv = document.createElement("canvas"); cv.className = "confetti"; cv.setAttribute("aria-hidden", "true");
+    cv.width = innerWidth; cv.height = innerHeight; document.body.appendChild(cv);
+    const ctx = cv.getContext("2d"), colors = ["#b83a24", "#ffe36e", "#1e1a15", "#f2c500", "#ffffff"];
+    const bits = Array.from({ length: 90 }, () => ({ x: cv.width / 2 + (Math.random() - 0.5) * 200, y: cv.height * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 12 - 4, s: 5 + Math.random() * 6, r: Math.random() * 6, c: colors[(Math.random() * colors.length) | 0] }));
+    const t0 = performance.now();
+    (function frame(t) {
+      const dt = Math.min(40, t - t0) / 1000; ctx.clearRect(0, 0, cv.width, cv.height);
+      for (const b of bits) { b.vy += 0.35; b.x += b.vx; b.y += b.vy; b.r += 0.1; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.fillStyle = b.c; ctx.fillRect(-b.s / 2, -b.s / 2, b.s, b.s * 0.6); ctx.restore(); }
+      if (t - t0 < 2600) requestAnimationFrame(frame); else cv.remove();
+    })(t0);
+  }
   function dates() {
     const list = keyDates(D.calendar, now);
     if (!list.length) return "";
@@ -81,13 +118,15 @@ export async function render(el) {
       '<div class="when small">' + esc(f(due)) + " your time</div>" +
       '<div class="progress" aria-hidden="true"><span style="width:' + (elapsed * 100).toFixed(1) + '%"></span></div>' +
       '<div class="small" style="margin-top:8px">' + esc(termLine ? termLine + " · " : "") + "Wed 11:55 PM UoPeople Time</div></a>" +
+      graduation() +
       dates() +
       '<p class="note-aside">Termwise is a student project, not an official UoPeople service. Your syllabus and the Catalog come first. Back up your data in <a href="#/about">About &amp; Backup</a>.</p></aside></div>' +
-      '<section class="alltools"><h2>All tools</h2><ul class="links">' + TOOLS.filter((t) => t.id).map((t) => '<li><a href="#/' + t.id + '">' + icon(t.ico, { size: 18 }) + esc(t.title) + "</a></li>").join("") + "</ul></section>";
+      '<section class="alltools"><h2>All tools</h2><ul class="links">' + TOOLS.filter((t) => t.id && !t.hidden).map((t) => '<li><a href="#/' + t.id + '">' + icon(t.ico, { size: 18 }) + esc(t.title) + "</a></li>").join("") + "</ul></section>";
     tick();
   }
   const tick = () => { const n = el.querySelector("#dcd"); if (n) n.textContent = countdown(weeklyDeadline(Date.now()) - Date.now()).text; };
   draw();
+  celebrate();
   el.addEventListener("submit", (e) => {
     e.preventDefault();
     const v = el.querySelector("#prog").value;
