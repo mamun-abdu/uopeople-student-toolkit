@@ -32,6 +32,8 @@ export function download(name, content, type = "text/plain") {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 
+/** Round a requirement UP so "you need X" is never an underestimate (81.75 -> 81.8). */
+export const fmtUp = (n, d = 2) => (n === null || n === undefined || isNaN(n) ? "–" : (Math.ceil(n * 10 ** d - 1e-9) / 10 ** d).toFixed(d));
 export const fmt = (n, d = 2) => (n === null || n === undefined || isNaN(n) ? "–" : Number(n).toFixed(d));
 export const seg = (name, options, value) => '<div class="seg" role="group" data-seg="' + esc(name) + '">' + options.map(([v, l]) => '<button type="button" data-v="' + esc(v) + '" aria-pressed="' + (String(v) === String(value)) + '">' + esc(l) + "</button>").join("") + "</div>";
 

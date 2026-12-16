@@ -19,17 +19,26 @@ export function parseGradesText(text) {
     if (!line) continue;
     if (/^grade item\b/i.test(line) || /^(points|weight achieved|grade|comments( and assessments)?)$/i.test(line)) continue;
     const fr = [...line.matchAll(FRACTION)];
-    const name = (fr.length ? line.slice(0, fr[0].index) : line).replace(/[\s:–-]+$/, "").trim();
+    const head = fr.length ? line.slice(0, fr[0].index) : line;
+    const name = head.replace(/[\s:–-]+$/, "").trim();
     const hasName = /\p{L}/u.test(name) && !/^\d+(?:[.,]\d+)?\s*%$/.test(name);
-    if (hasName) { cur = { name, fr: [] }; rows.push(cur); }
+    // A lone "-" before the only fraction is an empty Points column: an ungraded item, not a category.
+    if (hasName) { cur = { name, fr: [], dash: /\s[-–]\s*$/.test(head) }; rows.push(cur); }
+    else if (cur && /^[-–]$/.test(head.trim())) cur.dash = true;
     if (cur) for (const f of fr) cur.fr.push([f[1], num(f[2])]);
   }
   const items = [];
   let category = "";
-  for (const r of rows) {
+  for (const [idx, r] of rows.entries()) {
     if (/^final (calculated|adjusted) grade/i.test(r.name)) continue;
-    if (r.fr.length === 1) { category = r.name; continue; }
-    if (r.fr.length < 2) continue;
+    if (!r.fr.length) { category = r.name; continue; }
+    if (r.fr.length === 1) {
+      // Category totals are followed by their items; a single "- / w" row at the end of a group is an ungraded item.
+      const next = rows.slice(idx + 1).find((x) => !/^final (calculated|adjusted) grade/i.test(x.name));
+      const isItem = r.dash || (r.fr[0][0] === "-" && (!next || next.fr.length < 2));
+      if (!isItem) { category = r.name; continue; }
+      r.fr.unshift(["-", 0]);
+    }
     const [[pts, ptsMax], [wa, waMax]] = r.fr;
     if (!(waMax > 0)) continue; // zero-weight items (e.g. ungraded learning activities) do not count
     let score = null;

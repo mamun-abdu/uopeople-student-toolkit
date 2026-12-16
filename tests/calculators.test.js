@@ -125,3 +125,24 @@ test("course-load limits follow the catalog registration guidelines", () => {
   assert.equal(maxCourses("foundations", 1.5), 1);
   assert.equal(maxCourses("degree-full-time", ""), 2); // new student, no CGPA yet
 });
+
+test("paste parser: ungraded rows with a dash or a lone weight fraction", () => {
+  const P = "Discussion Forum\t31.36 / 40\nDiscussion Forum Unit 1\t94 / 100\t6.27 / 6.67\nDiscussion Forum Unit 4\t-\t- / 6.67\nAssignments\t\nWritten Assignment Unit 1\t88 / 100\t5.03 / 5.71\nWritten Assignment Unit 3\t- / 100\t- / 5.71\nFinal Exam\t- / 20\nFinal Exam (proctored)\t- / 100\t- / 20\nFinal Calculated Grade\t80 / 100";
+  const items = parseGradesText(P);
+  assert.deepEqual(items.map((i) => [i.name, i.category, i.weight, i.status]), [
+    ["Discussion Forum Unit 1", "Discussion Forum", 6.67, "graded"],
+    ["Discussion Forum Unit 4", "Discussion Forum", 6.67, "future"],
+    ["Written Assignment Unit 1", "Assignments", 5.71, "graded"],
+    ["Written Assignment Unit 3", "Assignments", 5.71, "future"],
+    ["Final Exam (proctored)", "Final Exam", 20, "future"],
+  ]);
+  assert.equal(parseGradesText("Final Exam\t- / 20").length, 1, "a lone ungraded item at the end is still an item");
+});
+
+test("required scores are rounded up, never down", async () => {
+  const { fmtUp } = await import("../js/ui.js");
+  assert.equal(fmtUp(81.75, 1), "81.8"); // (85 - 52.3) / 40: showing 81.7 would leave the student short
+  assert.equal(fmtUp(94.25, 1), "94.3");
+  assert.equal(fmtUp(81.7, 1), "81.7"); // exact values are not bumped by float noise
+  assert.equal(fmtUp(3.001, 2), "3.01");
+});

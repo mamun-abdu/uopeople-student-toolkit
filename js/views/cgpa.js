@@ -1,5 +1,5 @@
 import { store } from "../store.js";
-import { esc, loadData, fmt, sourceNote } from "../ui.js";
+import { esc, loadData, fmt, fmtUp, sourceNote } from "../ui.js";
 import { projectCgpa, requiredForTarget, maxCourses, standing } from "../lib/gradeplanner.js";
 import { honorFor, requiredAverage, letterFor } from "../lib/grades.js";
 
@@ -46,12 +46,12 @@ export async function render(el) {
       '<div class="grid g3" style="margin-top:12px"><div class="stat"><div class="v">' + fmt(p.termGpa) + '</div><div class="l">projected term GPA</div></div><div class="stat"><div class="v">' + fmt(p.newCgpa) + '</div><div class="l">projected new CGPA (' + (credits + p.termCredits) + ' credits)</div></div><div class="stat"><div class="v">' + esc(after ? after.label : "–") + '</div><div class="l">honors level at that CGPA' + (now ? " (now: " + esc(now.label) + ")" : "") + "</div></div></div></div>" +
 
       '<div class="card"><h2>Reverse mode: target CGPA</h2><div class="row"><div style="flex:0 1 200px"><label for="tg">Target CGPA after this term</label><input id="tg" type="number" step="0.01" min="0" max="4" value="' + esc(st.target) + '"></div><div>' +
-        (!rev ? '<p class="muted">Unlock at least one course.</p>' : rev.status === "guaranteed" ? '<span class="badge ok">Already guaranteed</span> any passing grade keeps you at or above ' + esc(st.target) : rev.status === "impossible" ? '<span class="badge err">Not possible this term</span> it would need ' + fmt(rev.needPoints) + " grade points per course (max 4.00)." : '<p>Each unlocked course needs about <b>' + fmt(rev.needPoints) + "</b> grade points: at least <b>" + esc(rev.letter.letter) + "</b> (" + rev.letter.min + "%+).</p>") +
+        (!rev ? '<p class="muted">Unlock at least one course.</p>' : rev.status === "guaranteed" ? '<span class="badge ok">Already guaranteed</span> any passing grade keeps you at or above ' + esc(st.target) : rev.status === "impossible" ? '<span class="badge err">Not possible this term</span> it would need ' + fmtUp(rev.needPoints) + " grade points per course (max 4.00)." : '<p>Each unlocked course needs about <b>' + fmtUp(rev.needPoints) + "</b> grade points: at least <b>" + esc(rev.letter.letter) + "</b> (" + rev.letter.min + "%+).</p>") +
       '</div></div><p class="small muted">Equal split across unlocked courses; locked courses keep their grade above.</p></div>' +
 
       '<div class="card"><h2>Honors outlook</h2><div class="row"><div style="flex:0 1 220px"><label for="tot">Credits required for degree</label><input id="tot" type="number" min="1" value="' + esc(st.total) + '"></div></div>' +
         '<div class="table-wrap"><table><thead><tr><th>Honor</th><th>Final CGPA</th><th>Average needed on remaining ' + left + " credits</th></tr></thead><tbody>" +
-        hon.map((h) => { const n = st.cgpa === "" ? null : requiredAverage(cgpa, credits, h.min, left); return "<tr><td>" + esc(h.label) + "</td><td>≥ " + h.min.toFixed(2) + "</td><td>" + (n === null ? "–" : n <= 0 ? '<span class="badge ok">secured if you keep passing</span>' : n > 4 ? '<span class="badge err">not reachable</span>' : fmt(n)) + "</td></tr>"; }).join("") +
+        hon.map((h) => { const n = st.cgpa === "" ? null : requiredAverage(cgpa, credits, h.min, left); return "<tr><td>" + esc(h.label) + "</td><td>≥ " + h.min.toFixed(2) + "</td><td>" + (n === null ? "–" : n <= 0 ? '<span class="badge ok">secured if you keep passing</span>' : n > 4 ? '<span class="badge err">not reachable</span>' : fmtUp(n)) + "</td></tr>"; }).join("") +
       "</tbody></table></div>" + sourceNote(D.grading, "Honors & scale") + "</div>";
   }
 

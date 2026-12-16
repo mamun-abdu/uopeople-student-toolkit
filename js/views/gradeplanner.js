@@ -1,5 +1,5 @@
 import { store } from "../store.js";
-import { esc, loadData, fmt, toast, sourceNote } from "../ui.js";
+import { esc, loadData, fmt, fmtUp, toast, sourceNote } from "../ui.js";
 import { standing, neededFor, targetsTable, parseGradesText } from "../lib/gradeplanner.js";
 import { letterFor } from "../lib/grades.js";
 
@@ -29,7 +29,7 @@ export async function render(el) {
   function results(c) {
     const s = standing(c.items);
     const tt = targetsTable(c.items, scale);
-    const badge = (r) => r.status === "guaranteed" || r.status === "achieved" ? '<span class="badge ok">Guaranteed</span>' : r.status === "impossible" ? '<span class="badge err">Not possible</span>' : '<span class="badge brand">Need ' + fmt(r.need, 1) + "%</span>";
+    const badge = (r) => r.status === "guaranteed" || r.status === "achieved" ? '<span class="badge ok">Guaranteed</span>' : r.status === "impossible" ? '<span class="badge err">Not possible</span>' : '<span class="badge brand">Need ' + fmtUp(r.need, 1) + "%</span>";
     const custom = neededFor(c.items, +st.custom || 0);
     const remaining = c.items.filter((i) => i.status !== "graded");
     return '<div class="grid g4">' +
@@ -40,7 +40,7 @@ export async function render(el) {
       (Math.abs(s.totalWeight - 100) > 0.5 ? '<div class="note warn">Item weights add up to ' + fmt(s.totalWeight, 2) + "%, not 100%. Check them against your grades page.</div>" : "") +
       '<h3>What do I need?</h3><div class="row"><div style="flex:0 1 200px"><label for="ctarget">Custom target %</label><input id="ctarget" type="number" min="0" max="100" value="' + esc(st.custom) + '"></div><div>' + (custom ? badge(custom) + (custom.status === "possible" ? " average on the remaining " + fmt(s.remainingWeight, 2) + "% of the course" : "") : "") + "</div></div>" +
       '<div class="table-wrap"><table><thead><tr><th>Grade</th><th>Min %</th><th>Average needed on remaining work</th></tr></thead><tbody>' + tt.map((r) => "<tr><td><b>" + r.letter + "</b></td><td>" + r.min + "</td><td>" + badge(r) + "</td></tr>").join("") + "</tbody></table></div>" +
-      (remaining.length && custom && custom.status === "possible" ? "<h3>Breakdown for " + esc(st.custom) + '%</h3><p class="small">Score at least <b>' + fmt(custom.need, 1) + "%</b> on each remaining item:</p><ul class=small>" + remaining.map((i) => "<li>" + esc(i.name) + " — ≥ " + fmt(custom.need, 1) + "% (" + fmt((i.weight * custom.need) / 100, 2) + " of " + fmt(i.weight, 2) + " weighted points)" + (i.status === "pending" ? ' <span class="badge warn">submitted, awaiting grade</span>' : "") + "</li>").join("") + "</ul>" : "") +
+      (remaining.length && custom && custom.status === "possible" ? "<h3>Breakdown for " + esc(st.custom) + '%</h3><p class="small">Score at least <b>' + fmtUp(custom.need, 1) + "%</b> on each remaining item:</p><ul class=small>" + remaining.map((i) => "<li>" + esc(i.name) + " — ≥ " + fmtUp(custom.need, 1) + "% (" + fmt((i.weight * custom.need) / 100, 2) + " of " + fmt(i.weight, 2) + " weighted points)" + (i.status === "pending" ? ' <span class="badge warn">submitted, awaiting grade</span>' : "") + "</li>").join("") + "</ul>" : "") +
       '<p class="small muted">Letter minimums from the official UoPeople grading scale (A ≥ 93, A− ≥ 90, B+ ≥ 88 …). A pass in most courses is a D− (60%); some courses need more, check your syllabus.</p>' + sourceNote(D.grading);
   }
 
