@@ -1,0 +1,118 @@
+import { store } from "../store.js";
+import { esc, loadData, seg, fmt, sourceNote, toast } from "../ui.js";
+import { assignSlots, creditSummary, openRequirements, scheduleTerms, termLabel, transferMatches, slotLabel, isTaken } from "../lib/planner.js";
+import { termStatus } from "../lib/deadlines.js";
+
+const DEF = { programId: "bs-cs", statuses: {}, custom: [], perTerm: 2, breaks: "", start: null, feeOverride: null };
+
+export async function render(el) {
+  const D = await loadData();
+  const st = store.get("planner", DEF);
+  const C = D.courses.courses;
+  const save = () => store.set("planner", st);
+
+  // Default start: the next term that has not started yet.
+  if (!st.start) {
+    const ts = termStatus(Date.now(), D.calendar);
+    const year = 2026, next = ts ? (ts.inTerm ? ts.term.term + 1 : ts.term.term) : 1;
+    st.start = next > 5 ? { year: year + 1, term: 1 } : { year, term: next };
+  }
+
+  function courseRow(code) {
+    const c = C[code]; const s = st.statuses[code] || "";
+    return '<div class="course"><div><span class="c">' + esc(code) + '</span> <span class="t">' + esc(c?.title || "") + "</span>" + (c?.proctored ? ' <span class="badge">proctored</span>' : "") + (c?.prereqs?.length ? ' <span class="small muted">· needs ' + esc(c.prereqs.join(", ")) + "</span>" : "") + "</div>" + seg("st:" + code, [["", "–"], ["done", "Done"], ["progress", "In progress"], ["transfer", "Transfer"]], s) + "</div>";
+  }
+
+  function draw() {
+    const program = D.programs.programs.find((p) => p.id === st.programId) || D.programs.programs[0];
+    const custom = st.custom || [];
+    const a = assignSlots(program, D.genEd, st.statuses, custom);
+    const sum = creditSummary(a, C, st.statuses, custom, program);
+    const open = openRequirements(a, {}, st.statuses);
+    const taken = new Set(Object.keys(st.statuses).filter((k) => isTaken(st.statuses[k])));
+    custom.forEach((c) => isTaken(c.status) && taken.add(c.code));
+    const breaks = String(st.breaks || "").split(/[ ,]+/).map(Number).filter((n) => n > 0).map((n) => n - 1);
+    const plan = scheduleTerms(open, C, taken, { perTerm: st.perTerm, breaks });
+    const lbl = (off) => termLabel(st.start.year, st.start.term, off);
+    const knownTerm = (l) => l.year === 2026 ? D.calendar.terms.find((t) => t.term === l.term) : null;
+    const last = plan.terms.length ? lbl(plan.terms.length - 1) : null;
+    const lastKnown = last && knownTerm(last);
+    const fee = st.feeOverride ?? D.fees.assessmentFeePerCourse;
+    const pct = Math.round(((sum.earned + sum.progress) / sum.total) * 100);
+
+    // what-if comparison
+    const whatIf = [1, 2, 3, 4].map((n) => { const p = scheduleTerms(open, C, taken, { perTerm: n, breaks }); return { n, terms: p.terms.length, label: p.terms.length ? lbl(p.terms.length - 1).label : "Done" }; });
+
+    // relevant course lists
+    const fixed = [...new Set(program.pathway.filter((s) => s.course).map((s) => s.course))];
+    const groups = [...new Set(program.pathway.filter((s) => s.group && s.group !== "major" && s.group !== "general").map((s) => s.group))];
+    const needCount = (g) => program.pathway.filter((s) => s.group === g).length;
+    const matches = transferMatches(D.transfer, a, open);
+
+    el.innerHTML =
+      '<div class="note warn">Unofficial planning aid. Your official Learning Pathway and degree audit in the UoPeople portal always win. Course data: UoPeople Undergraduate Catalog 2026–27.</div>' +
+      '<div class="card"><div class="row">' +
+        '<div class="field"><label for="prog">Program</label><select id="prog">' + D.programs.programs.map((p) => '<option value="' + p.id + '"' + (p.id === program.id ? " selected" : "") + ">" + esc(p.name) + "</option>").join("") + "</select></div>" +
+        '<div class="field"><label for="sy">First planned term</label><div class="inline"><select id="sy" aria-label="Academic year start">' + [2026, 2027, 2028].map((y) => '<option value="' + y + '"' + (y === st.start.year ? " selected" : "") + ">" + y + "–" + String(y + 1).slice(2) + "</option>").join("") + '</select><select id="stt" aria-label="Term">' + [1, 2, 3, 4, 5].map((t) => '<option value="' + t + '"' + (t === st.start.term ? " selected" : "") + ">Term " + t + "</option>").join("") + "</select></div></div>" +
+        '<div class="field"><label for="pt">Courses per term</label><select id="pt">' + [1, 2, 3, 4].map((n) => '<option' + (n === st.perTerm ? " selected" : "") + ">" + n + "</option>").join("") + "</select></div>" +
+        '<div class="field"><label for="br">Break terms (e.g. 3, 7)</label><input id="br" inputmode="numeric" value="' + esc(st.breaks) + '" placeholder="none"></div>' +
+      "</div>" +
+      '<p class="small muted">Course load rules (catalog): up to 4 courses/term needs CGPA ≥ 3.00; CGPA below 2.00 or academic warning/probation allows 1; part-time students take 1. Break terms count from your first planned term.</p></div>' +
+
+      '<div class="grid g4">' +
+        '<div class="stat"><div class="v">' + sum.earned + '</div><div class="l">credits earned (incl. ' + sum.transfer + " transfer)</div></div>" +
+        '<div class="stat"><div class="v">' + sum.progress + '</div><div class="l">credits in progress</div></div>' +
+        '<div class="stat"><div class="v">' + sum.remaining + '</div><div class="l">credits left of ' + sum.total + "</div></div>" +
+        '<div class="stat"><div class="v">' + (last ? esc(last.label.replace("AY ", "")) : "🎉") + '</div><div class="l">expected final term' + (lastKnown ? " (starts " + esc(lastKnown.start) + ")" : last ? " (estimate)" : "") + "</div></div>" +
+      "</div>" +
+      '<div class="card" style="margin-top:16px"><div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Degree progress"><span style="width:' + pct + '%"></span></div><p class="small muted" style="margin:6px 0 0">' + pct + "% of " + esc(program.name) + " (" + open.length + " courses to go)</p></div>" +
+
+      '<div class="card"><h2>Term-by-term plan</h2>' +
+        (plan.warnings.length ? '<div class="note warn">' + plan.warnings.map(esc).join("<br>") + "</div>" : "") +
+        '<div class="terms">' + plan.terms.map((t) => { const l = lbl(t.offset); const k = knownTerm(l); return '<div class="term"><h4><span>' + esc(l.label) + "</span>" + (k ? '<span class="badge">' + esc(k.start) + "</span>" : "") + "</h4>" + (t.break ? '<p class="muted small">Break term</p>' : "<ul>" + t.items.map((it) => "<li>" + (it.code ? "<b class=mono>" + esc(it.code) + "</b> " + esc(C[it.code]?.title || "") + (it.slot.group && it.slot.group !== "major" ? ' <span class="small muted">(' + esc(slotLabel(it.slot, D.genEd)) + ", or another option)</span>" : it.slot.group === "major" ? ' <span class="small muted">(major elective)</span>' : "") : '<span class="muted">General elective (any course)</span>') + "</li>").join("") + "</ul>") + "</div>"; }).join("") + "</div>" +
+        (plan.terms.length ? "" : '<p>All requirements are covered. Congratulations! 🎓</p>') +
+        '<h3>What-if: courses per term</h3><div class="table-wrap"><table><thead><tr><th>Courses / term</th><th>Terms needed</th><th>Final term</th></tr></thead><tbody>' + whatIf.map((w) => "<tr" + (w.n === st.perTerm ? ' style="font-weight:700"' : "") + "><td>" + w.n + "</td><td>" + w.terms + "</td><td>" + esc(w.label) + "</td></tr>").join("") + "</tbody></table></div>" +
+        '<p class="small muted">Plans follow the catalog\'s example learning pathway order and course prerequisites. Dates are shown only for terms published in the 2026–27 academic calendar; later terms are estimates (5 terms per year).</p>' +
+      "</div>" +
+
+      '<div class="grid g2">' +
+        '<div class="card"><h2>Remaining fees (estimate)</h2><div class="row"><div class="field"><label for="fee">Assessment fee per course (USD)</label><input id="fee" type="number" min="0" step="1" value="' + fee + '"></div></div>' +
+        '<div class="stat"><div class="v">$' + (open.length * fee).toLocaleString() + '</div><div class="l">' + open.length + " remaining courses × $" + fee + "</div></div>" +
+        '<p class="small muted">Official: $' + D.fees.applicationFee + " one-time application fee; $" + D.fees.assessmentFeePerCourse + " assessment fee per undergraduate course (catalog total for this degree: $" + (D.fees.catalogTotals[program.id] ?? "–").toLocaleString() + "). Transfer credits and scholarships can lower this; repeating a course costs another fee.</p>" + sourceNote(D.fees) + "</div>" +
+        '<div class="card"><h2>Transfer-credit ideas (Sophia)</h2>' + (matches.length ? '<div class="table-wrap"><table><thead><tr><th>Sophia course</th><th>Could cover</th></tr></thead><tbody>' + matches.map((m) => "<tr><td>" + esc(m.sophia) + "</td><td class=mono>" + esc(m.covers.join(" / ")) + (m.note ? '<br><span class="small muted">' + esc(m.note) + "</span>" : "") + "</td></tr>").join("") + "</tbody></table></div>" : '<p class="muted">No listed Sophia course matches your open requirements.</p>') +
+        '<p class="small muted">From UoPeople\'s published Sophia recommended course list (' + esc(D.transfer.sophia.listDate) + "). " + esc(D.transfer.disclaimer) + " Max transfer: " + D.transfer.maxCredits.Bachelor + " credits (bachelor's), " + D.transfer.maxCredits.Associate + " (associate). UNIV 1001 must be taken at UoPeople. Other accepted sources include " + esc(D.transfer.acceptedSources.slice(1).join("; ")) + '.</p><p class="small muted">Sources: <a href="' + esc(D.transfer.sources[0]) + '" target="_blank" rel="noopener">transfer credit guide</a>, <a href="' + esc(D.transfer.sources[1]) + '" target="_blank" rel="noopener">Sophia list</a> · verified ' + esc(D.transfer.lastVerified) + "</p></div>" +
+      "</div>" +
+
+      '<div class="card"><h2>Your courses</h2><p class="small muted">Mark what you have finished, are taking now, or transferred. Saved on this device only.</p>' +
+        "<h3>Required &amp; pathway courses</h3><div class=course-list>" + fixed.map(courseRow).join("") + "</div>" +
+        groups.map((g) => "<h3>" + esc(D.genEd.groups[g].label) + ' <span class="small muted">(' + needCount(g) + " needed)</span></h3><div class=course-list>" + D.genEd.groups[g].options.filter((c) => !fixed.includes(c)).map(courseRow).join("") + "</div>").join("") +
+        '<h3>Major electives <span class="small muted">(' + needCount("major") + " needed)</span></h3><div class=course-list>" + program.majorElectives.map(courseRow).join("") + "</div>" +
+        '<h3>Other courses (general electives, transfers)</h3><div id="customList" class="course-list">' + custom.map((c, i) => '<div class="course"><div><span class="c">' + esc(c.code) + '</span> <span class="t">' + c.credits + " credits · " + esc(c.status) + '</span></div><button class="btn small" data-del="' + i + '">Remove</button></div>').join("") + "</div>" +
+        '<div class="row" style="margin-top:8px"><div><label for="cc">Course name or code</label><input id="cc" placeholder="e.g. MATH 1281 or Sophia Intro to IT"></div><div><label for="ccr">Credits</label><input id="ccr" type="number" value="3" min="1" max="12"></div><div><label for="cst">Status</label><select id="cst"><option value="done">Done</option><option value="progress">In progress</option><option value="transfer">Transfer</option></select></div><div style="flex:0 0 auto"><button class="btn" id="addc">Add</button></div></div>' +
+        (a.unassigned.length ? '<div class="note">Not counted toward this program (no open slot): ' + esc(a.unassigned.join(", ")) + "</div>" : "") +
+        "<h3>Program notes</h3><ul class=small>" + program.notes.map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul>" + sourceNote(D.programs) +
+        '<button class="btn small" id="reset">Reset planner</button>' +
+      "</div>";
+  }
+
+  draw();
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-seg] button");
+    if (b) { const code = b.parentElement.dataset.seg.slice(3); if (b.dataset.v) st.statuses[code] = b.dataset.v; else delete st.statuses[code]; save(); draw(); return; }
+    const del = e.target.closest("[data-del]");
+    if (del) { st.custom.splice(+del.dataset.del, 1); save(); draw(); return; }
+    if (e.target.id === "addc") { const code = el.querySelector("#cc").value.trim(); if (!code) return; st.custom = st.custom || []; st.custom.push({ code, credits: +el.querySelector("#ccr").value || 3, status: el.querySelector("#cst").value }); save(); draw(); return; }
+    if (e.target.id === "reset" && confirm("Clear all planner data on this device?")) { Object.assign(st, structuredClone(DEF)); st.start = null; store.remove("planner"); location.reload(); }
+  });
+  el.addEventListener("change", (e) => {
+    const id = e.target.id;
+    if (id === "prog") st.programId = e.target.value;
+    else if (id === "pt") st.perTerm = +e.target.value;
+    else if (id === "br") st.breaks = e.target.value;
+    else if (id === "sy") st.start.year = +e.target.value;
+    else if (id === "stt") st.start.term = +e.target.value;
+    else if (id === "fee") st.feeOverride = e.target.value === "" ? null : +e.target.value;
+    else return;
+    save(); draw();
+  });
+}
