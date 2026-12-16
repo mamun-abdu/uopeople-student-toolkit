@@ -288,6 +288,9 @@ textarea.ruled{background:var(--surface) repeating-linear-gradient(transparent 0
 .md code{font-family:var(--mono);font-size:.875em;background:var(--surface-2);padding:1px 4px;border-radius:4px}
 details.card>summary{cursor:pointer}
 
+.install{display:inline-flex;gap:2px;align-items:center}.install[hidden]{display:none}
+[data-theme="dark"] .tile .tab{color:#1a0f0b}
+
 @media (max-width:1100px){.home{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;padding-top:0;gap:var(--s5)}}
 @media (max-width:720px){.spread{grid-template-columns:1fr}.spread .tile.wide{display:flex}.spread .tile.wide .mini{align-self:stretch;transform:none}.side{display:flex}.alltools .links{columns:2}}
 @media print{.sticky::before,.ul svg{display:none}}

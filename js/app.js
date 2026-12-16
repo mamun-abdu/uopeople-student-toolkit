@@ -1,5 +1,6 @@
 import { store } from "./store.js";
-import { $, esc } from "./ui.js";
+import { $, esc, toast } from "./ui.js";
+import { GOATCOUNTER } from "./config.js";
 import { icon } from "./icons.js";
 
 export const APP = "Termwise";
@@ -136,5 +137,33 @@ document.addEventListener("keydown", (e) => {
 
 window.addEventListener("hashchange", route);
 route();
+
+// Visit counter (GoatCounter): only when a site code is set in config.js. No cookies.
+if (GOATCOUNTER && location.protocol === "https:") {
+  const gc = document.createElement("script");
+  gc.async = true; gc.src = "https://gc.zgo.at/count.js";
+  gc.dataset.goatcounter = "https://" + GOATCOUNTER + ".goatcounter.com/count";
+  gc.dataset.goatcounterSettings = JSON.stringify({ no_onload: true });
+  const count = () => window.goatcounter?.count?.({ path: "/" + (location.hash.replace(/^#\/?/, "").split("/")[0] || "") });
+  gc.onload = count;
+  window.addEventListener("hashchange", () => setTimeout(count, 50));
+  document.head.appendChild(gc);
+}
+
+// Install prompt: offered once, easy to dismiss for good.
+const inst = $("#install");
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
+let deferred = null;
+const offer = () => { if (!standalone && !store.get("install:dismissed", false)) inst.hidden = false; };
+const dismiss = () => { inst.hidden = true; store.set("install:dismissed", true); };
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; offer(); });
+window.addEventListener("appinstalled", dismiss);
+if (isIOS) offer();
+$("#installX").addEventListener("click", dismiss);
+$("#installBtn").addEventListener("click", async () => {
+  if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; dismiss(); }
+  else if (isIOS) { toast("On iPhone or iPad: tap the Share button, then “Add to Home Screen”.", 8000); dismiss(); }
+});
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
