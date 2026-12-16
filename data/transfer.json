@@ -1,0 +1,236 @@
+{
+  "lastVerified": "2026-12-16",
+  "sources": [
+    "https://files.uopeople.edu/guide/transfer_credit_ENG.pdf",
+    "https://www.uopeople.edu/wp-content/uploads/2023/07/Sophia-Recommended-Course-List.pdf"
+  ],
+  "maxCredits": {
+    "Associate": 45,
+    "Bachelor": 90
+  },
+  "notTransferable": [
+    "UNIV 1001"
+  ],
+  "acceptedSources": [
+    "Accredited higher-education courses (grade C or above)",
+    "Advanced Placement (AP)",
+    "CLEP",
+    "International Baccalaureate (IB)",
+    "ACE-recommended providers, e.g. Sophia Learning and StraighterLine",
+    "Study.com",
+    "UPI Study",
+    "NCCRS (incl. Total Testing / Coopersmith exams)"
+  ],
+  "notAccepted": [
+    "Remedial credits",
+    "Experiential credit",
+    "Continuing Education Units"
+  ],
+  "disclaimer": "Acceptance of transfer credit is at UoPeople's discretion. Talk to your program advisor before enrolling elsewhere.",
+  "sophia": {
+    "listDate": "2023-07 (as published by UoPeople)",
+    "map": [
+      {
+        "sophia": "Introduction to Python Programming",
+        "courses": [
+          "CS 1101",
+          "CS 1102"
+        ],
+        "note": "Listed as 'CS 1101 Programming Fundamentals / CS 1102 Programming 1'"
+      },
+      {
+        "sophia": "Introduction to Java Programming",
+        "courses": [
+          "CS 1103"
+        ]
+      },
+      {
+        "sophia": "Introduction to Relational Databases",
+        "courses": [
+          "CS 2203"
+        ]
+      },
+      {
+        "sophia": "Introduction to Web Development",
+        "courses": [
+          "CS 2205"
+        ]
+      },
+      {
+        "sophia": "Calculus I",
+        "courses": [
+          "MATH 1211"
+        ]
+      },
+      {
+        "sophia": "College Algebra",
+        "courses": [
+          "MATH 1201"
+        ]
+      },
+      {
+        "sophia": "Introduction to College Mathematics",
+        "courses": [
+          "MATH 1201"
+        ]
+      },
+      {
+        "sophia": "Introduction to Statistics",
+        "courses": [
+          "MATH 1280"
+        ]
+      },
+      {
+        "sophia": "English Composition I",
+        "courses": [
+          "ENGL 1102"
+        ]
+      },
+      {
+        "sophia": "English Composition II",
+        "courses": [
+          "ENGL 1102"
+        ]
+      },
+      {
+        "sophia": "Foundations of English Composition",
+        "courses": [
+          "ENGL 1102"
+        ]
+      },
+      {
+        "sophia": "Ancient Greek Philosophers",
+        "courses": [
+          "PHIL 1402"
+        ]
+      },
+      {
+        "sophia": "Art History I",
+        "courses": [
+          "AHIST 1401"
+        ]
+      },
+      {
+        "sophia": "Art History II",
+        "courses": [
+          "AHIST 1401"
+        ]
+      },
+      {
+        "sophia": "Environmental Science",
+        "courses": [
+          "ENVS 1301"
+        ]
+      },
+      {
+        "sophia": "Human Biology",
+        "courses": [
+          "BIOL 1301"
+        ]
+      },
+      {
+        "sophia": "Introduction to Psychology",
+        "courses": [
+          "PSYC 1504"
+        ]
+      },
+      {
+        "sophia": "Introduction to Sociology",
+        "courses": [
+          "SOC 1502"
+        ]
+      },
+      {
+        "sophia": "Business Law",
+        "courses": [
+          "BUS 3305"
+        ]
+      },
+      {
+        "sophia": "Financial Accounting",
+        "courses": [
+          "BUS 1102"
+        ]
+      },
+      {
+        "sophia": "Principles of Finance",
+        "courses": [
+          "BUS 2203"
+        ]
+      },
+      {
+        "sophia": "Principles of Management",
+        "courses": [
+          "BUS 1101"
+        ]
+      },
+      {
+        "sophia": "Macroeconomics",
+        "courses": [
+          "BUS 1104"
+        ]
+      },
+      {
+        "sophia": "Microeconomics",
+        "courses": [
+          "BUS 1103"
+        ]
+      },
+      {
+        "sophia": "Introduction to Information Technology",
+        "courses": [],
+        "note": "Natural Sciences and Technology"
+      },
+      {
+        "sophia": "Introduction to Chemistry",
+        "courses": [],
+        "note": "Natural Sciences and Technology"
+      },
+      {
+        "sophia": "Public Speaking",
+        "courses": [],
+        "note": "Social and Behavioral Sciences"
+      },
+      {
+        "sophia": "Approaches to Studying Religions",
+        "courses": [],
+        "note": "Civilization Studies, Culture and Belief"
+      },
+      {
+        "sophia": "Spanish I",
+        "courses": [],
+        "note": "Humanities or elective"
+      },
+      {
+        "sophia": "Spanish II",
+        "courses": [],
+        "note": "Humanities or elective"
+      },
+      {
+        "sophia": "Introduction to Business",
+        "courses": [],
+        "note": "Elective"
+      },
+      {
+        "sophia": "U.S. History I",
+        "courses": [],
+        "note": "Humanities"
+      },
+      {
+        "sophia": "U.S. History II",
+        "courses": [],
+        "note": "Humanities"
+      },
+      {
+        "sophia": "Topics in U.S. History",
+        "courses": [],
+        "note": "Humanities"
+      },
+      {
+        "sophia": "U.S. Government",
+        "courses": [],
+        "note": "Social Science"
+      }
+    ]
+  }
+}

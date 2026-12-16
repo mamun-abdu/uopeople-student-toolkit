@@ -1,0 +1,374 @@
+{
+  "source": "https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf",
+  "lastVerified": "2026-12-16",
+  "programs": [
+    {
+      "id": "bs-cs",
+      "name": "B.S. Computer Science",
+      "degree": "Bachelor",
+      "totalCredits": 120,
+      "courses": 40,
+      "majorElectives": [
+        "CS 3304",
+        "CS 3308",
+        "CS 3340",
+        "CS 3440",
+        "CS 4403",
+        "CS 4404",
+        "CS 4405",
+        "CS 4406",
+        "CS 4408"
+      ],
+      "pathway": [
+        {
+          "group": "univ"
+        },
+        {
+          "course": "CS 1111"
+        },
+        {
+          "course": "ENGL 1102"
+        },
+        {
+          "course": "CS 1101"
+        },
+        {
+          "group": "social"
+        },
+        {
+          "course": "CS 1102"
+        },
+        {
+          "course": "MATH 1201"
+        },
+        {
+          "course": "CS 1103"
+        },
+        {
+          "group": "values"
+        },
+        {
+          "course": "CS 1105"
+        },
+        {
+          "course": "MATH 1280"
+        },
+        {
+          "course": "CS 2203"
+        },
+        {
+          "course": "CS 2204"
+        },
+        {
+          "group": "natural"
+        },
+        {
+          "course": "CS 2205"
+        },
+        {
+          "course": "COM 2001"
+        },
+        {
+          "group": "humanities"
+        },
+        {
+          "course": "CS 2301"
+        },
+        {
+          "group": "civ"
+        },
+        {
+          "course": "CS 2401"
+        },
+        {
+          "group": "humanities"
+        },
+        {
+          "course": "CS 3303"
+        },
+        {
+          "group": "social"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "course": "CS 3305"
+        },
+        {
+          "course": "MATH 1211"
+        },
+        {
+          "course": "CS 3306"
+        },
+        {
+          "course": "MATH 1302"
+        },
+        {
+          "course": "CS 3307"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "course": "CS 4402"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "course": "CS 4407"
+        },
+        {
+          "group": "major"
+        }
+      ],
+      "notes": [
+        "Catalog: students must pass MATH 1201, MATH 1280, CS 1111, CS 1101 and CS 1102 before beginning courses in the major.",
+        "The pathway is the catalog's example sequence for a student with no transfer credit; your official Learning Pathway may differ."
+      ]
+    },
+    {
+      "id": "as-cs",
+      "name": "A.S. Computer Science",
+      "degree": "Associate",
+      "totalCredits": 60,
+      "courses": 20,
+      "majorElectives": [
+        "CS 3304",
+        "CS 3308",
+        "CS 3340",
+        "CS 3440",
+        "CS 4403",
+        "CS 4404",
+        "CS 4405",
+        "CS 4406",
+        "CS 4408"
+      ],
+      "pathway": [
+        {
+          "group": "univ"
+        },
+        {
+          "course": "CS 1111"
+        },
+        {
+          "course": "ENGL 1102"
+        },
+        {
+          "course": "CS 1101"
+        },
+        {
+          "group": "social"
+        },
+        {
+          "course": "CS 1102"
+        },
+        {
+          "course": "MATH 1201"
+        },
+        {
+          "course": "CS 1103"
+        },
+        {
+          "group": "values"
+        },
+        {
+          "course": "CS 1105"
+        },
+        {
+          "course": "MATH 1280"
+        },
+        {
+          "course": "CS 2203"
+        },
+        {
+          "course": "CS 2204"
+        },
+        {
+          "group": "natural"
+        },
+        {
+          "course": "CS 2205"
+        },
+        {
+          "course": "COM 2001"
+        },
+        {
+          "group": "humanities"
+        },
+        {
+          "course": "CS 2301"
+        },
+        {
+          "group": "civ"
+        },
+        {
+          "course": "CS 2401"
+        }
+      ],
+      "notes": [
+        "Catalog: for the Associate degree, courses 1-20 of the B.S. CS learning sequence serve as the learning sequence."
+      ]
+    },
+    {
+      "id": "bs-ba",
+      "name": "B.S. Business Administration",
+      "degree": "Bachelor",
+      "totalCredits": 120,
+      "courses": 40,
+      "majorElectives": [
+        "BUS 3301",
+        "BUS 3302",
+        "BUS 3304",
+        "BUS 4401",
+        "BUS 4404",
+        "BUS 4407"
+      ],
+      "pathway": [
+        {
+          "group": "univ"
+        },
+        {
+          "course": "BUS 1101"
+        },
+        {
+          "course": "ENGL 1102"
+        },
+        {
+          "course": "BUS 1102"
+        },
+        {
+          "group": "social"
+        },
+        {
+          "course": "BUS 1103"
+        },
+        {
+          "group": "social"
+        },
+        {
+          "course": "BUS 1104"
+        },
+        {
+          "group": "math"
+        },
+        {
+          "course": "BUS 2201"
+        },
+        {
+          "group": "math"
+        },
+        {
+          "course": "BUS 2202"
+        },
+        {
+          "group": "values"
+        },
+        {
+          "course": "BUS 2203"
+        },
+        {
+          "group": "natural"
+        },
+        {
+          "course": "COM 2001"
+        },
+        {
+          "group": "humanities"
+        },
+        {
+          "course": "BUS 2204"
+        },
+        {
+          "group": "civ"
+        },
+        {
+          "course": "BUS 2207"
+        },
+        {
+          "group": "humanities"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "course": "BUS 3303"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "course": "BUS 3305"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "course": "BUS 3306"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "group": "general"
+        },
+        {
+          "course": "BUS 4402"
+        },
+        {
+          "course": "BUS 4403"
+        },
+        {
+          "group": "major"
+        },
+        {
+          "course": "BUS 4405"
+        },
+        {
+          "course": "BUS 4406"
+        },
+        {
+          "group": "major"
+        }
+      ],
+      "notes": [
+        "BUS 1101 is the major prerequisite.",
+        "The pathway is the catalog's example sequence for a student with no transfer credit; your official Learning Pathway may differ."
+      ]
+    }
+  ]
+}

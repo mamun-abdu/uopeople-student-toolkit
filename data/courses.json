@@ -1,0 +1,510 @@
+{
+  "source": "https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf",
+  "lastVerified": "2026-12-16",
+  "note": "Codes, titles, credits and prerequisites as printed in the UoPeople Undergraduate Catalog AY2026-2027 (September update). English-program codes only.",
+  "courses": {
+    "UNIV 1001": {
+      "title": "Online Education Strategies",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "UNIV 3001": {
+      "title": "Online Education Strategies (transfer students)",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "ENGL 1102": {
+      "title": "English Composition 2",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "COM 2001": {
+      "title": "Professional Communication",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "MATH 1201": {
+      "title": "College Algebra",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": true
+    },
+    "MATH 1211": {
+      "title": "Calculus",
+      "credits": 3,
+      "prereqs": [
+        "MATH 1201"
+      ],
+      "proctored": false
+    },
+    "MATH 1280": {
+      "title": "Introduction to Statistics",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": true
+    },
+    "MATH 1281": {
+      "title": "Statistical Inference",
+      "credits": 3,
+      "prereqs": [
+        "MATH 1280"
+      ],
+      "proctored": false
+    },
+    "MATH 1302": {
+      "title": "Discrete Mathematics",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "PHIL 1404": {
+      "title": "Introduction to Global Ethics",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "HIST 1421": {
+      "title": "Greek and Roman Civilization",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": true
+    },
+    "AHIST 1401": {
+      "title": "Art History",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "PHIL 1402": {
+      "title": "Introduction to Philosophy",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "ENGL 1405": {
+      "title": "World Literature",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "ECON 1580": {
+      "title": "Applied Economics: Theory and Practice",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "POLS 1503": {
+      "title": "Globalization",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "PSYC 1111": {
+      "title": "Introduction to Health Psychology",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "PSYC 1205": {
+      "title": "Emotional Intelligence",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "PSYC 1504": {
+      "title": "Introduction to Psychology",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "SOC 1502": {
+      "title": "Introduction to Sociology",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "BIOL 1301": {
+      "title": "Introduction to Biology",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "BIOL 1121": {
+      "title": "Biology 1 for Health Studies Majors",
+      "credits": 4,
+      "prereqs": [],
+      "proctored": false
+    },
+    "ENVS 1301": {
+      "title": "Introduction to Environmental Science",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "CS 1111": {
+      "title": "Introduction to Computer Science",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "CS 1101": {
+      "title": "Programming Fundamentals",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "CS 1102": {
+      "title": "Programming 1",
+      "credits": 3,
+      "prereqs": [
+        "CS 1101"
+      ],
+      "proctored": false
+    },
+    "CS 1103": {
+      "title": "Programming 2",
+      "credits": 3,
+      "prereqs": [
+        "CS 1102"
+      ],
+      "proctored": false
+    },
+    "CS 1105": {
+      "title": "Digital Electronics & Computer Architecture",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "CS 2203": {
+      "title": "Databases 1",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "CS 2204": {
+      "title": "Communications and Networking",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "CS 2205": {
+      "title": "Web Programming 1",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": true
+    },
+    "CS 2301": {
+      "title": "Operating Systems 1",
+      "credits": 3,
+      "prereqs": [
+        "CS 1103"
+      ],
+      "proctored": true
+    },
+    "CS 2401": {
+      "title": "Software Engineering 1",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "CS 3303": {
+      "title": "Data Structures",
+      "credits": 3,
+      "prereqs": [
+        "CS 1102"
+      ],
+      "proctored": true
+    },
+    "CS 3304": {
+      "title": "Analysis of Algorithms",
+      "credits": 3,
+      "prereqs": [
+        "CS 3303"
+      ],
+      "proctored": false
+    },
+    "CS 3305": {
+      "title": "Web Programming 2",
+      "credits": 3,
+      "prereqs": [
+        "CS 2205"
+      ],
+      "proctored": true
+    },
+    "CS 3306": {
+      "title": "Databases 2",
+      "credits": 3,
+      "prereqs": [
+        "CS 2203"
+      ],
+      "proctored": true
+    },
+    "CS 3307": {
+      "title": "Operating Systems 2",
+      "credits": 3,
+      "prereqs": [
+        "CS 2301"
+      ],
+      "proctored": true
+    },
+    "CS 3308": {
+      "title": "Information Retrieval",
+      "credits": 3,
+      "prereqs": [
+        "CS 3303"
+      ],
+      "proctored": false
+    },
+    "CS 3340": {
+      "title": "Systems and Application Security",
+      "credits": 3,
+      "prereqs": [
+        "CS 2204"
+      ],
+      "proctored": false
+    },
+    "CS 3440": {
+      "title": "Big Data",
+      "credits": 3,
+      "prereqs": [
+        "CS 3303"
+      ],
+      "proctored": false
+    },
+    "CS 4402": {
+      "title": "Comparative Programming Languages",
+      "credits": 3,
+      "prereqs": [
+        "CS 1103"
+      ],
+      "proctored": true
+    },
+    "CS 4403": {
+      "title": "Software Engineering 2",
+      "credits": 3,
+      "prereqs": [
+        "CS 2401"
+      ],
+      "proctored": false
+    },
+    "CS 4404": {
+      "title": "Advanced Networking and Data Security",
+      "credits": 3,
+      "prereqs": [
+        "CS 2204"
+      ],
+      "proctored": false
+    },
+    "CS 4405": {
+      "title": "Mobile Applications",
+      "credits": 3,
+      "prereqs": [
+        "CS 2205"
+      ],
+      "proctored": false
+    },
+    "CS 4406": {
+      "title": "Computer Graphics",
+      "credits": 3,
+      "prereqs": [
+        "CS 1103"
+      ],
+      "proctored": false
+    },
+    "CS 4407": {
+      "title": "Data Mining and Machine Learning",
+      "credits": 3,
+      "prereqs": [
+        "CS 3303"
+      ],
+      "proctored": true
+    },
+    "CS 4408": {
+      "title": "Artificial Intelligence",
+      "credits": 3,
+      "prereqs": [
+        "CS 4407"
+      ],
+      "proctored": false
+    },
+    "BUS 1101": {
+      "title": "Principles of Business Management",
+      "credits": 3,
+      "prereqs": [],
+      "proctored": false
+    },
+    "BUS 1102": {
+      "title": "Basic Accounting",
+      "credits": 3,
+      "prereqs": [
+        "BUS 1101"
+      ],
+      "proctored": false
+    },
+    "BUS 1103": {
+      "title": "Microeconomics",
+      "credits": 3,
+      "prereqs": [
+        "BUS 1101"
+      ],
+      "proctored": false
+    },
+    "BUS 1104": {
+      "title": "Macroeconomics",
+      "credits": 3,
+      "prereqs": [
+        "BUS 1101"
+      ],
+      "proctored": false
+    },
+    "BUS 2201": {
+      "title": "Principles of Marketing",
+      "credits": 3,
+      "prereqs": [
+        "BUS 1101"
+      ],
+      "proctored": true
+    },
+    "BUS 2202": {
+      "title": "E-Commerce",
+      "credits": 3,
+      "prereqs": [
+        "BUS 1101"
+      ],
+      "proctored": true
+    },
+    "BUS 2203": {
+      "title": "Principles of Finance 1",
+      "credits": 3,
+      "prereqs": [
+        "BUS 1102"
+      ],
+      "proctored": false
+    },
+    "BUS 2204": {
+      "title": "Personal Finance",
+      "credits": 3,
+      "prereqs": [
+        "BUS 1101"
+      ],
+      "proctored": false
+    },
+    "BUS 2207": {
+      "title": "Multinational Management",
+      "credits": 3,
+      "prereqs": [
+        "BUS 2201"
+      ],
+      "proctored": false
+    },
+    "BUS 3301": {
+      "title": "Financial Accounting",
+      "credits": 3,
+      "prereqs": [
+        "BUS 2203"
+      ],
+      "proctored": false
+    },
+    "BUS 3302": {
+      "title": "Consumer Behavior",
+      "credits": 3,
+      "prereqs": [
+        "BUS 2201"
+      ],
+      "proctored": false
+    },
+    "BUS 3303": {
+      "title": "Entrepreneurship 1",
+      "credits": 3,
+      "prereqs": [
+        "BUS 2201"
+      ],
+      "proctored": true
+    },
+    "BUS 3304": {
+      "title": "Managerial Accounting",
+      "credits": 3,
+      "prereqs": [
+        "BUS 2203"
+      ],
+      "proctored": false
+    },
+    "BUS 3305": {
+      "title": "Business Law and Ethics",
+      "credits": 3,
+      "prereqs": [
+        "BUS 2201"
+      ],
+      "proctored": true
+    },
+    "BUS 3306": {
+      "title": "Business and Society",
+      "credits": 3,
+      "prereqs": [
+        "BUS 2207"
+      ],
+      "proctored": true
+    },
+    "BUS 4401": {
+      "title": "Entrepreneurship 2",
+      "credits": 3,
+      "prereqs": [
+        "BUS 3303"
+      ],
+      "proctored": false
+    },
+    "BUS 4402": {
+      "title": "Organizational Behavior",
+      "credits": 3,
+      "prereqs": [
+        "BUS 3306"
+      ],
+      "proctored": true
+    },
+    "BUS 4403": {
+      "title": "Business Policy and Strategy",
+      "credits": 3,
+      "prereqs": [
+        "BUS 3306",
+        "BUS 2207"
+      ],
+      "proctored": false
+    },
+    "BUS 4404": {
+      "title": "Principles of Finance 2",
+      "credits": 3,
+      "prereqs": [
+        "BUS 2203"
+      ],
+      "proctored": false
+    },
+    "BUS 4405": {
+      "title": "Leadership",
+      "credits": 3,
+      "prereqs": [
+        "BUS 3303"
+      ],
+      "proctored": true
+    },
+    "BUS 4406": {
+      "title": "Quality Management",
+      "credits": 3,
+      "prereqs": [
+        "BUS 4402"
+      ],
+      "proctored": false
+    },
+    "BUS 4407": {
+      "title": "Strategic Management",
+      "credits": 3,
+      "prereqs": [
+        "BUS 4402"
+      ],
+      "proctored": false
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "source": "https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf",
+  "lastVerified": "2026-12-16",
+  "scale": [
+    {
+      "letter": "A+",
+      "min": 98,
+      "max": 100,
+      "points": 4
+    },
+    {
+      "letter": "A",
+      "min": 93,
+      "max": 97,
+      "points": 4
+    },
+    {
+      "letter": "A-",
+      "min": 90,
+      "max": 92,
+      "points": 3.67
+    },
+    {
+      "letter": "B+",
+      "min": 88,
+      "max": 89,
+      "points": 3.33
+    },
+    {
+      "letter": "B",
+      "min": 83,
+      "max": 87,
+      "points": 3
+    },
+    {
+      "letter": "B-",
+      "min": 80,
+      "max": 82,
+      "points": 2.67
+    },
+    {
+      "letter": "C+",
+      "min": 78,
+      "max": 79,
+      "points": 2.33
+    },
+    {
+      "letter": "C",
+      "min": 73,
+      "max": 77,
+      "points": 2
+    },
+    {
+      "letter": "C-",
+      "min": 70,
+      "max": 72,
+      "points": 1.67
+    },
+    {
+      "letter": "D+",
+      "min": 68,
+      "max": 69,
+      "points": 1.33
+    },
+    {
+      "letter": "D",
+      "min": 63,
+      "max": 67,
+      "points": 1
+    },
+    {
+      "letter": "D-",
+      "min": 60,
+      "max": 62,
+      "points": 0.67
+    },
+    {
+      "letter": "F",
+      "min": 0,
+      "max": 59,
+      "points": 0
+    }
+  ],
+  "honors": {
+    "Bachelor": [
+      {
+        "min": 3.85,
+        "label": "Summa Cum Laude"
+      },
+      {
+        "min": 3.7,
+        "label": "Magna Cum Laude"
+      },
+      {
+        "min": 3.5,
+        "label": "Cum Laude"
+      }
+    ],
+    "Associate": [
+      {
+        "min": 3.8,
+        "label": "High Honors"
+      },
+      {
+        "min": 3.5,
+        "label": "Honors"
+      }
+    ]
+  },
+  "graduationMinCGPA": 2,
+  "courseLoad": {
+    "source": "https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf",
+    "catalogPages": "Ch. 'Part-Time and Full-Time Options' and 'Registration Guidelines' (pp. 57, 151)",
+    "rules": [
+      {
+        "studentType": "degree-full-time",
+        "text": "Full-time Degree Students may enroll in up to 2-4 courses per term."
+      },
+      {
+        "studentType": "degree-full-time",
+        "text": "Degree Students with CGPA >= 3.00 may register for up to 4 courses per term."
+      },
+      {
+        "studentType": "degree",
+        "text": "Degree Students on Academic Warning, Academic Probation or Probation Continued, and/or with CGPA below 2.00, may only register for 1 course per term."
+      },
+      {
+        "studentType": "part-time",
+        "text": "Part-time Degree Students may enroll in 1 course per term."
+      },
+      {
+        "studentType": "foundations",
+        "text": "UoPeople Foundations students with CGPA >= 2.00 may enroll in up to 2 courses per term; below 2.00, 1 course."
+      }
+    ],
+    "unverified": "The catalog does not state an exact cap for degree students with CGPA 2.00-2.99 ('up to 2-4'). The toolkit uses 2 by default and lets you change it."
+  }
+}

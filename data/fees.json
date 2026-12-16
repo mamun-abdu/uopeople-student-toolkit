@@ -1,0 +1,21 @@
+{
+  "source": "https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf",
+  "lastVerified": "2026-12-16",
+  "currency": "USD",
+  "applicationFee": 60,
+  "assessmentFeePerCourse": 180,
+  "catalogTotals": {
+    "bs-cs": 7260,
+    "as-cs": 3660,
+    "bs-ba": 7260,
+    "as-ba": 3660,
+    "bs-hs": 7080,
+    "as-hs": 3660,
+    "ba-gs": 7260
+  },
+  "notes": [
+    "Fees are set by UoPeople and may change; the catalog says the Assessment Fee is reviewed annually.",
+    "Repeating a course incurs another Assessment Fee.",
+    "Scholarships may cover fees; check the UoPeople portal for your own balance."
+  ]
+}

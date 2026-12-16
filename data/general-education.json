@@ -1,0 +1,62 @@
+{
+  "source": "https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf",
+  "lastVerified": "2026-12-16",
+  "title": "General Education Requirements for Bachelor's Degrees",
+  "totalCredits": 36,
+  "groups": {
+    "univ": {
+      "label": "Information Literacy",
+      "options": [
+        "UNIV 1001",
+        "UNIV 3001"
+      ]
+    },
+    "math": {
+      "label": "Quantitative Reasoning",
+      "options": [
+        "MATH 1201",
+        "MATH 1211",
+        "MATH 1280"
+      ]
+    },
+    "values": {
+      "label": "Values and Ethical Reasoning",
+      "options": [
+        "PHIL 1404"
+      ]
+    },
+    "civ": {
+      "label": "Civilization Studies, Cultures, and Beliefs",
+      "options": [
+        "HIST 1421"
+      ]
+    },
+    "humanities": {
+      "label": "Humanities",
+      "options": [
+        "AHIST 1401",
+        "PHIL 1402",
+        "ENGL 1405"
+      ]
+    },
+    "social": {
+      "label": "Social and Behavioral Sciences",
+      "options": [
+        "ECON 1580",
+        "POLS 1503",
+        "PSYC 1111",
+        "PSYC 1205",
+        "PSYC 1504",
+        "SOC 1502"
+      ]
+    },
+    "natural": {
+      "label": "Natural Science",
+      "options": [
+        "BIOL 1301",
+        "BIOL 1121",
+        "ENVS 1301"
+      ]
+    }
+  }
+}

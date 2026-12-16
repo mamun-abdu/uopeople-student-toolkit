@@ -1,0 +1,72 @@
+{
+  "source": "https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf",
+  "lastVerified": "2026-12-16",
+  "timezone": "Etc/GMT+5",
+  "timezoneLabel": "UoPeople Time (GMT-5)",
+  "week": {
+    "startsDay": "Thursday",
+    "startsTime": "00:05",
+    "endsDay": "Wednesday",
+    "endsTime": "23:55",
+    "learningJournal": "Thursday 23:55 of the following week"
+  },
+  "termWeeks": 9,
+  "academicYear": "2026-2027",
+  "terms": [
+    {
+      "term": 1,
+      "start": "2026-09-03",
+      "regOpens": "2026-07-16",
+      "regCloses": "2026-08-05",
+      "lateRegOpens": "2026-08-21",
+      "lateRegCloses": "2026-08-23",
+      "lastDrop": "2026-09-09",
+      "lastWithdraw": "2026-09-30"
+    },
+    {
+      "term": 2,
+      "start": "2026-11-12",
+      "regOpens": "2026-10-01",
+      "regCloses": "2026-10-21",
+      "lateRegOpens": "2026-11-06",
+      "lateRegCloses": "2026-11-08",
+      "lastDrop": "2026-11-18",
+      "lastWithdraw": "2026-12-09"
+    },
+    {
+      "term": 3,
+      "start": "2027-01-28",
+      "regOpens": "2026-12-10",
+      "regCloses": "2026-12-30",
+      "lateRegOpens": "2027-01-15",
+      "lateRegCloses": "2027-01-17",
+      "lastDrop": "2027-02-03",
+      "lastWithdraw": "2027-02-24"
+    },
+    {
+      "term": 4,
+      "start": "2027-04-08",
+      "regOpens": "2027-02-25",
+      "regCloses": "2027-03-17",
+      "lateRegOpens": "2027-04-02",
+      "lateRegCloses": "2027-04-04",
+      "lastDrop": "2027-04-14",
+      "lastWithdraw": "2027-05-05"
+    },
+    {
+      "term": 5,
+      "start": "2027-06-17",
+      "regOpens": "2027-05-06",
+      "regCloses": "2027-05-26",
+      "lateRegOpens": "2027-06-11",
+      "lateRegCloses": "2027-06-13",
+      "lastDrop": "2027-06-23",
+      "lastWithdraw": "2027-07-14"
+    }
+  ],
+  "notes": [
+    "Each term has eight weekly learning units plus a four-day final exam period in week 9.",
+    "Learning Journals are due Thursday 11:55 pm UoPeople Time of the week after they are assigned.",
+    "Always confirm deadlines in your course syllabus."
+  ]
+}
