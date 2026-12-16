@@ -19,7 +19,7 @@ export async function render(el) {
     "The term plan follows the catalog's example pathway; your official Learning Pathway may order courses differently.",
     "Weekly Checklist tasks and the Checklists page are suggestions, not official requirements.",
     "Remaining-fee estimates ignore scholarships, transfer credits not yet entered and repeated courses. The fee field is editable.",
-    "Health Science, General Studies and Arabic programs are not included yet (contributions welcome).",
+    "All 8 undergraduate programs are included; graduate programs are not yet (contributions welcome).",
   ];
   el.innerHTML =
     '<div class="card"><h2>About Termwise</h2><p>Termwise is a free, open-source toolkit made by a UoPeople student for UoPeople students around the world. <b>Unofficial: not affiliated with or endorsed by University of the People.</b></p>' +
