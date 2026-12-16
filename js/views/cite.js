@@ -1,87 +1,136 @@
 import { store } from "../store.js";
 import { esc, seg, copy, copyRich, toast } from "../ui.js";
-import { formatReference, inText, fromCrossref, normalizeDoi } from "../lib/apa.js";
+import { icon } from "../icons.js";
+import { formatReference, citation, fromCrossref, normalizeDoi, sortKey, MONTHS } from "../lib/apa.js";
 
-const FIELDS = {
-  journal: [["title", "Article title"], ["journal", "Journal name"], ["volume", "Volume"], ["issue", "Issue"], ["pages", "Pages (e.g. 45-67)"], ["article", "Article number (if no pages)"], ["doi", "DOI"], ["url", "URL (if no DOI)"]],
-  book: [["title", "Book title"], ["edition", "Edition (e.g. 2)"], ["publisher", "Publisher"], ["doi", "DOI"], ["url", "URL (if no DOI)"]],
-  webpage: [["title", "Page title"], ["site", "Website name"], ["url", "URL"], ["retrieved", "Retrieval date (only for pages that change, e.g. March 5, 2025)"]],
-  report: [["title", "Report title"], ["number", "Report number (e.g. Report No. 12)"], ["publisher", "Publisher / organisation"], ["doi", "DOI"], ["url", "URL"]],
+const TYPES = [["journal", "Journal article"], ["book", "Book"], ["chapter", "Chapter in edited book"], ["webpage", "Webpage"], ["report", "Report"], ["video", "Video"], ["slides", "Course slides / notes"]];
+const F = {
+  journal: [["journal", "Journal name", "Journal of Applied Psychology"], ["volume", "Volume", "12"], ["issue", "Issue", "3"], ["pages", "Pages", "45-67"], ["article", "Article number (only if there are no pages)", "e0213"], ["doi", "DOI", "10.1037/xxxx"], ["url", "URL (only if there is no DOI and it isn't from a library database)", ""]],
+  book: [["edition", "Edition (leave blank for 1st)", "2"], ["publisher", "Publisher", "Pearson"], ["doi", "DOI", ""], ["url", "URL (if no DOI)", ""]],
+  chapter: [["bookTitle", "Book title", "The psychology of high performance"], ["edition", "Edition (leave blank for 1st)", ""], ["pages", "Chapter pages", "115-129"], ["publisher", "Publisher", "American Psychological Association"], ["doi", "DOI", ""], ["url", "URL (if no DOI)", ""]],
+  webpage: [["site", "Website name (skip if it's the same as the group author)", "Mayo Clinic"], ["url", "URL", "https://"], ["retrieved", "Retrieval date (only for pages designed to change, e.g. January 9, 2020)", ""]],
+  report: [["number", "Report number (optional)", "NIH Publication No. 15-4999"], ["publisher", "Publisher (skip if it's the same as the group author)", ""], ["doi", "DOI", ""], ["url", "URL", ""]],
+  video: [["platform", "Platform", "YouTube"], ["description", "Description in brackets", "Video"], ["url", "URL", "https://www.youtube.com/watch?v="]],
+  slides: [["description", "Description in brackets", "PowerPoint slides"], ["site", "Where it's hosted (your LMS)", "Moodle"], ["url", "LMS home or login page", "https://my.uopeople.edu/"]],
 };
-const blank = () => ({ type: "journal", authors: [{ family: "", given: "" }], year: "", month: "", day: "", keepTitleCase: false });
+const DATED = new Set(["webpage", "video", "slides"]);
+const blank = () => ({ type: "journal", authors: [{ family: "", given: "" }], year: "", month: "", day: "", inPress: false, title: "", keep: "", keepTitle: false, editorsAsAuthors: false, editors: [{ family: "", given: "" }], loc: "", first: true });
+
+function personRows(list, key, labelOne) {
+  return list.map((a, i) => '<div class="row person" style="margin-bottom:8px">' +
+    (a.group !== undefined
+      ? '<div style="flex:3 1 220px"><label for="' + key + 'g' + i + '">Group name</label><input id="' + key + 'g' + i + '" data-p="' + key + '" data-i="' + i + '" data-k="group" value="' + esc(a.group) + '" placeholder="World Health Organization"></div><div style="flex:1 1 90px"><label for="' + key + 'a' + i + '">Abbreviation <span class="hint">optional</span></label><input id="' + key + 'a' + i + '" data-p="' + key + '" data-i="' + i + '" data-k="abbr" value="' + esc(a.abbr || "") + '" placeholder="WHO"></div>'
+      : '<div><label for="' + key + 'f' + i + '">' + labelOne + " " + (i + 1) + ' surname</label><input id="' + key + 'f' + i + '" data-p="' + key + '" data-i="' + i + '" data-k="family" value="' + esc(a.family) + '" autocomplete="off"></div><div><label for="' + key + 'n' + i + '">Given names</label><input id="' + key + 'n' + i + '" data-p="' + key + '" data-i="' + i + '" data-k="given" value="' + esc(a.given) + '" placeholder="Jane Ann" autocomplete="off"></div>') +
+    '<div style="flex:0 0 auto" class="inline"><button type="button" class="btn small" data-act="toggle" data-p="' + key + '" data-i="' + i + '">' + (a.group !== undefined ? "Person" : "Group") + '</button><button type="button" class="btn small ghost" data-act="del" data-p="' + key + '" data-i="' + i + '" aria-label="Remove ' + labelOne.toLowerCase() + " " + (i + 1) + '">' + icon("x", { size: 16 }) + "</button></div></div>").join("") +
+    '<button type="button" class="btn small" data-act="add" data-p="' + key + '">' + icon("plus", { size: 16 }) + " Add " + labelOne.toLowerCase() + "</button>";
+}
 
 export async function render(el) {
-  let d = store.get("cite:draft", blank());
+  let d = { ...blank(), ...store.get("cite:draft2", {}) };
   let list = store.get("refs", []);
-  const save = () => { store.set("cite:draft", d); store.set("refs", list); };
-
+  const save = () => { store.set("cite:draft2", d); store.set("refs", list); };
+  const clean = (arr) => (arr || []).map((a) => (a.group !== undefined ? { group: a.group, abbr: a.abbr } : { family: a.family, given: a.given }));
+  const data = () => ({ ...d, authors: clean(d.authors), editors: clean(d.editors), keep: String(d.keep || "").split(",").map((s) => s.trim()).filter(Boolean), month: +d.month || 0, day: +d.day || 0 });
   const build = () => {
-    const data = { ...d, date: { year: d.year, month: +d.month || 0, day: +d.day || 0 }, authors: d.authors.map((a) => (a.group ? { group: a.group } : a)) };
-    return { ref: formatReference(d.type, data), paren: inText(data.authors, d.year), narr: inText(data.authors, d.year, { narrative: true }) };
+    const x = data();
+    const ref = formatReference(d.type, x);
+    const o = { type: d.type, title: (x.title || "").split(/[:?.!]/)[0], inPress: d.inPress, page: d.loc, first: d.first };
+    return { ref, paren: citation(x.authors, d.year, o), narr: citation(x.authors, d.year, { ...o, narrative: true }) };
   };
 
   function out() {
     const b = build();
-    el.querySelector("#out").innerHTML = '<h3>Reference</h3><div class="output ref" id="refOut">' + b.ref.html + '</div><div class="inline" style="margin:8px 0;flex-wrap:wrap"><button class="btn small" data-copy="rich">Copy (with italics)</button><button class="btn small" data-copy="plain">Copy plain text</button><button class="btn small primary" id="addRef">Add to my list</button></div>' +
-      '<h3>In-text citations</h3><div class="grid g2"><div><div class="small muted">Parenthetical</div><div class="output mono">' + esc(b.paren) + '</div><button class="btn small" data-copy="paren" style="margin-top:6px">Copy</button></div><div><div class="small muted">Narrative</div><div class="output mono">' + esc(b.narr) + '</div><button class="btn small" data-copy="narr" style="margin-top:6px">Copy</button></div></div><p class="small muted">For quotes add a page: (Author, ' + esc(d.year || "n.d.") + ', p. 12) or para. 4 for web pages.</p>';
+    const groupAbbr = (d.authors || []).some((a) => a.group && a.abbr);
+    el.querySelector("#out").innerHTML =
+      '<div class="output ref" id="refOut" aria-live="polite">' + (d.title || d.authors.some((a) => a.family || a.group) ? b.ref.html : '<span class="muted">Your reference appears here as you type.</span>') + "</div>" +
+      '<div class="inline" style="margin:10px 0 4px"><button class="btn small primary" data-act="addref">' + icon("plus", { size: 16 }) + ' Add to reference list</button><button class="btn small" data-copy="rich">' + icon("copy", { size: 16 }) + ' Copy with italics</button><button class="btn small" data-copy="plain">Plain text</button></div>' +
+      '<h3>In-text citation</h3><div class="row"><div style="flex:0 1 200px"><label for="loc">Page, paragraph or time <span class="hint">for quotes: p. 12, para. 4, 1:24</span></label><input id="loc" data-f="loc" value="' + esc(d.loc) + '"></div>' +
+      (groupAbbr ? '<div style="flex:0 1 auto"><label class="inline" style="font-weight:400"><input type="checkbox" data-f="first"' + (d.first ? " checked" : "") + "> First time I cite it</label></div>" : "") + "</div>" +
+      '<div class="grid g2" style="margin-top:8px"><div><div class="small muted">Parenthetical</div><div class="output">' + b.paren.html + '</div><button class="btn small" data-copy="paren" style="margin-top:6px">Copy</button></div><div><div class="small muted">Narrative</div><div class="output">' + b.narr.html + '</div><button class="btn small" data-copy="narr" style="margin-top:6px">Copy</button></div></div>' +
+      ((d.authors.filter((a) => a.family || a.group).length >= 3) ? '<p class="small muted">Three or more authors: APA 7 uses “et al.” from the very first citation.</p>' : "");
   }
 
+  function sorted() { return [...list].sort((a, b) => (sortKey(a.text) < sortKey(b.text) ? -1 : sortKey(a.text) > sortKey(b.text) ? 1 : 0)); }
   function drawList() {
-    const sorted = [...list].sort((a, b) => a.text.localeCompare(b.text));
-    el.querySelector("#list").innerHTML = sorted.length ? '<div class="output">' + sorted.map((r) => '<p class="ref">' + r.html + ' <button class="btn small ghost" data-del="' + esc(r.text) + '" aria-label="Remove reference">✕</button></p>').join("") + '</div><div class="inline" style="margin-top:8px;flex-wrap:wrap"><button class="btn small" id="copyAll">Copy list (with italics)</button><button class="btn small" id="clearAll">Clear list</button></div>' : '<p class="muted">No saved references yet.</p>';
+    const s = sorted();
+    el.querySelector("#list").innerHTML = s.length
+      ? '<div class="ref-page" aria-label="Reference page preview"><h3>References</h3>' + s.map((r) => '<p class="ref">' + r.html + "</p>").join("") + "</div>" +
+        '<div class="inline" style="margin-top:12px"><button class="btn small primary" id="copyAll">' + icon("copy", { size: 16 }) + ' Copy list for Word / Google Docs</button><button class="btn small" id="copyPlain">Plain text</button></div>' +
+        '<details style="margin-top:12px"><summary class="small">Remove a reference</summary>' + s.map((r) => '<div class="inline small" style="margin:6px 0;flex-wrap:nowrap"><button class="btn small ghost" data-del="' + esc(r.text) + '" aria-label="Remove ' + esc(r.text.slice(0, 40)) + '">' + icon("trash-2", { size: 16 }) + "</button><span>" + esc(r.text.slice(0, 90)) + (r.text.length > 90 ? "…" : "") + "</span></div>").join("") + '<button class="btn small" id="clearAll" style="margin-top:6px">Clear the whole list</button></details>'
+      : '<div class="empty">' + icon("book-open", { size: 28 }) + "<b>Your reference page is empty</b>Add references above and they'll line up here in APA order with hanging indents.</div>";
   }
 
   function draw() {
+    const f = F[d.type];
     el.innerHTML =
-      '<div class="card"><h2>Look up a DOI</h2><div class="row"><div><label for="doi">DOI or doi.org link</label><input id="doiIn" placeholder="10.1037/0000165-000"></div><div style="flex:0 0 auto"><button class="btn primary" id="lookup">Autofill</button></div></div><p class="small muted">Uses the public Crossref API. Only the DOI is sent; always double-check the result.</p></div>' +
-      '<div class="grid g2"><div class="card"><h2>Source details</h2>' + seg("type", [["journal", "Journal"], ["book", "Book"], ["webpage", "Webpage"], ["report", "Report"]], d.type) +
-      '<h3>Authors</h3><div id="authors">' + d.authors.map((a, i) => '<div class="row" style="margin-bottom:6px">' + (a.group !== undefined ? '<div><label class="small" for="g' + i + '">Group / organisation</label><input id="g' + i + '" data-a="' + i + '" data-k="group" value="' + esc(a.group) + '"></div>' : '<div><label for="f' + i + '">Last name</label><input id="f' + i + '" data-a="' + i + '" data-k="family" value="' + esc(a.family) + '"></div><div><label for="gv' + i + '">First / middle names</label><input id="gv' + i + '" data-a="' + i + '" data-k="given" value="' + esc(a.given) + '"></div>') + '<div style="flex:0 0 auto"><button class="btn small" data-rma="' + i + '" aria-label="Remove author">✕</button></div></div>').join("") +
-      '</div><div class="inline" style="flex-wrap:wrap"><button class="btn small" id="addA">+ Person</button><button class="btn small" id="addG">+ Organisation</button></div>' +
-      '<h3>Date</h3><div class="row"><div><label for="year">Year (blank = n.d.)</label><input id="year" data-k="year" inputmode="numeric" value="' + esc(d.year) + '"></div>' + (d.type === "webpage" ? '<div><label for="month">Month (1–12)</label><input id="month" data-k="month" inputmode="numeric" value="' + esc(d.month) + '"></div><div><label for="day">Day</label><input id="day" data-k="day" inputmode="numeric" value="' + esc(d.day) + '"></div>' : "") + "</div>" +
-      FIELDS[d.type].map(([k, l]) => '<div class="field"><label for="x' + k + '">' + esc(l) + '</label><input id="x' + k + '" data-k="' + k + '" value="' + esc(d[k] || "") + '"></div>').join("") +
-      '<label class="inline" style="font-weight:400"><input type="checkbox" id="keep"' + (d.keepTitleCase ? " checked" : "") + '> Keep title capitalisation exactly as typed</label><p class="small muted">By default titles are put in sentence case. Proper nouns (names, places, brands) must be capitalised by you.</p><button class="btn small" id="clear">Clear form</button></div>' +
-      '<div class="card"><h2>Result</h2><div id="out"></div></div></div>' +
-      '<div class="card"><h2>My reference list</h2><p class="small muted">Saved on this device, sorted alphabetically. Paste into your document and apply a 0.5" hanging indent.</p><div id="list"></div></div>';
+      '<div class="card accent"><div class="row"><div><label for="doiIn">Have a DOI? Fill everything in one go</label><input id="doiIn" placeholder="10.1037/0000165-000 or https://doi.org/…" inputmode="url"></div><div style="flex:0 0 auto"><button class="btn primary" id="lookup">' + icon("wand", { size: 16 }) + ' Autofill</button></div></div><p class="small muted" style="margin:8px 0 0">Looks the DOI up on Crossref (only the DOI is sent). Crossref data can be messy, so give the result a once-over.</p></div>' +
+      '<div class="grid g2"><div class="card"><h2>Source</h2><div class="field">' + seg("type", TYPES, d.type) + "</div>" +
+        '<h3>' + (d.type === "book" && d.editorsAsAuthors ? "Editors" : "Authors") + ' <span class="hint" style="display:inline">leave empty if there is no author</span></h3>' + personRows(d.authors, "authors", d.type === "book" && d.editorsAsAuthors ? "Editor" : "Author") +
+        (d.type === "book" ? '<label class="inline" style="font-weight:400;margin-top:10px"><input type="checkbox" data-f="editorsAsAuthors"' + (d.editorsAsAuthors ? " checked" : "") + "> This is an edited book (people listed are editors)</label>" : "") +
+        '<h3>Date</h3><div class="row"><div><label for="year">Year <span class="hint">blank = n.d.</span></label><input id="year" data-f="year" inputmode="numeric" value="' + esc(d.year) + '"></div>' +
+        (DATED.has(d.type) ? '<div><label for="month">Month</label><select id="month" data-f="month"><option value="">–</option>' + MONTHS.map((m, i) => '<option value="' + (i + 1) + '"' + (+d.month === i + 1 ? " selected" : "") + ">" + m + "</option>").join("") + '</select></div><div><label for="day">Day</label><input id="day" data-f="day" inputmode="numeric" value="' + esc(d.day) + '"></div>' : "") +
+        '<div style="flex:0 0 auto"><label class="inline" style="font-weight:400"><input type="checkbox" data-f="inPress"' + (d.inPress ? " checked" : "") + "> In press</label></div></div>" +
+        '<h3>Title</h3><div class="field"><label for="title">' + (d.type === "chapter" ? "Chapter title" : d.type === "journal" ? "Article title" : "Title") + '</label><input id="title" data-f="title" value="' + esc(d.title) + '"></div>' +
+        '<div class="field"><label for="keep">Proper nouns to keep capitalised <span class="hint">comma-separated, e.g. Bangladesh, Python, Freud</span></label><input id="keep" data-f="keep" value="' + esc(d.keep) + '"></div>' +
+        '<label class="inline" style="font-weight:400"><input type="checkbox" data-f="keepTitle"' + (d.keepTitle ? " checked" : "") + "> My title is already in sentence case, don't touch it</label>" +
+        (d.type === "chapter" ? '<h3>Book editors</h3>' + personRows(d.editors, "editors", "Editor") : "") +
+        '<h3>Details</h3>' + f.map(([k, l, ph]) => '<div class="field"><label for="f_' + k + '">' + l + '</label><input id="f_' + k + '" data-f="' + k + '" value="' + esc(d[k] || "") + '" placeholder="' + esc(ph) + '"></div>').join("") +
+        (d.type === "slides" ? '<p class="small muted">APA treats course materials as classroom sources: cite them only if your readers can open the same course. Use the instructor as author.</p>' : "") +
+        '<button class="btn small" id="reset">Start a new reference</button></div>' +
+      '<div class="card"><h2>Your citation</h2><div id="out"></div></div></div>' +
+      '<div class="card"><div class="sect" style="margin:0 0 12px"><h2>Reference page</h2><span class="small muted">' + list.length + " saved on this device</span></div><div id=\"list\"></div></div>";
     out(); drawList();
   }
-  draw();
 
+  draw();
   el.addEventListener("input", (e) => {
     const t = e.target;
-    if (t.dataset.a !== undefined) d.authors[+t.dataset.a][t.dataset.k] = t.value;
-    else if (t.dataset.k) d[t.dataset.k] = t.value;
-    else return;
-    save(); out();
+    if (t.dataset.f && t.type !== "checkbox") { d[t.dataset.f] = t.value; save(); out(); }
+    else if (t.dataset.p) { d[t.dataset.p][+t.dataset.i][t.dataset.k] = t.value; save(); out(); }
   });
-  el.addEventListener("change", (e) => { if (e.target.id === "keep") { d.keepTitleCase = e.target.checked; save(); out(); } });
+  el.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset.f && t.type === "checkbox") { d[t.dataset.f] = t.checked; save(); t.dataset.f === "editorsAsAuthors" ? draw() : out(); }
+    if (t.dataset.f === "month") { d.month = t.value; save(); out(); }
+  });
   el.addEventListener("click", async (e) => {
-    const t = e.target.closest("button"); if (!t) return;
-    const b = build();
-    if (t.closest("[data-seg]")) { d.type = t.dataset.v; save(); draw(); }
-    else if (t.id === "addA") { d.authors.push({ family: "", given: "" }); save(); draw(); }
-    else if (t.id === "addG") { d.authors.push({ group: "" }); save(); draw(); }
-    else if (t.dataset.rma !== undefined) { d.authors.splice(+t.dataset.rma, 1); if (!d.authors.length) d.authors.push({ family: "", given: "" }); save(); draw(); }
-    else if (t.dataset.copy === "rich") copyRich(b.ref.html, b.ref.text);
-    else if (t.dataset.copy === "plain") copy(b.ref.text);
-    else if (t.dataset.copy === "paren") copy(b.paren);
-    else if (t.dataset.copy === "narr") copy(b.narr);
-    else if (t.id === "addRef") { if (!list.some((r) => r.text === b.ref.text)) list.push(b.ref); save(); drawList(); toast("Added to your list"); }
-    else if (t.dataset.del !== undefined) { list = list.filter((r) => r.text !== t.dataset.del); save(); drawList(); }
-    else if (t.id === "copyAll") { const s = [...list].sort((a, c) => a.text.localeCompare(c.text)); copyRich(s.map((r) => '<p style="padding-left:0.5in;text-indent:-0.5in">' + r.html + "</p>").join(""), s.map((r) => r.text).join("\n")); }
-    else if (t.id === "clearAll" && confirm("Clear your saved reference list?")) { list = []; save(); drawList(); }
-    else if (t.id === "clear") { d = blank(); save(); draw(); }
-    else if (t.id === "lookup") {
-      const raw = el.querySelector("#doiIn").value.trim();
-      const doi = normalizeDoi(raw).replace("https://doi.org/", "");
-      if (!/^10\.\S+\/\S+/.test(doi)) { toast("That does not look like a DOI"); return; }
-      t.disabled = true; t.textContent = "Looking up…";
+    const b = e.target.closest("button"); if (!b) return;
+    const segBtn = b.closest("[data-seg]");
+    if (segBtn) { d.type = b.dataset.v; save(); draw(); return; }
+    const act = b.dataset.act, p = b.dataset.p, i = +b.dataset.i;
+    if (act === "add") { d[p].push({ family: "", given: "" }); save(); draw(); el.querySelector('[data-p="' + p + '"][data-i="' + (d[p].length - 1) + '"]')?.focus(); return; }
+    if (act === "del") { d[p].splice(i, 1); if (p === "editors" && !d[p].length) d[p].push({ family: "", given: "" }); save(); draw(); return; }
+    if (act === "toggle") { d[p][i] = d[p][i].group !== undefined ? { family: "", given: "" } : { group: "", abbr: "" }; save(); draw(); return; }
+    const r = build();
+    if (act === "addref") {
+      if (!d.title && !d.authors.some((a) => a.family || a.group)) return toast("Add at least a title first");
+      if (!list.some((x) => x.text === r.ref.text)) list.push(r.ref); save(); drawList(); el.querySelector(".sect .muted").textContent = list.length + " saved on this device"; toast("Added to your reference page"); return;
+    }
+    const c = b.dataset.copy;
+    if (c === "rich") return copyRich(r.ref.html, r.ref.text);
+    if (c === "plain") return copy(r.ref.text);
+    if (c === "paren") return copyRich(r.paren.html, r.paren.text);
+    if (c === "narr") return copyRich(r.narr.html, r.narr.text);
+    if (b.dataset.del) { list = list.filter((x) => x.text !== b.dataset.del); save(); draw(); return; }
+    if (b.id === "copyAll") {
+      const s = sorted();
+      const html = '<p style="text-align:center;font-weight:bold;line-height:2">References</p>' + s.map((x) => '<p style="margin:0;padding-left:0.5in;text-indent:-0.5in;line-height:2">' + x.html + "</p>").join("");
+      return copyRich(html, "References\n" + s.map((x) => x.text).join("\n"));
+    }
+    if (b.id === "copyPlain") return copy(sorted().map((x) => x.text).join("\n"));
+    if (b.id === "clearAll") { if (confirm("Remove every reference from your list?")) { list = []; save(); draw(); } return; }
+    if (b.id === "reset") { d = blank(); save(); draw(); return; }
+    if (b.id === "lookup") {
+      const doi = normalizeDoi(el.querySelector("#doiIn").value).replace("https://doi.org/", "");
+      if (!/^10\.\d{4,9}\//.test(doi)) return toast("That doesn't look like a DOI (they start with 10.)");
+      b.disabled = true; b.textContent = "Looking up…";
       try {
-        const r = await fetch("https://api.crossref.org/works/" + encodeURIComponent(doi));
-        if (!r.ok) throw new Error("not found");
-        const m = fromCrossref((await r.json()).message);
-        d = { ...blank(), ...m, authors: m.authors.length ? m.authors : [{ family: "", given: "" }], year: String(m.year || "") };
-        save(); draw(); toast("Filled from Crossref. Please check it.");
-      } catch { toast("DOI not found (or you are offline)"); t.disabled = false; t.textContent = "Autofill"; }
+        const res = await fetch("https://api.crossref.org/works/" + encodeURIComponent(doi));
+        if (!res.ok) throw new Error("not found");
+        const m = fromCrossref((await res.json()).message);
+        d = { ...blank(), ...m, authors: m.authors.length ? m.authors : [], editors: m.editors && m.editors.length ? m.editors : [{ family: "", given: "" }], year: String(m.year || "") };
+        save(); draw(); toast("Filled from Crossref. Check names and capitals.");
+      } catch { toast("Couldn't find that DOI (or you're offline)"); b.disabled = false; b.innerHTML = icon("wand", { size: 16 }) + " Autofill"; }
     }
   });
 }
