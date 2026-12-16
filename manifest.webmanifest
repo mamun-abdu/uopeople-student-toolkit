@@ -1,13 +1,13 @@
 {
-  "name": "Kalam: unofficial UoPeople student toolkit",
-  "short_name": "Kalam",
-  "description": "Degree planner, grade and CGPA calculators, APA 7 tools and the 11:55 deadline clock for University of the People students. Unofficial.",
+  "name": "Termwise: unofficial UoPeople student toolkit",
+  "short_name": "Termwise",
+  "description": "Degree planner, grade and GPA calculators, APA 7 citation tools and a deadline clock for University of the People students. Unofficial.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f4ec",
-  "theme_color": "#163f32",
+  "background_color": "#f7f8fa",
+  "theme_color": "#f7f8fa",
   "lang": "en",
   "categories": [
     "education",
@@ -41,15 +41,15 @@
   ],
   "shortcuts": [
     {
-      "name": "Cite Kit",
-      "url": "./#/cite"
-    },
-    {
-      "name": "Grade Compass",
+      "name": "Grade Calculator",
       "url": "./#/grades"
     },
     {
-      "name": "11:55 Clock",
+      "name": "APA Citation Generator",
+      "url": "./#/cite"
+    },
+    {
+      "name": "Deadline Clock",
       "url": "./#/deadlines"
     }
   ]
