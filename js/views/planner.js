@@ -1,7 +1,8 @@
 import { store } from "../store.js";
 import { esc, loadData, seg, fmt, sourceNote, toast } from "../ui.js";
-import { assignSlots, creditSummary, openRequirements, scheduleTerms, termLabel, transferMatches, slotLabel, isTaken } from "../lib/planner.js";
+import { assignSlots, creditSummary, openRequirements, scheduleTerms, termLabel, transferMatches, slotLabel, isTaken, programCourses } from "../lib/planner.js";
 import { termStatus } from "../lib/deadlines.js";
+import { encodePlan } from "../lib/share.js";
 
 const DEF = { programId: "bs-cs", statuses: {}, custom: [], perTerm: 2, breaks: "", start: null, feeOverride: null };
 
@@ -34,7 +35,8 @@ export async function render(el) {
     const taken = new Set(Object.keys(st.statuses).filter((k) => isTaken(st.statuses[k])));
     custom.forEach((c) => isTaken(c.status) && taken.add(c.code));
     const breaks = String(st.breaks || "").split(/[ ,]+/).map(Number).filter((n) => n > 0).map((n) => n - 1);
-    const plan = scheduleTerms(open, C, taken, { perTerm: st.perTerm, breaks });
+    const PC = programCourses(C, program);
+    const plan = scheduleTerms(open, PC, taken, { perTerm: st.perTerm, breaks });
     const lbl = (off) => termLabel(st.start.year, st.start.term, off);
     const knownTerm = (l) => l.year === 2026 ? D.calendar.terms.find((t) => t.term === l.term) : null;
     const last = plan.terms.length ? lbl(plan.terms.length - 1) : null;
@@ -43,7 +45,7 @@ export async function render(el) {
     const pct = Math.round(((sum.earned + sum.progress) / sum.total) * 100);
 
     // what-if comparison
-    const whatIf = [1, 2, 3, 4].map((n) => { const p = scheduleTerms(open, C, taken, { perTerm: n, breaks }); return { n, terms: p.terms.length, label: p.terms.length ? lbl(p.terms.length - 1).label : "Done" }; });
+    const whatIf = [1, 2, 3, 4].map((n) => { const p = scheduleTerms(open, PC, taken, { perTerm: n, breaks }); return { n, terms: p.terms.length, label: p.terms.length ? lbl(p.terms.length - 1).label : "Done" }; });
 
     // relevant course lists
     const fixed = [...new Set(program.pathway.filter((s) => s.course).map((s) => s.course))];
@@ -69,7 +71,7 @@ export async function render(el) {
       "</div>" +
       '<div class="card" style="margin-top:16px"><div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Degree progress"><span style="width:' + pct + '%"></span></div><p class="small muted" style="margin:6px 0 0">' + pct + "% of " + esc(program.name) + " (" + open.length + " courses to go)</p></div>" +
 
-      '<div class="card"><div class="sect" style="margin:0 0 12px"><h2>Term-by-term plan</h2><button class="btn small no-print" id="printPlan" type="button">Print or save as PDF</button></div><p class="print-only small">Termwise degree plan, printed ' + esc(new Date().toLocaleDateString()) + '. Unofficial; confirm with your Program Advisor.</p>' +
+      '<div class="card"><div class="sect" style="margin:0 0 12px"><h2>Term-by-term plan</h2><span class="inline no-print"><button class="btn small" id="sharePlan" type="button">Share plan link</button><button class="btn small" id="printPlan" type="button">Print or save as PDF</button></span></div><p class="print-only small">Termwise degree plan, printed ' + esc(new Date().toLocaleDateString()) + '. Unofficial; confirm with your Program Advisor.</p>' +
         (plan.warnings.length ? '<div class="note warn">' + plan.warnings.map(esc).join("<br>") + "</div>" : "") +
         '<div class="terms">' + plan.terms.map((t) => { const l = lbl(t.offset); const k = knownTerm(l); return '<div class="term"><h3><span>' + esc(l.label) + "</span>" + (k ? '<span class="badge">' + esc(k.start) + "</span>" : "") + "</h3>" + (t.break ? '<p class="muted small">Break term</p>' : "<ul>" + t.items.map((it) => "<li>" + (it.code ? "<b class=mono>" + esc(it.code) + "</b> " + esc(C[it.code]?.title || "") + (it.slot.group && it.slot.group !== "major" ? ' <span class="small muted">(' + esc(slotLabel(it.slot, D.genEd)) + ", or another option)</span>" : it.slot.group === "major" ? ' <span class="small muted">(major elective)</span>' : "") : '<span class="muted">General elective (any course)</span>') + "</li>").join("") + "</ul>") + "</div>"; }).join("") + "</div>" +
         (plan.terms.length ? "" : '<p>All requirements are covered. Nice work: you’re on the home stretch.</p>') +
@@ -100,7 +102,13 @@ export async function render(el) {
   }
 
   draw();
-  el.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#printPlan")) { window.print(); return; }
+  el.addEventListener("click", async (e) => {
+    if (e.target.closest && e.target.closest("#sharePlan")) {
+      const url = location.origin + location.pathname + "#/plan/" + (await encodePlan(st));
+      try { await navigator.clipboard.writeText(url); toast("Link copied. It holds only your program and course statuses."); } catch { prompt("Copy this link", url); }
+      return;
+    }
+    if (e.target.closest && e.target.closest("#printPlan")) { window.print(); return; }
     const b = e.target.closest("[data-seg] button");
     if (b) { const code = b.parentElement.dataset.seg.slice(3); if (b.dataset.v) st.statuses[code] = b.dataset.v; else delete st.statuses[code]; save(); draw(); return; }
     const del = e.target.closest("[data-del]");
