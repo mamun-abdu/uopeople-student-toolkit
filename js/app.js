@@ -19,10 +19,16 @@ export const TOOLS = [
     lede: "Create APA 7 references and in-text citations. Paste a DOI to fill in the details automatically.", load: () => import("./views/cite.js") },
   { group: "Write", id: "check", ico: "spell-check", title: "APA Checker", desc: "Check citations and tidy a reference list",
     lede: "Check that your citations and reference list match, or clean up and sort a reference list.", load: () => import("./views/apacheck.js") },
+  { group: "Write", id: "discussion", ico: "messages-square", title: "Discussion Post Helper", desc: "Word target, citations, references and reply starters",
+    lede: "Paste a discussion post to check its length, citations and references, and get starters for replying to classmates.", load: () => import("./views/discussion.js") },
   { group: "Write", id: "paper", ico: "file-text", title: "Title Page & Format", desc: "APA 7 student title page and paper format",
     lede: "Make an APA 7 student title page and check the basic formatting rules.", load: () => import("./views/paper.js") },
   { group: "Write", id: "words", ico: "ruler", title: "Word Counter", desc: "Word count with or without references",
     lede: "Count words against your target, with or without the reference list.", load: () => import("./views/words.js") },
+  { group: "Week", id: "revision", ico: "graduation-cap", title: "Final Exam Countdown", desc: "Countdown and a day-by-day revision plan",
+    lede: "Enter your final exam dates. Your revision sessions are spread over the days left, and you can tick them off or add them to your calendar.", load: () => import("./views/revision.js") },
+  { group: "Week", id: "peer", ico: "pen-line", title: "Peer Assessment Helper", desc: "Score a rubric and draft kind, specific feedback",
+    lede: "Score a classmate's work against your course rubric and get a total, a percentage and a feedback draft you can edit.", load: () => import("./views/peer.js") },
   { group: "Week", id: "deadlines", ico: "alarm-clock", title: "Deadline Clock", desc: "Weekly deadlines in your time zone",
     lede: "UoPeople deadlines use UoPeople Time (GMT-5). Here they are in your own time zone.", load: () => import("./views/deadlines.js") },
   { group: "Week", id: "week", ico: "calendar-check", title: "Weekly Checklist", desc: "Tasks per course, resets each week",
@@ -49,6 +55,9 @@ const NOT_FOUND = { group: "Termwise", id: "404", ico: "circle-alert", title: "P
   } }) };
 
 const CHANGES = [
+  ["Peer Assessment Helper", "Score a rubric and draft kind, specific feedback to copy."],
+  ["Discussion Post Helper", "Check a post's word target, citations and references, with reply starters."],
+  ["Final Exam Countdown", "A day-by-day revision plan for your exams, with .ics export."],
   ["Progress card", "Share a picture of your degree progress from the Degree Planner."],
   ["Graduation countdown", "Home shows the terms and weeks left, and celebrates milestones."],
   ["New look", "A paper-and-ink design with a warmer, calmer feel."],

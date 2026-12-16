@@ -39,8 +39,11 @@ Every term, UoPeople students ask the same questions: How many credits do I have
 | **Write** | **APA Citation Generator** | APA 7 references and in-text citations for journals, books, chapters, webpages, reports, videos and course materials, with DOI autofill and a References page preview that pastes into Word or Google Docs. |
 | | **APA Checker** | Checks that citations and the reference list match and flags common APA slips. A second tab tidies and sorts a pasted reference list. |
 | | **Title Page & Format** | APA 7 student title page builder and the core formatting rules. |
+| | **Discussion Post Helper** | Word count against your own target, checks for in-text citations and a references list, matches citations and references both ways, and offers reply starters for classmates. |
 | | **Word Counter** | Word count against your target, with or without references. |
-| **Week** | **Deadline Clock** | Weekly and learning-journal deadlines in your time zone (DST-aware), the term schedule and an `.ics` calendar file. |
+| **Week** | **Final Exam Countdown** | Enter your courses and exam dates; revision sessions are spread over the days left, can be ticked off, and export to `.ics`. |
+| | **Peer Assessment Helper** | Enter your course rubric, score each criterion, and get the total, percentage and an editable, kind feedback draft with a copy button. |
+| | **Deadline Clock** | Weekly and learning-journal deadlines in your time zone (DST-aware), the term schedule and an `.ics` calendar file. |
 | | **Weekly Checklist** | A per-course checklist that resets every learning week. |
 | | **Study Timer** | Custom focus and break lengths, a long break after N sessions, optional sound and notification, sessions linked to a course, and daily and weekly totals. |
 | | **Notes** | Notes per course and unit with search, #tags, basic Markdown and export to `.md` or `.txt`. |
