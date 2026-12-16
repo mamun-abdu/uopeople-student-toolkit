@@ -1,71 +1,65 @@
 <div align="center">
 
-<img src="assets/logo.svg" width="84" alt="Kalam logo: a pen nib with a clock hand at 11:55">
+<img src="assets/logo.svg" width="72" alt="Termwise logo">
 
-# Kalam
+# Termwise
 
-### The unofficial UoPeople student toolkit
+### Plan your degree. Know your grades. Cite with confidence.
 
-Plan your degree, find the grade you need, cite in APA 7 and beat the Wednesday 11:55 deadline.<br>
-Free, open source, works offline. Your data never leaves your browser.
+A free, unofficial toolkit for University of the People (UoPeople) students.<br>
+No sign-up. Works offline. Your data stays in your browser.
 
-[**Open Kalam →**](https://mamun-abdu.github.io/uopeople-student-toolkit/)
+[**Open Termwise →**](https://mamun-abdu.github.io/uopeople-student-toolkit/)
 
 [![Tests](https://github.com/mamun-abdu/uopeople-student-toolkit/actions/workflows/test.yml/badge.svg)](https://github.com/mamun-abdu/uopeople-student-toolkit/actions/workflows/test.yml)
 [![Deploy](https://github.com/mamun-abdu/uopeople-student-toolkit/actions/workflows/pages.yml/badge.svg)](https://github.com/mamun-abdu/uopeople-student-toolkit/actions/workflows/pages.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-1e5b47.svg)](LICENSE)
-![No tracking](https://img.shields.io/badge/tracking-none-1e5b47)
-![Works offline](https://img.shields.io/badge/PWA-works%20offline-e8a317)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0b6e99.svg)](LICENSE)
+![No tracking](https://img.shields.io/badge/tracking-none-0b6e99)
+![Works offline](https://img.shields.io/badge/PWA-works%20offline-0b6e99)
 
-<img src="docs/screenshots/demo.gif" width="860" alt="Kalam demo: the Today dashboard, finding Cite Kit with Ctrl K, building an APA 7 reference, the reference page preview, Grade Compass and the 11:55 Clock">
+<img src="docs/screenshots/demo.gif" width="860" alt="Termwise demo: home page, searching for the APA Citation Generator, building a reference, the reference page preview, the Grade Calculator and the Deadline Clock">
 
 </div>
 
 > [!IMPORTANT]
-> **Unofficial.** Kalam is a student project. It is not affiliated with, endorsed by, or connected to University of the People. Your official Learning Pathway, degree audit, syllabus and the UoPeople Catalog always win.
+> **Unofficial.** Termwise is a student project. It is not affiliated with, endorsed by, or connected to University of the People. Your official Learning Pathway, degree audit, syllabus and the UoPeople Catalog always come first.
 
-## Why Kalam?
+## Why Termwise?
 
-*Kalam* means “pen” in Bangla, Hindi and Urdu (from the Arabic *qalam*). It's what I wished I had in my first UoPeople term: one place that answers the questions every student asks each week.
-
-- How many credits do I have left, and when will I graduate?
-- What do I need on the rest of this course to get a B?
-- Is my APA right?
-- When exactly is Wednesday 11:55 PM where I live?
-
-Every rule and number comes from an official UoPeople document or apastyle.apa.org, with the link and the date it was checked. Anything that isn't official is labelled and can be edited.
+Every term, UoPeople students ask the same questions: How many credits do I have left? What do I need on the rest of this course? Is my APA right? When is Wednesday 11:55 PM in my time zone? Termwise answers them in one calm, simple place. Every rule comes from an official UoPeople document or apastyle.apa.org, with the link and the date it was checked. Anything unofficial is labelled and editable.
 
 ## Tools
 
-| | Tool | What it does |
+| Section | Tool | What it does |
 |---|---|---|
-| **Plan** | **Pathway** | Tick finished, in-progress and transferred courses. Get a term-by-term plan in prerequisite order, your expected final term, a what-if for 1–4 courses per term and break terms, remaining fees, Sophia transfer matches, and a print or PDF version. |
-| | **Grade Compass** | Paste your grades page (desktop or mobile copy). See your real current grade (graded work only), the most you can still get, and the average you need on what's left for every letter. It tells you when a grade is guaranteed or out of reach. |
-| | **CGPA Lab** | Project this term's GPA and your new CGPA, work backwards from a target CGPA with locked courses, check Latin honors and the catalog's course-load limits. |
-| **Write** | **Cite Kit** | APA 7 references for journal articles, books, edited books, chapters, webpages, reports, YouTube videos and course slides or lecture notes. Handles 1–20 and 21+ authors, group authors and abbreviations, no author, no date, retrieval dates, and DOI autofill via Crossref. Includes a References page preview with hanging indents that pastes into Word or Google Docs with italics intact. |
-| | **Citation Check** | Matches in-text citations to your reference list in both directions and flags et al., & vs and, quotes without page numbers, block quotes, ordering, DOI format, “Retrieved from” and Title Case titles. It has been tuned to cut false alarms. |
-| | **Ref Tidy** | Cleans, de-duplicates and alphabetises a pasted reference list. |
-| | **Paper Setup** | APA 7 student title page builder, plus font, margin, spacing and heading rules with links to APA Style. |
-| | **Word Meter** | Word count against your target, with or without the reference list. |
-| | **Reply Guide** | A structure checklist for discussion posts and peer replies. It never writes or rewrites anything. |
-| **Week** | **11:55 Clock** | The weekly deadline and the learning journal deadline in any time zone (DST-aware), the week-by-week term schedule, the 2026–27 calendar and an `.ics` file for your calendar app. |
-| | **This Week** | A per-course checklist that resets itself each learning week. You can tick items off from the dashboard. |
-| | **Focus Timer**, **Unit Notes**, **Ready Lists** | A Pomodoro timer, reading notes by unit, and checklists for submitting, peer assessment and exam prep. |
+| **Plan** | **Degree Planner** | Mark finished, in-progress and transferred courses. Get a term-by-term plan in prerequisite order and your expected final term. Fees and Sophia transfer ideas are tucked away under expandable sections. Prints or saves as PDF. |
+| | **GPA Calculator** | Term GPA and new CGPA, target CGPA (reverse mode), Latin honors and the catalog's course-load limits. |
+| **Grades** | **Grade Calculator** | Paste your grades page or enter items. See your current grade, the most you can still get, and what you need on the remaining work for each letter. Print or save a grade summary. |
+| **Write** | **APA Citation Generator** | APA 7 references and in-text citations for journals, books, chapters, webpages, reports, videos and course materials, with DOI autofill and a References page preview that pastes into Word or Google Docs. |
+| | **APA Checker** | Checks that citations and the reference list match and flags common APA slips. A second tab tidies and sorts a pasted reference list. |
+| | **Title Page & Format** | APA 7 student title page builder and the core formatting rules. |
+| | **Word Counter** | Word count against your target, with or without references. |
+| **Week** | **Deadline Clock** | Weekly and learning-journal deadlines in your time zone (DST-aware), the term schedule and an `.ics` calendar file. |
+| | **Weekly Checklist** | A per-course checklist that resets every learning week. |
+| | **Study Timer** / **Notes** | Focus sessions with breaks, and reading notes by course and unit. |
+| **More** | **Checklists** | Discussion posts (structure only, it never writes text), assignments, peer assessment and exams. |
+| | **Community** | Questions, study partners, tips and feedback via GitHub Discussions, with community guidelines. |
+| | **About & Backup** | Sources, privacy and JSON backup or restore. |
 
-Press `Ctrl K` or `/` anywhere to jump to a tool. There's a dark mode, a mobile layout, and full keyboard and screen-reader support. You can install Kalam as an app and use it offline, and back everything up to a JSON file.
+Press `Ctrl K` or `/` to search. Light and dark mode, a mobile layout, and keyboard and screen-reader support are built in.
 
 ## Screenshots
 
-| Today | Cite Kit |
+| Home | APA Citation Generator |
 |---|---|
-| ![Today dashboard with deadline countdown and this week's tasks](docs/screenshots/today.png) | ![Cite Kit building an APA 7 journal reference](docs/screenshots/cite-kit.png) |
-| **Grade Compass** | **Citation Check** |
-| ![Grade Compass showing what is needed for each letter grade](docs/screenshots/grade-compass.png) | ![Citation Check results](docs/screenshots/citation-check.png) |
+| ![Home page with the next deadline and four entry cards](docs/screenshots/home.png) | ![APA Citation Generator](docs/screenshots/apa-citation.png) |
+| **Grade Calculator** | **APA Checker** |
+| ![Grade Calculator results](docs/screenshots/grade-calculator.png) | ![APA Checker results](docs/screenshots/apa-checker.png) |
 
 <p align="center">
-<img src="docs/screenshots/mobile-today-light.png" width="250" alt="Today on mobile">
-<img src="docs/screenshots/mobile-cite.png" width="250" alt="Cite Kit on mobile">
-<img src="docs/screenshots/mobile-today-dark.png" width="250" alt="Dark mode on mobile">
+<img src="docs/screenshots/mobile-home-light.png" width="250" alt="Home on mobile">
+<img src="docs/screenshots/mobile-cite.png" width="250" alt="APA Citation Generator on mobile">
+<img src="docs/screenshots/mobile-home-dark.png" width="250" alt="Dark mode on mobile">
 </p>
 
 ## Accuracy
@@ -76,7 +70,7 @@ Press `Ctrl K` or `/` anywhere to jump to a tool. There's a dark mode, a mobile 
 
 ## Run locally
 
-No build step. Kalam is plain HTML, CSS and ES modules.
+No build step. Termwise is plain HTML, CSS and ES modules.
 
 ```bash
 git clone https://github.com/mamun-abdu/uopeople-student-toolkit.git
@@ -96,12 +90,12 @@ tests/       node:test suites
 
 Course data fixes, new programs (Health Science is next), translations and APA edge cases are all welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and pick a [`good first issue`](https://github.com/mamun-abdu/uopeople-student-toolkit/labels/good%20first%20issue).
 
-If Kalam saves you time, star the repo and share it with your classmates.
+If Termwise saves you time, star the repo and share it with your classmates.
 
 ## Credits and license
 
 [MIT](LICENSE) © 2026 Md. Abdullah Al Mamun.
 
-- Fonts: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) and [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/), both under the SIL Open Font License.
+- Font: [Inter](https://rsms.me/inter/) (SIL Open Font License).
 - Icons: [Lucide](https://lucide.dev) (ISC).
 - University of the People and UoPeople are names of their owner. They are used here only to say who the tool is for, and no UoPeople logos or branding are used.

@@ -1,13 +1,10 @@
 // Offline support: precache the app shell, then serve stale-while-revalidate.
-const VERSION = "v2.0.0";
-const CACHE = "kalam-" + VERSION;
+const VERSION = "v3.0.0";
+const CACHE = "termwise-" + VERSION;
 const FILES = [
   "./",
   "assets/apple-touch-icon.png",
-  "assets/fonts/atkinson-400.woff2",
-  "assets/fonts/atkinson-400i.woff2",
-  "assets/fonts/atkinson-700.woff2",
-  "assets/fonts/bricolage.woff2",
+  "assets/fonts/inter.woff2",
   "assets/icon-192.png",
   "assets/icon-512.png",
   "assets/icon-maskable-512.png",
@@ -32,13 +29,16 @@ const FILES = [
   "js/store.js",
   "js/ui.js",
   "js/views/about.js",
+  "js/views/apacheck.js",
   "js/views/cgpa.js",
   "js/views/check.js",
   "js/views/checklists.js",
   "js/views/cite.js",
+  "js/views/community.js",
   "js/views/dashboard.js",
   "js/views/deadlines.js",
   "js/views/gradeplanner.js",
+  "js/views/lists.js",
   "js/views/notes.js",
   "js/views/paper.js",
   "js/views/planner.js",
