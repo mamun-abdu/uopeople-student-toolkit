@@ -14,13 +14,13 @@ const theme = () => (document.documentElement.dataset.theme === "dark" ? "dark" 
 export async function render(el) {
   el.innerHTML =
     '<div class="grid g2" style="margin-bottom:var(--s4)">' + CATS.map(([t, d, href, ico]) =>
-      '<a class="entry" href="' + href + '" target="_blank" rel="noopener"><span class="ico">' + icon(ico, { size: 20 }) + '</span><span class="txt"><b>' + t + "</b><br><span>" + d + "</span></span></a>").join("") + "</div>" +
+      '<a class="entry" href="' + href + '" target="_blank" rel="noopener noreferrer"><span class="ico">' + icon(ico, { size: 20 }) + '</span><span class="txt"><b>' + t + "</b><br><span>" + d + "</span></span></a>").join("") + "</div>" +
     '<div class="card"><h2>Community guidelines</h2><ul style="margin:0;padding-left:20px">' +
       "<li><b>Be kind.</b> Everyone here is studying, often alongside work and family, in many countries and time zones.</li>" +
       "<li><b>Don't share assignment answers, graded work or exam content</b>, and don't ask for them. This follows UoPeople's academic integrity policy. Discussing concepts and study methods is welcome.</li>" +
       "<li><b>Keep personal details private.</b> No phone numbers, emails or student IDs in public posts.</li>" +
       "<li><b>Report abuse.</b> Use “Report content” in the ⋯ menu of any comment or discussion. Reports go to the maintainer and to GitHub, and harmful posts are removed.</li>" +
-      '</ul><p class="small muted" style="margin:12px 0 0">Termwise is unofficial. For official help, contact UoPeople through the student portal. Full rules: <a href="https://github.com/' + REPO + '/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">Code of Conduct</a>.</p></div>' +
+      '</ul><p class="small muted" style="margin:12px 0 0">Termwise is unofficial. For official help, contact UoPeople through the student portal. Full rules: <a href="https://github.com/' + REPO + '/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener noreferrer">Code of Conduct</a>.</p></div>' +
     '<div class="card"><h2>Say hello</h2><p class="small muted">Comments are stored in GitHub Discussions and need a GitHub account. Nothing loads from GitHub until you choose to.</p>' +
       '<div id="giscus"><button class="btn primary" id="loadG">' + icon("messages-square", { size: 16 }) + " Load comments</button></div></div>";
 

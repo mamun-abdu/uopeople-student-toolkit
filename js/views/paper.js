@@ -35,7 +35,7 @@ export async function render(el) {
        ["Title page", "Title (bold, centered, 3–4 lines down), then name, affiliation, course, instructor, due date", "title-page"],
        ["First page of text", "Repeat the paper title in bold, centered, then start the introduction (no \"Introduction\" heading)", "headings"],
        ["References", "New page, \"References\" bold and centered, entries alphabetical with a 0.5-inch hanging indent", "reference-list"]]
-        .map(([a, b, s]) => '<tr><th scope="row" style="width:160px">' + a + "</th><td>" + b + ' <a class="small" href="' + SRC + s + '" target="_blank" rel="noopener">APA&nbsp;' + icon("external-link", { size: 12 }) + "</a></td></tr>").join("") +
+        .map(([a, b, s]) => '<tr><th scope="row" style="width:160px">' + a + "</th><td>" + b + ' <a class="small" href="' + SRC + s + '" target="_blank" rel="noopener noreferrer">APA&nbsp;' + icon("external-link", { size: 12 }) + "</a></td></tr>").join("") +
     "</tbody></table></div>" +
     '<h3>Headings</h3><div class="output" style="font-family:\'Times New Roman\',serif">' +
       '<p style="text-align:center;font-weight:700;margin:4px 0">Level 1: Centered, Bold, Title Case</p>' +
@@ -43,7 +43,7 @@ export async function render(el) {
       '<p style="font-weight:700;font-style:italic;margin:4px 0">Level 3: Flush Left, Bold Italic, Title Case</p>' +
       '<p style="font-weight:700;margin:4px 0;padding-left:.5in">Level 4: Indented, Bold, Title Case, Ending With a Period. <span style="font-weight:400">Text starts on the same line.</span></p>' +
       '<p style="font-weight:700;font-style:italic;margin:4px 0;padding-left:.5in">Level 5: Indented, Bold Italic, Title Case, Ending With a Period. <span style="font-weight:400;font-style:normal">Text starts on the same line.</span></p></div>' +
-    '<p class="small muted">Source: <a href="' + SRC + '" target="_blank" rel="noopener">APA Style, Paper format</a> (checked December 16, 2026).</p></div>';
+    '<p class="small muted">Source: <a href="' + SRC + '" target="_blank" rel="noopener noreferrer">APA Style, Paper format</a> (checked December 16, 2026).</p></div>';
   el.addEventListener("input", (e) => { const k = e.target.dataset.k; if (k) { st[k] = e.target.value; save(); el.querySelector("#pv").innerHTML = preview(); } });
   el.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;

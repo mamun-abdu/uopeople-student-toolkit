@@ -31,7 +31,7 @@ export async function render(el, arg) {
   draw();
 }
 
-function source(D) { return '<p class="small muted">From the <a href="' + esc(D.courses.source) + '" target="_blank" rel="noopener">UoPeople Undergraduate Catalog 2026–27</a> (checked ' + esc(D.courses.lastVerified) + "). Unofficial; your Learning Pathway and Program Advisor come first.</p>"; }
+function source(D) { return '<p class="small muted">From the <a href="' + esc(D.courses.source) + '" target="_blank" rel="noopener noreferrer">UoPeople Undergraduate Catalog 2026–27</a> (checked ' + esc(D.courses.lastVerified) + "). Unofficial; your Learning Pathway and Program Advisor come first.</p>"; }
 
 function page(el, code, C, programs, genEd, D) {
   const c = C[code];
@@ -48,6 +48,6 @@ function page(el, code, C, programs, genEd, D) {
       '<h2 style="margin-top:20px">Unlocks</h2>' + (unlocks.length ? '<ul class="plain">' + unlocks.map((p) => "<li>" + link(p) + " " + esc(C[p].title) + "</li>").join("") + "</ul>" : '<p class="muted">No course lists it as a prerequisite.</p>') + "</div>" +
     '<div class="card"><h2>Programs</h2>' + (used.length ? '<ul class="plain">' + used.map((u) => "<li><b>" + esc(u.p.name) + '</b> <span class="small muted">· ' + u.how + "</span></li>").join("") + "</ul>" : '<p class="muted">Not part of any program in Termwise. It can still count as a general elective.</p>') +
       (c.note ? '<div class="note">' + esc(c.note) + "</div>" : "") +
-      (c.source ? '<p class="small muted">Prerequisites from the <a href="' + esc(c.source) + '" target="_blank" rel="noopener">UoPeople course page</a>.</p>' : "") +
+      (c.source ? '<p class="small muted">Prerequisites from the <a href="' + esc(c.source) + '" target="_blank" rel="noopener noreferrer">UoPeople course page</a>.</p>' : "") +
       '<p><a class="btn" href="#/planner">Open the Degree Planner</a></p></div></div>' + source(D);
 }

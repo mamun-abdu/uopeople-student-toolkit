@@ -7,7 +7,7 @@ test("markdown: headings, emphasis, lists, links, and HTML is escaped", () => {
   assert.match(h, /<h3>Title<\/h3>/);
   assert.match(h, /<strong>bold<\/strong> and <em>it<\/em>/);
   assert.match(h, /<ul><li>a<\/li><li>b<\/li><\/ul><ol><li>one<\/li><\/ol>/);
-  assert.match(h, /<a href="https:\/\/www.uopeople.edu" target="_blank" rel="noopener">UoPeople<\/a>/);
+  assert.match(h, /<a href="https:\/\/www.uopeople.edu" target="_blank" rel="noopener noreferrer">UoPeople<\/a>/);
   assert.ok(!h.includes("<script>"));
   assert.ok(!mdToHtml("[x](javascript:alert(1))").includes("href"));
 });

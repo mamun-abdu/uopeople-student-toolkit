@@ -48,4 +48,4 @@ export async function loadData() {
 }
 
 /** Small "source" line for data-backed numbers. */
-export const sourceNote = (d, label = "Source") => '<p class="small muted">' + label + ': <a href="' + esc(d.source || (d.sources || [])[0]) + '" target="_blank" rel="noopener">UoPeople official document</a> · verified ' + esc(d.lastVerified) + ' · <a href="#/about">About the data</a></p>';
+export const sourceNote = (d, label = "Source") => '<p class="small muted">' + label + ': <a href="' + esc(d.source || (d.sources || [])[0]) + '" target="_blank" rel="noopener noreferrer">UoPeople official document</a> · verified ' + esc(d.lastVerified) + ' · <a href="#/about">About the data</a></p>';

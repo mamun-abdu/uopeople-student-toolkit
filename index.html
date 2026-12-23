@@ -7,8 +7,9 @@
 <meta name="description" content="Termwise is a free, unofficial toolkit for University of the People (UoPeople) students: degree planner, grade and GPA calculators, APA 7 citation generator and checker, and a deadline clock in your time zone. Works offline; your data stays on your device.">
 <meta name="keywords" content="UoPeople, University of the People, APA 7, citation generator, CGPA calculator, degree planner, student toolkit">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14120e" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.crossref.org https://api.github.com https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://mamun-abdu.github.io/uopeople-student-toolkit/">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
@@ -25,10 +26,11 @@
 <meta property="og:image:alt" content="Termwise: plan your degree, know your grades, cite with confidence. An unofficial toolkit for UoPeople students.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="js/views/dashboard.js">
 <link rel="stylesheet" href="css/styles.css">
-<script>try{var t=localStorage.getItem("upt:theme");if(t)document.documentElement.dataset.theme=JSON.parse(t);else if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<script src="js/theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -36,7 +38,7 @@
   <aside class="sidebar" id="sidebar" aria-label="Tools">
     <a class="brand" href="#/"><img src="assets/logo.svg" alt="" width="32" height="32"><span><b>Termwise</b><small>for UoPeople students</small></span></a>
     <nav class="nav" id="nav" aria-label="Tools"></nav>
-    <div class="side-foot">Unofficial · <a href="#/about">Backup &amp; About</a> · <a href="https://github.com/mamun-abdu/uopeople-student-toolkit" target="_blank" rel="noopener">GitHub</a></div>
+    <div class="side-foot">Unofficial · <a href="#/about">Backup &amp; About</a> · <a href="https://github.com/mamun-abdu/uopeople-student-toolkit" target="_blank" rel="noopener noreferrer">GitHub</a></div>
   </aside>
   <main>
     <div class="topbar">
