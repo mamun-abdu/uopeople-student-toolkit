@@ -58,7 +58,7 @@ No build step. Plain HTML, CSS and ES modules.
 git clone https://github.com/mamun-abdu/uopeople-student-toolkit.git
 cd uopeople-student-toolkit
 python3 -m http.server 5173   # http://localhost:5173
-npm test
+npm test   # runs 115 automated unit tests (node --test)
 ```
 
 ## Contribute
@@ -72,3 +72,7 @@ Termwise is unofficial and is not affiliated with or endorsed by University of t
 ## License
 
 [MIT](LICENSE) © 2026 Md. Abdullah Al Mamun. Fonts: Inter and Fraunces. Icons: [Lucide](https://lucide.dev).
+
+## Security & Privacy
+
+Everything stays in your browser's `localStorage` with zero accounts and zero tracking by default. See [SECURITY.md](SECURITY.md) for the full privacy model and how to report vulnerabilities.

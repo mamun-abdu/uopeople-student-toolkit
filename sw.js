@@ -1,5 +1,5 @@
 // Offline support: precache the app shell, then serve stale-while-revalidate.
-const VERSION = "v3.3.0";
+const VERSION = "v4.0.0";
 const CACHE = "termwise-" + VERSION;
 const FILES = [
   "./",

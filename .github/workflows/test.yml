@@ -1,16 +1,24 @@
-name: Tests
+name: CI
+
 on:
   push:
     branches: [main]
   pull_request:
-permissions:
-  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: npm test
+          node-version: ${{ matrix.node-version }}
+      - name: Validate JSON data files
+        run: node -e 'const fs=require("fs"); for(const f of fs.readdirSync("data").filter(x=>x.endsWith(".json"))){ JSON.parse(fs.readFileSync("data/"+f,"utf8")); } JSON.parse(fs.readFileSync("manifest.webmanifest","utf8")); console.log("All JSON files valid");'
+      - name: Syntax-check all JS modules
+        run: for f in js/*.js js/lib/*.js js/views/*.js sw.js; do node --check "$f"; done
+      - name: Run test suite
+        run: npm test
