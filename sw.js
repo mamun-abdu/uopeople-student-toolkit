@@ -1,5 +1,5 @@
 // Offline support: precache the app shell, then serve stale-while-revalidate.
-const VERSION = "v5.2.0";
+const VERSION = "v5.3.0";
 const CACHE = "termwise-" + VERSION;
 const FILES = [
   "./",
@@ -32,6 +32,8 @@ const FILES = [
   "js/lib/planner.js",
   "js/lib/progress.js",
   "js/lib/search.js",
+  "js/lib/visuals.js",
+  "js/lib/weekgen.js",
   "js/lib/share.js",
   "js/lib/study.js",
   "js/store.js",

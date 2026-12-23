@@ -1,5 +1,14 @@
 # Changelog
 
+## v5.3.0 — 2026-12-23
+
+- **Degree progress visuals**: Degree Planner now shows a circular progress ring with a stacked credit breakdown (completed, transfer, in progress, remaining). Home shows a small progress ring next to your degree progress line.
+- **Grade Calculator wording**: the "What do I need?" table now says **Locked in** when a grade is already secured and **Out of reach** when it needs more than 100% on the remaining work.
+- **Weekly Checklist auto-fill**: "Auto-fill from active term" adds the courses marked In progress in the Degree Planner and any missing standard weekly tasks, without duplicating courses or clearing checkmarks.
+- **Study Timer**: the course list now includes courses in progress from the Degree Planner, and the end-of-session sound is a gentle two-note chime made with the Web Audio API.
+- **Fixed**: Home crashed ("That didn't load") once the Degree Planner had saved progress, and again once the Weekly Checklist had been opened. The degree progress card now reads the planner correctly and the weekly-task count uses the checklist's saved format.
+- **CI guardrails**: `scripts/verify-site.mjs` runs before the tests and fails if an inline script appears, a `target="_blank"` link lacks `noopener noreferrer`, `_headers` loses a security header, `data/courses.json` is malformed, or versions drift between `package.json`, `sw.js` and `CHANGELOG.md`.
+
 ## v5.2.0 — 2026-12-23
 
 - **Quick-Jump Command Palette (`Ctrl/Cmd+K`)**: Upgraded search (`js/lib/search.js`) to jump across all tools, every UoPeople course in `data/courses.json` by code or title (e.g. `CS 2205` or `Operating Systems`), and quick actions (Toggle dark mode, Download term deadlines `.ics`, Export backup `.json`).
