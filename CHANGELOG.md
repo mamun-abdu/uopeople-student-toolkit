@@ -1,5 +1,10 @@
 # Changelog
 
+## v5.2.0 — 2026-12-23
+
+- **Quick-Jump Command Palette (`Ctrl/Cmd+K`)**: Upgraded search (`js/lib/search.js`) to jump across all tools, every UoPeople course in `data/courses.json` by code or title (e.g. `CS 2205` or `Operating Systems`), and quick actions (Toggle dark mode, Download term deadlines `.ics`, Export backup `.json`).
+- **Sub-tool mobile & print polish**: Prevented crushed editable inputs in Peer Assessment and Grade Calculator tables on 390px screens, simplified mobile topbar breadcrumbs to keep tool titles readable, removed leftover legacy hex rules, and refined `@media print` layouts for clean PDF Degree Planner and Grade summaries.
+
 ## v5.1.0 — 2026-12-23
 
 - **Warm, friendly academic visual system**: Soft warm-paper light mode (`#F8F6F1`), calm charcoal-slate late-night dark mode (`#13171E`), Warm Academic Teal accent (`#0F6B6E` / `#4FD1C5`), friendly 12px card radii, and clean paper canvas without dot-matrix noise.

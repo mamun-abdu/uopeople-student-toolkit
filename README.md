@@ -58,7 +58,7 @@ No build step. Plain HTML, CSS and ES modules.
 git clone https://github.com/mamun-abdu/uopeople-student-toolkit.git
 cd uopeople-student-toolkit
 python3 -m http.server 5173   # http://localhost:5173
-npm test   # runs 118 automated unit tests (node --test)
+npm test   # runs 122 automated unit tests (node --test)
 ```
 
 ## Contribute
