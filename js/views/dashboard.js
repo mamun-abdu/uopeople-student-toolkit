@@ -1,3 +1,4 @@
+import { progressRing } from "../lib/visuals.js";
 import { esc, loadData, download, toast } from "../ui.js";
 import { store } from "../store.js";
 import { weeklyDeadline, termStatus, countdown, termIcs } from "../lib/deadlines.js";
@@ -52,8 +53,10 @@ export async function render(el) {
   }
   function weekMini() {
     if (!week || !week.courses?.length) return "";
-    const done = week.courses.reduce((n, c) => n + c.tasks.filter((t) => t.done).length, 0);
-    const all = week.courses.reduce((n, c) => n + c.tasks.length, 0);
+    const tasks = Array.isArray(week.tasks) ? week.tasks : [];
+    const marks = week.done && typeof week.done === "object" ? week.done : {};
+    const all = week.courses.length * tasks.length;
+    const done = Object.entries(marks).filter(([k, v]) => v && Number(k.split(":")[0]) < week.courses.length && Number(k.split(":")[1]) < tasks.length).length;
     return '<p class="small muted" style="margin:0">' + done + " of " + all + ' weekly tasks done · <a href="#/week">open checklist</a></p>';
   }
   function gradLine() {
@@ -61,13 +64,14 @@ export async function render(el) {
     if (!pl) return "";
     const prog = programs.find((p) => p.id === (pl.programId || store.get("program", "")));
     if (!prog) return "";
-    const p = progressOf(pl, prog, courses);
-    if (!p.earned && !p.progress) return "";
-    const left = weeksLeft(D.calendar, now, p.termsLeft);
-    const miles = milestones(p.earned + p.progress, p.total);
-    const when = left ? " · ~" + left.terms + " term" + (left.terms === 1 ? "" : "s") + " (" + left.weeks + " study weeks) left" : "";
-    return '<div class="card grad-card"><p class="grad-line"><b>' + p.pct + "% through " + esc(prog.name) + "</b> (" + (p.earned + p.progress) + " / " + p.total + " credits)" + when + ' · <a href="#/planner">Open planner</a></p>' +
-      (miles.length ? '<div class="miles">' + miles.map((m) => '<span class="mile">' + esc(m.label) + "</span>").join(" ") + "</div>" : "") + "</div>";
+    const p = progressOf(D, pl, termStatus(now, D.calendar));
+    const s = p.sum;
+    if (!s.earned && !s.progress) return "";
+    const weeks = weeksLeft(p, D.calendar, now);
+    const miles = milestones(p);
+    const when = weeks && p.terms ? " · ~" + p.terms + " term" + (p.terms === 1 ? "" : "s") + " (" + weeks + " study weeks) left" : "";
+    return '<div class="card grad-card grad-with-ring">' + progressRing(p.pct, { size: 64, stroke: 7, label: p.pct + "%", aria: p.pct + "% of " + prog.name + " complete" }) + '<div><p class="grad-line"><b>' + p.pct + "% through " + esc(prog.name) + "</b> (" + (s.earned + s.progress) + " / " + s.total + " credits)" + when + ' · <a href="#/planner">Open planner</a></p>' +
+      (miles.length ? '<div class="miles">' + miles.map((m) => '<span class="mile">' + esc(m.label) + "</span>").join(" ") + "</div>" : "") + "</div></div>";
   }
 
   const dates = keyDates(D.calendar, now, 3);

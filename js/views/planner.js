@@ -4,6 +4,7 @@ import { assignSlots, creditSummary, openRequirements, scheduleTerms, termLabel,
 import { termStatus } from "../lib/deadlines.js";
 import { encodePlan } from "../lib/share.js";
 import { openShareCard } from "./sharecard.js";
+import { progressRing, breakdownBar } from "../lib/visuals.js";
 
 const DEF = { programId: "bs-cs", statuses: {}, custom: [], perTerm: 2, breaks: "", start: null, feeOverride: null };
 
@@ -70,7 +71,9 @@ export async function render(el) {
         '<div class="stat"><div class="v">' + sum.remaining + '</div><div class="l">credits left of ' + sum.total + "</div></div>" +
         '<div class="stat"><div class="v">' + (last ? esc(last.label.replace("AY ", "")) : "Done") + '</div><div class="l">expected final term' + (lastKnown ? " (starts " + esc(lastKnown.start) + ")" : last ? " (estimate)" : "") + "</div></div>" +
       "</div>" +
-      '<div class="card" style="margin-top:16px"><div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Degree progress"><span style="width:' + pct + '%"></span></div><p class="small muted" style="margin:6px 0 0">' + pct + "% of " + esc(program.name) + " (" + open.length + " courses to go)</p></div>" +
+      '<div class="card deg-progress" style="margin-top:16px"><div class="deg-ring">' + progressRing(pct, { size: 104, stroke: 10, label: pct + "%", sub: "complete", aria: pct + "% of " + program.name + " complete" }) + '</div><div class="deg-detail"><p class="deg-title"><b>' + pct + "% of " + esc(program.name) + '</b> <span class="muted small">(' + open.length + " courses to go)</span></p>" +
+        breakdownBar([{ key: "done", label: "Completed", value: sum.done }, { key: "transfer", label: "Transfer", value: sum.transfer }, { key: "progress", label: "In progress", value: sum.progress }, { key: "left", label: "Remaining", value: sum.remaining }], sum.total) +
+        "</div></div>" +
 
       '<div class="card"><div class="sect" style="margin:0 0 12px"><h2>Term-by-term plan</h2><span class="inline no-print"><button class="btn small" id="shareCard" type="button">Share my progress</button><button class="btn small" id="sharePlan" type="button">Share plan link</button><button class="btn small" id="printPlan" type="button">Print or save as PDF</button></span></div><p class="print-only small">Termwise degree plan, printed ' + esc(new Date().toLocaleDateString()) + '. Unofficial; confirm with your Program Advisor.</p>' +
         (plan.warnings.length ? '<div class="note warn">' + plan.warnings.map(esc).join("<br>") + "</div>" : "") +

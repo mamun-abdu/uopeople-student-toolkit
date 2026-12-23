@@ -30,7 +30,7 @@ export async function render(el) {
   function results(c) {
     const s = standing(c.items);
     const tt = targetsTable(c.items, scale);
-    const badge = (r) => r.status === "guaranteed" || r.status === "achieved" ? '<span class="badge ok">Guaranteed</span>' : r.status === "impossible" ? '<span class="badge err">Not possible</span>' : '<span class="badge brand">Need ' + fmtUp(r.need, 1) + "%</span>";
+    const badge = (r) => r.status === "guaranteed" || r.status === "achieved" ? '<span class="badge ok">Locked in</span>' : r.status === "impossible" ? '<span class="badge err">Out of reach</span>' : '<span class="badge brand">Need ' + fmtUp(r.need, 1) + "%</span>";
     const custom = neededFor(c.items, +st.custom || 0);
     const remaining = c.items.filter((i) => i.status !== "graded");
     return '<div class="grid g4">' +

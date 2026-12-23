@@ -552,3 +552,31 @@ main,[data-theme="dark"] main{background-image:none}
   th,td{border-bottom:1px solid #ccc;padding:4pt 6pt}
   a{color:inherit;text-decoration:none}
 }
+
+/* ---- v5.3.0 Degree progress ring, credit breakdown, gentle view transition ---- */
+.pring{display:block;overflow:visible}
+.pring-bg{fill:none;stroke:var(--surface-2)}
+.pring-fg{fill:none;stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .6s var(--ease)}
+.pring-label{font-family:var(--mono);font-weight:600;font-size:17px;fill:var(--ink)}
+.pring-sub{font-family:var(--font);font-size:10px;fill:var(--muted)}
+.deg-progress{display:flex;gap:var(--s5);align-items:center}
+.deg-ring{flex:none}
+.deg-detail{flex:1;min-width:0}
+.deg-title{margin:0 0 10px}
+.cbar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line)}
+.cbar span{display:block;height:100%;transition:width .5s var(--ease)}
+.cbar-done{background:var(--accent)}
+.cbar-transfer{background:color-mix(in srgb,var(--accent) 55%,var(--surface))}
+.cbar-progress{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--accent) 70%,var(--surface)) 0 5px,color-mix(in srgb,var(--accent) 35%,var(--surface)) 5px 10px)}
+.cbar-left{background:var(--surface-2)}
+.cbar-legend{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--t-sm);color:var(--muted)}
+.cbar-legend li{display:inline-flex;align-items:center;gap:6px}
+.cbar-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.cbar-legend b{color:var(--ink);font-family:var(--mono);font-weight:600}
+.grad-with-ring{display:flex;gap:var(--s4);align-items:center}
+.grad-with-ring>div{flex:1;min-width:0}
+.grad-with-ring .pring-label{font-size:15px}
+@media (max-width:560px){.deg-progress{flex-direction:column;align-items:flex-start;gap:var(--s4)}}
+@media (prefers-reduced-motion:no-preference){.view,.page-head{animation:tw-in .22s var(--ease) both}@keyframes tw-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}}
+@media (prefers-reduced-motion:reduce){.pring-fg,.cbar span{transition:none}}
+@media print{.deg-progress{display:flex}.pring-bg{stroke:#ddd}}
