@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Termwise logo"><rect width="64" height="64" rx="15" fill="#b83a24"/><circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5"/><circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="80 107" transform="rotate(-90 32 32)"/><path d="M24.5 32.5l5.2 5.2 10-10.6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Termwise logo">
+  <rect width="64" height="64" rx="14" fill="#09090B"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#27272A" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="18" fill="none" stroke="#27272A" stroke-width="4.5"/>
+  <circle cx="32" cy="32" r="18" fill="none" stroke="#34D399" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="84 114" transform="rotate(-90 32 32)"/>
+  <path d="M24.5 32.5l5.2 5.2 10.2-10.8" fill="none" stroke="#FAFAFA" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

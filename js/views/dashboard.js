@@ -1,6 +1,5 @@
 import { esc, loadData, download, toast } from "../ui.js";
 import { store } from "../store.js";
-import { icon } from "../icons.js";
 import { weeklyDeadline, termStatus, countdown, termIcs } from "../lib/deadlines.js";
 import { progressOf, weeksLeft, milestones } from "../lib/progress.js";
 import { isTaken } from "../lib/planner.js";
@@ -29,10 +28,13 @@ export async function render(el) {
   const fd = (iso, o) => new Intl.DateTimeFormat(undefined, o || { month: "short", day: "numeric" }).format(new Date(iso + "T12:00:00"));
   const termLine = ts ? (ts.inTerm ? "Term " + ts.term.term + " · " + (ts.week === 9 ? "Final exam week" : "Unit " + ts.week + " of 8") : "Term " + ts.term.term + " starts " + fd(ts.term.start)) : "";
   const elapsed = Math.max(0, Math.min(1, 1 - (due - now) / (7 * 864e5)));
+  const elapsedPct = Math.round(elapsed * 100);
+  const ringCirc = 138.23; // 2 * PI * 22
+  const ringOff = (ringCirc * (1 - elapsed)).toFixed(1);
 
   function onboarding() {
     if (store.get("program", null) !== null) return "";
-    return '<form class="onboard" id="onb"><label for="prog">What program are you in?</label><select id="prog"><option value="">Choose your program</option>' +
+    return '<form class="onboard" id="onb"><label for="prog">Your program</label><select id="prog"><option value="">Choose your program</option>' +
       programs.map((p) => '<option value="' + esc(p.id) + '">' + esc(p.name) + "</option>").join("") + '<option value="other">Another program</option></select>' +
       '<div class="onboard-actions"><button class="btn primary" type="submit">Save</button><button class="btn ghost" type="button" id="skip">Skip</button></div>' +
       '<span class="small muted onboard-note">Optional. Pre-fills your Degree Planner and stays only on this device.</span></form>';
@@ -44,9 +46,9 @@ export async function render(el) {
     if (prog && taken.length) {
       const cr = taken.reduce((s, c) => s + (courses[c]?.credits ?? 3), 0) + (pl.custom || []).filter((c) => isTaken(c.status)).reduce((s, c) => s + (+c.credits || 0), 0);
       const pct = Math.min(100, (cr / prog.totalCredits) * 100);
-      return '<div class="mini"><div class="small muted">' + esc(prog.name) + '</div><div class="bar"><span style="width:' + pct.toFixed(0) + '%"></span></div><div class="small muted">' + cr + " of " + prog.totalCredits + " credits (" + pct.toFixed(0) + "%)</div></div>";
+      return '<div class="mini"><div class="small muted">' + esc(prog.name) + '</div><div class="bar"><span style="width:' + pct.toFixed(0) + '%"></span></div><div class="small muted">' + cr + " / " + prog.totalCredits + " credits (" + pct.toFixed(0) + "%)</div></div>";
     }
-    return '<div class="mini"><div class="mini-r"><span>Term 1</span><b>UNIV 1001 · ENGL 1102</b></div><div class="mini-r"><span>Term 2</span><b>MATH 1201 · CS 1101</b></div><div class="mini-r"><span>Term 3</span><b>PHIL 1404 · CS 1102</b></div><div class="bar"><span style="width:32%"></span></div><div class="small muted">Example plan</div></div>';
+    return '<div class="mini"><div class="mini-r"><span>Term 1</span><b>UNIV 1001 · ENGL 1102</b></div><div class="mini-r"><span>Term 2</span><b>MATH 1201 · CS 1101</b></div><div class="mini-r"><span>Term 3</span><b>PHIL 1404 · CS 1102</b></div><div class="bar"><span style="width:32%"></span></div><div class="small muted">Sample pathway</div></div>';
   }
   function weekMini() {
     if (!week || !week.courses?.length) return "";
@@ -63,15 +65,15 @@ export async function render(el) {
     if (!p.earned && !p.progress) return "";
     const left = weeksLeft(D.calendar, now, p.termsLeft);
     const miles = milestones(p.earned + p.progress, p.total);
-    const when = left ? " · about " + left.terms + " term" + (left.terms === 1 ? "" : "s") + " (" + left.weeks + " study weeks) left" : "";
-    return '<div class="card grad-card"><p class="grad-line"><b>' + p.pct + "% through " + esc(prog.name) + "</b> (" + (p.earned + p.progress) + " of " + p.total + " credits)" + when + ' · <a href="#/planner">Open planner</a></p>' +
+    const when = left ? " · ~" + left.terms + " term" + (left.terms === 1 ? "" : "s") + " (" + left.weeks + " study weeks) left" : "";
+    return '<div class="card grad-card"><p class="grad-line"><b>' + p.pct + "% through " + esc(prog.name) + "</b> (" + (p.earned + p.progress) + " / " + p.total + " credits)" + when + ' · <a href="#/planner">Open planner</a></p>' +
       (miles.length ? '<div class="miles">' + miles.map((m) => '<span class="mile">' + esc(m.label) + "</span>").join(" ") + "</div>" : "") + "</div>";
   }
 
   const dates = keyDates(D.calendar, now, 3);
   const datesBlock = dates.length ? '<section class="dates"><h3>Key academic dates</h3><ul>' + dates.map((d) =>
     '<li><span class="dt"><b>' + fd(d.date, { day: "numeric" }) + "</b>" + fd(d.date, { month: "short" }) + '</span><span><b>' + esc(d.label) + '</b><span class="small muted">Term ' + d.term + " · AY 2026–2027</span></span></li>").join("") +
-    '</ul><p class="small muted">From the UoPeople academic calendar. <a href="#/deadlines">All dates</a></p></section>' : "";
+    '</ul><p class="small muted">Verified UoPeople calendar. <a href="#/deadlines">All dates</a></p></section>' : "";
 
   el.innerHTML =
     onboarding() +
@@ -79,23 +81,30 @@ export async function render(el) {
     '<div class="desk">' +
       '<div class="main-col">' +
         '<section class="hero">' +
-          '<p class="kicker">University of the People · Student Toolkit</p>' +
-          '<h1>Plan your degree. Know your grades. Cite with confidence.</h1>' +
-          '<p class="lede">Free, offline-ready tools built for UoPeople coursework. No account required—your plans, grades, and notes stay on your device.</p>' +
+          '<p class="kicker">UoPeople · Offline Toolkit</p>' +
+          '<h1>Plan your degree. Track your grades. Cite in APA&nbsp;7.</h1>' +
+          '<p class="lede">Fast, zero-account tools for UoPeople coursework. Works offline—plans, grades, references, and notes stay on your device.</p>' +
         "</section>" +
         '<section class="spread" aria-label="Main tools">' +
-          '<a class="tile wide" href="#/planner"><div class="tile-body"><span class="tile-kicker">Plan</span><h2>Plan my degree</h2><p>Credits left, term-by-term course sequence, fee estimate, and expected graduation term.</p><span class="go">Open planner</span></div>' + plannerMini() + "</a>" +
-          '<a class="tile" href="#/grades"><span class="tile-kicker">Grades</span><h2>Grade calculator</h2><p>Paste Brightspace grades to see what you need on remaining work.</p><span class="go">Check grades</span></a>' +
-          '<a class="tile" href="#/cite"><span class="tile-kicker">Write</span><h2>Cite a source</h2><p>APA 7 references and in-text citations, with automatic DOI lookup.</p><span class="go">Create citation</span></a>' +
+          '<a class="tile wide" href="#/planner"><div class="tile-body"><span class="tile-kicker">Plan</span><h2>Degree Planner</h2><p>Prerequisite-ordered term plan, credit audit, fee estimate, and expected graduation term.</p><span class="go">Open planner</span></div>' + plannerMini() + "</a>" +
+          '<a class="tile" href="#/grades"><span class="tile-kicker">Grades</span><h2>Grade Calculator</h2><p>Paste Brightspace grades to see what you need on remaining work.</p><span class="go">Calculate grades</span></a>' +
+          '<a class="tile" href="#/cite"><span class="tile-kicker">Write</span><h2>APA 7 Citations</h2><p>Formatted references and in-text citations with automatic DOI lookup.</p><span class="go">Cite a source</span></a>' +
         "</section>" +
       "</div>" +
       '<aside class="side">' +
         '<div class="deadline-card" id="dueCard">' +
-          '<div class="dc-head"><span class="dc-label">Weekly work due in</span>' + (termLine ? '<span class="dc-term">' + esc(termLine) + "</span>" : "") + "</div>" +
-          '<div class="dc-clock" id="clk">' + countdown(due - now).text + "</div>" +
-          '<div class="dc-when">' + esc(f(due)) + ' <span class="muted">your time</span></div>' +
-          '<div class="dc-sub">Wed 11:55 PM UoPeople Time (GMT-5)</div>' +
-          '<div class="bar"><span style="width:' + (elapsed * 100).toFixed(0) + '%"></span></div>' +
+          '<div class="dc-head"><span class="dc-label">Weekly deadline</span>' + (termLine ? '<span class="dc-term">' + esc(termLine) + "</span>" : "") + "</div>" +
+          '<div class="dc-body">' +
+            '<div>' +
+              '<div class="dc-clock" id="clk">' + countdown(due - now).text + "</div>" +
+              '<div class="dc-when">' + esc(f(due)) + ' <span class="muted">local</span></div>' +
+              '<div class="dc-sub">Wed 11:55 PM GMT-5</div>' +
+            "</div>" +
+            '<div class="dc-ring" aria-label="Learning week ' + elapsedPct + '% elapsed">' +
+              '<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ring-bg" cx="26" cy="26" r="22"/><circle class="ring-fg" cx="26" cy="26" r="22" stroke-dasharray="' + ringCirc + '" stroke-dashoffset="' + ringOff + '"/></svg>' +
+              "<span>" + elapsedPct + "%</span>" +
+            "</div>" +
+          "</div>" +
           '<div class="dc-actions">' +
             '<a class="btn small" href="#/deadlines">Deadline clock</a>' +
             (ts ? '<button class="btn small" id="homeIcs" type="button">Add term (.ics)</button>' : "") +
@@ -106,17 +115,12 @@ export async function render(el) {
       "</aside>" +
     "</div>" +
     '<div class="all-tools">' +
-      '<span>All tools:</span>' +
+      '<span>Quick access</span>' +
       '<a href="#/cgpa">GPA Calculator</a>' +
-      '<a href="#/courses">Course Directory</a>' +
       '<a href="#/check">APA Checker</a>' +
       '<a href="#/discussion">Discussion Helper</a>' +
       '<a href="#/peer">Peer Assessment</a>' +
-      '<a href="#/revision">Final Exam Plan</a>' +
-      '<a href="#/week">Weekly Checklist</a>' +
-      '<a href="#/timer">Study Timer</a>' +
-      '<a href="#/notes">Notes</a>' +
-      '<a href="#/about">Backup &amp; About</a>' +
+      '<a href="#/about">Backup &amp; Data</a>' +
     "</div>";
 
   const onb = el.querySelector("#onb");
