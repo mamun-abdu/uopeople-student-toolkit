@@ -1,5 +1,7 @@
 import { store } from "./store.js";
-import { $, esc, toast } from "./ui.js";
+import { $, esc, toast, loadData, download } from "./ui.js";
+import { searchPalette } from "./lib/search.js";
+import { termStatus, termIcs } from "./lib/deadlines.js";
 import { GOATCOUNTER } from "./config.js";
 import { icon } from "./icons.js";
 
@@ -55,6 +57,7 @@ const NOT_FOUND = { group: "Termwise", id: "404", ico: "circle-alert", title: "P
   } }) };
 
 const CHANGES = [
+  ["v5.2 Quick-Jump & sub-tool polish", "Ctrl+K now searches all UoPeople courses (e.g. CS 2205) and quick actions; improved mobile tables and clean PDF print styles."],
   ["v5.1 Warm academic palette & new logo", "Soft warm-paper light mode, calm charcoal-slate dark mode, Warm Academic Teal accent, and a custom bookmark-T Termwise mark & favicon."],
   ["v5.0 Bone & Obsidian redesign", "New Instrument Serif, Inter & JetBrains Mono typography, Obsidian dark mode, bespoke SVG logo and radial deadline ring."],
   ["Strict security hardening", "Added strict Content-Security-Policy (no inline scripts), hardened shared-plan links against injection/deflate bombs, and noreferrer on all external links."],
@@ -107,7 +110,7 @@ async function route() {
   const old = $("#content");
   const el = old.cloneNode(false);
   old.replaceWith(el);
-  $("#crumb").innerHTML = tool.id ? esc(tool.group + " / " + tool.title) : '<span class="hide-sm">Unofficial toolkit for UoPeople students</span><span class="show-sm">Termwise</span>';
+  $("#crumb").innerHTML = tool.id ? '<span class="hide-sm">' + esc(tool.group) + " / </span>" + esc(tool.title) : '<span class="hide-sm">Unofficial toolkit for UoPeople students</span><span class="show-sm">Termwise</span>';
   document.title = tool.id ? tool.title + " · " + APP : APP + " · Unofficial UoPeople Student Toolkit";
   try {
     const mod = tool.load ? await tool.load() : await import("./views/dashboard.js");
@@ -129,7 +132,7 @@ async function route() {
 const themeBtn = $("#themeBtn");
 themeBtn.innerHTML = icon("sun-moon", { size: 18 });
 $("#menuBtn").innerHTML = icon("menu", { size: 20 });
-$("#paletteBtn").innerHTML = icon("search", { size: 16 }) + '<span class="hide-sm">Find a tool</span> <span class="kbd hide-sm">Ctrl K</span>';
+$("#paletteBtn").innerHTML = icon("search", { size: 16 }) + '<span class="hide-sm">Search</span> <span class="kbd hide-sm">Ctrl K</span>';
 function setTheme(t) { document.documentElement.dataset.theme = t; store.set("theme", t); }
 themeBtn.addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
 
@@ -138,30 +141,60 @@ function closeMenu() { sidebar.classList.remove("open"); menuBtn.setAttribute("a
 menuBtn.addEventListener("click", () => { const o = sidebar.classList.toggle("open"); menuBtn.setAttribute("aria-expanded", String(o)); if (o) sidebar.querySelector("a")?.focus(); });
 document.addEventListener("click", (e) => { if (sidebar.classList.contains("open") && !sidebar.contains(e.target) && !menuBtn.contains(e.target)) closeMenu(); });
 
-// Command palette
+// Quick-Jump Command Palette (tools, catalog courses, and quick actions)
 const pal = $("#palette"), pin = $("#paletteInput"), plist = $("#paletteList");
-let sel = 0, matches = [], lastFocus = null;
+const ACTIONS = [
+  { id: "action:theme", title: "Toggle dark mode", desc: "Switch between light paper and late-night dark theme", ico: "sun-moon", keywords: "light dark theme night appearance" },
+  { id: "action:ics", title: "Download term deadlines (.ics)", desc: "Export current UoPeople term deadlines and finals to your calendar", ico: "alarm-clock", keywords: "calendar ical export schedule gmt-5" },
+  { id: "action:backup", title: "Export backup (.json)", desc: "Download all saved plans, grades, references and notes", ico: "download", keywords: "backup json save export data" },
+];
+let sel = 0, matches = [], lastFocus = null, paletteData = null;
+function ensurePaletteData() {
+  if (paletteData) return;
+  loadData().then((D) => { paletteData = D; if (pal.classList.contains("open")) drawPalette(); }).catch(() => {});
+}
 function drawPalette() {
-  const q = pin.value.toLowerCase().trim();
-  matches = TOOLS.filter((t) => !t.hidden).filter((t) => !q || (t.title + " " + t.desc + " " + t.group).toLowerCase().includes(q));
+  matches = searchPalette(pin.value, { tools: TOOLS, courses: paletteData?.courses?.courses, actions: ACTIONS });
   sel = Math.min(sel, Math.max(0, matches.length - 1));
-  plist.innerHTML = matches.map((t, i) => '<li role="option" id="opt-' + i + '" data-id="' + t.id + '" aria-selected="' + (i === sel) + '">' + icon(t.ico) + "<span><b>" + esc(t.title) + '</b><br><span class="small muted">' + esc(t.desc) + "</span></span></li>").join("") || '<li class="muted">Nothing matches. Try “apa”, “deadline” or “gpa”.</li>';
+  plist.innerHTML = matches.map((m, i) =>
+    '<li role="option" id="opt-' + i + '" data-idx="' + i + '" aria-selected="' + (i === sel) + '">' +
+    icon(m.ico, { size: 17 }) +
+    '<span class="pal-txt"><b>' + esc(m.title) + '</b><br><span class="small muted">' + esc(m.desc) + '</span></span>' +
+    '<span class="pal-tag">' + esc(m.badge) + "</span></li>"
+  ).join("") || '<li class="muted">Nothing matches. Try “CS 2205”, “gpa”, “apa” or “dark mode”.</li>';
   pin.setAttribute("aria-activedescendant", matches.length ? "opt-" + sel : "");
   plist.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
 }
-function openPalette() { lastFocus = document.activeElement; pal.classList.add("open"); pin.value = ""; sel = 0; drawPalette(); pin.focus(); }
+function openPalette() { lastFocus = document.activeElement; ensurePaletteData(); pal.classList.add("open"); pin.value = ""; sel = 0; drawPalette(); pin.focus(); }
 function closePalette() { pal.classList.remove("open"); lastFocus?.focus?.(); }
-function go(id) { pal.classList.remove("open"); location.hash = "#/" + id; }
+async function runItem(item) {
+  if (!item) return;
+  pal.classList.remove("open");
+  if (item.kind === "action") {
+    if (item.id === "action:theme") { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); toast("Theme updated"); }
+    else if (item.id === "action:ics") {
+      const D = paletteData || await loadData();
+      const ts = termStatus(Date.now(), D.calendar);
+      if (ts) { download("uopeople-term-" + ts.term.term + "-deadlines.ics", termIcs(ts.term, D.calendar), "text/calendar"); toast("Term " + ts.term.term + " calendar (.ics) downloaded"); }
+      else location.hash = "#/deadlines";
+    } else if (item.id === "action:backup") {
+      download("termwise-backup-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(store.exportAll(), null, 2), "application/json");
+      toast("Backup downloaded");
+    }
+    return;
+  }
+  location.hash = "#/" + item.id;
+}
 $("#paletteBtn").addEventListener("click", openPalette);
 pin.addEventListener("input", () => { sel = 0; drawPalette(); });
 pin.addEventListener("keydown", (e) => {
   if (e.key === "ArrowDown") { sel = Math.min(sel + 1, matches.length - 1); drawPalette(); e.preventDefault(); }
   else if (e.key === "ArrowUp") { sel = Math.max(sel - 1, 0); drawPalette(); e.preventDefault(); }
-  else if (e.key === "Enter" && matches[sel]) go(matches[sel].id);
+  else if (e.key === "Enter" && matches[sel]) runItem(matches[sel]);
   else if (e.key === "Escape") closePalette();
   else if (e.key === "Tab") e.preventDefault();
 });
-plist.addEventListener("click", (e) => { const li = e.target.closest("li[data-id]"); if (li) go(li.dataset.id); });
+plist.addEventListener("click", (e) => { const li = e.target.closest("li[data-idx]"); if (li) runItem(matches[+li.dataset.idx]); });
 pal.addEventListener("click", (e) => { if (e.target === pal) closePalette(); });
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal.classList.contains("open") ? closePalette() : openPalette(); }
@@ -173,7 +206,7 @@ window.addEventListener("hashchange", route);
 route();
 
 // "What's new" popover in the footer, with a dot until it has been opened for this version.
-const WHATS_NEW = "5.1";
+const WHATS_NEW = "5.2";
 const foot = document.querySelector("footer p:last-child");
 if (foot) {
   const fresh = store.get("whatsnew:seen", "") !== WHATS_NEW;
