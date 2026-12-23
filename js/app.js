@@ -15,19 +15,19 @@ export const TOOLS = [
     lede: "See how this term changes your CGPA, or work out the grades you need to reach a target.", load: () => import("./views/cgpa.js") },
   { group: "Grades", id: "grades", ico: "target", title: "Grade Calculator", desc: "What you need on the rest of a course",
     lede: "Enter or paste your course grades and see what you need on the remaining work for each letter grade.", load: () => import("./views/gradeplanner.js") },
-  { group: "Write", id: "cite", ico: "quote", title: "APA Citation Generator", desc: "APA 7 references and in-text citations",
+  { group: "Write", id: "cite", ico: "quote", title: "APA Citation Generator", nav: "APA Citations", desc: "APA 7 references and in-text citations",
     lede: "Create APA 7 references and in-text citations. Paste a DOI to fill in the details automatically.", load: () => import("./views/cite.js") },
   { group: "Write", id: "check", ico: "spell-check", title: "APA Checker", desc: "Check citations and tidy a reference list",
     lede: "Check that your citations and reference list match, or clean up and sort a reference list.", load: () => import("./views/apacheck.js") },
-  { group: "Write", id: "discussion", ico: "messages-square", title: "Discussion Post Helper", desc: "Word target, citations, references and reply starters",
+  { group: "Write", id: "discussion", ico: "messages-square", title: "Discussion Post Helper", nav: "Discussion Helper", desc: "Word target, citations, references and reply starters",
     lede: "Paste a discussion post to check its length, citations and references, and get starters for replying to classmates.", load: () => import("./views/discussion.js") },
-  { group: "Write", id: "paper", ico: "file-text", title: "Title Page & Format", desc: "APA 7 student title page and paper format",
+  { group: "Write", id: "paper", ico: "file-text", title: "Title Page & Format", nav: "Title Page", desc: "APA 7 student title page and paper format",
     lede: "Make an APA 7 student title page and check the basic formatting rules.", load: () => import("./views/paper.js") },
   { group: "Write", id: "words", ico: "ruler", title: "Word Counter", desc: "Word count with or without references",
     lede: "Count words against your target, with or without the reference list.", load: () => import("./views/words.js") },
-  { group: "Week", id: "revision", ico: "graduation-cap", title: "Final Exam Countdown", desc: "Countdown and a day-by-day revision plan",
+  { group: "Week", id: "revision", ico: "graduation-cap", title: "Final Exam Countdown", nav: "Final Exam Plan", desc: "Countdown and a day-by-day revision plan",
     lede: "Enter your final exam dates. Your revision sessions are spread over the days left, and you can tick them off or add them to your calendar.", load: () => import("./views/revision.js") },
-  { group: "Week", id: "peer", ico: "pen-line", title: "Peer Assessment Helper", desc: "Score a rubric and draft kind, specific feedback",
+  { group: "Week", id: "peer", ico: "pen-line", title: "Peer Assessment Helper", nav: "Peer Assessment", desc: "Score a rubric and draft kind, specific feedback",
     lede: "Score a classmate's work against your course rubric and get a total, a percentage and a feedback draft you can edit.", load: () => import("./views/peer.js") },
   { group: "Week", id: "deadlines", ico: "alarm-clock", title: "Deadline Clock", desc: "Weekly deadlines in your time zone",
     lede: "UoPeople deadlines use UoPeople Time (GMT-5). Here they are in your own time zone.", load: () => import("./views/deadlines.js") },
@@ -55,6 +55,9 @@ const NOT_FOUND = { group: "Termwise", id: "404", ico: "circle-alert", title: "P
   } }) };
 
 const CHANGES = [
+  ["v4.0 Editorial redesign", "Cleaner layout, zero mobile overflow, single-line sidebar, and sharper dark mode."],
+  ["APA 7 secondary sources", "APA Checker now detects \"as cited in\" secondary citations and checks APA 7 §8.6 rules."],
+  ["Calendar & backup upgrades", "Term .ics export now includes Week 9 Final Exams and works right from Home; JSON backups are schema-validated."],
   ["Peer Assessment Helper", "Score a rubric and draft kind, specific feedback to copy."],
   ["Discussion Post Helper", "Check a post's word target, citations and references, with reply starters."],
   ["Final Exam Countdown", "A day-by-day revision plan for your exams, with .ics export."],
@@ -78,7 +81,7 @@ function renderNav(active) {
       else if (t.group) html += '<div class="nav-group">' + esc(t.group) + "</div>";
       last = t.group;
     }
-    html += '<a href="#/' + t.id + '"' + (t.id === active ? ' aria-current="page"' : "") + ">" + icon(t.ico, { size: 18 }) + esc(t.title) + "</a>";
+    html += '<a href="#/' + t.id + '"' + (t.id === active ? ' aria-current="page"' : "") + ">" + icon(t.ico, { size: 17 }) + "<span>" + esc(t.nav || t.title) + "</span></a>";
   }
   if (inMore) html += "</details>";
   $("#nav").innerHTML = html;
@@ -101,7 +104,7 @@ async function route() {
   const old = $("#content");
   const el = old.cloneNode(false);
   old.replaceWith(el);
-  $("#crumb").textContent = tool.id ? (tool.group + " / " + tool.title) : "Unofficial toolkit for UoPeople students";
+  $("#crumb").innerHTML = tool.id ? esc(tool.group + " / " + tool.title) : '<span class="hide-sm">Unofficial toolkit for UoPeople students</span><span class="show-sm">Termwise</span>';
   document.title = tool.id ? tool.title + " · " + APP : APP + " · Unofficial UoPeople Student Toolkit";
   try {
     const mod = tool.load ? await tool.load() : await import("./views/dashboard.js");
@@ -167,7 +170,7 @@ window.addEventListener("hashchange", route);
 route();
 
 // "What's new" popover in the footer, with a dot until it has been opened for this version.
-const WHATS_NEW = "3.2";
+const WHATS_NEW = "4.0";
 const foot = document.querySelector("footer p:last-child");
 if (foot) {
   const fresh = store.get("whatsnew:seen", "") !== WHATS_NEW;

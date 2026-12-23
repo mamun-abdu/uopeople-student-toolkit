@@ -1,7 +1,7 @@
-import { esc, loadData } from "../ui.js";
+import { esc, loadData, download, toast } from "../ui.js";
 import { store } from "../store.js";
 import { icon } from "../icons.js";
-import { weeklyDeadline, termStatus, countdown } from "../lib/deadlines.js";
+import { weeklyDeadline, termStatus, countdown, termIcs } from "../lib/deadlines.js";
 import { progressOf, weeksLeft, milestones } from "../lib/progress.js";
 import { isTaken } from "../lib/planner.js";
 
@@ -16,8 +16,6 @@ export function keyDates(calendar, now, n = 4) {
   return out.sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, n);
 }
 
-const UL = '<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 C 40 2, 80 11, 120 6 S 180 3, 198 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
-
 export async function render(el) {
   const D = await loadData();
   const programs = D.programs.programs;
@@ -29,15 +27,15 @@ export async function render(el) {
   const week = wk && wk.weekKey === String(due) ? wk : null;
   const f = (ms) => new Intl.DateTimeFormat(undefined, { weekday: "long", hour: "numeric", minute: "2-digit" }).format(ms);
   const fd = (iso, o) => new Intl.DateTimeFormat(undefined, o || { month: "short", day: "numeric" }).format(new Date(iso + "T12:00:00"));
-  const termLine = ts ? (ts.inTerm ? "Term " + ts.term.term + " · " + (ts.week === 9 ? "exam week" : "Unit " + ts.week + " of 8") : "Term " + ts.term.term + " starts " + fd(ts.term.start)) : "";
+  const termLine = ts ? (ts.inTerm ? "Term " + ts.term.term + " · " + (ts.week === 9 ? "Final exam week" : "Unit " + ts.week + " of 8") : "Term " + ts.term.term + " starts " + fd(ts.term.start)) : "";
   const elapsed = Math.max(0, Math.min(1, 1 - (due - now) / (7 * 864e5)));
 
   function onboarding() {
     if (store.get("program", null) !== null) return "";
-    return '<form class="onboard" id="onb"><label for="prog">Welcome! What’s your program?</label><select id="prog"><option value="">Choose your program</option>' +
+    return '<form class="onboard" id="onb"><label for="prog">What program are you in?</label><select id="prog"><option value="">Choose your program</option>' +
       programs.map((p) => '<option value="' + esc(p.id) + '">' + esc(p.name) + "</option>").join("") + '<option value="other">Another program</option></select>' +
-      '<button class="btn primary" type="submit">Save</button><button class="btn ghost" type="button" id="skip">Skip</button>' +
-      '<span class="small muted" style="flex-basis:100%">Optional. It sets up the Degree Planner for you and stays on this device.</span></form>';
+      '<div class="onboard-actions"><button class="btn primary" type="submit">Save</button><button class="btn ghost" type="button" id="skip">Skip</button></div>' +
+      '<span class="small muted onboard-note">Optional. Pre-fills your Degree Planner and stays only on this device.</span></form>';
   }
   function plannerMini() {
     const pl = store.get("planner", null);
@@ -46,93 +44,102 @@ export async function render(el) {
     if (prog && taken.length) {
       const cr = taken.reduce((s, c) => s + (courses[c]?.credits ?? 3), 0) + (pl.custom || []).filter((c) => isTaken(c.status)).reduce((s, c) => s + (+c.credits || 0), 0);
       const pct = Math.min(100, (cr / prog.totalCredits) * 100);
-      return '<div class="mini"><div class="small muted">' + esc(prog.name) + '</div><div class="big">' + cr + " <small class=\"muted\" style=\"font-size:.9rem\">of " + prog.totalCredits + ' credits</small></div><div class="bar"><span style="width:' + pct.toFixed(1) + '%"></span></div><div class="small muted">' + Math.round(pct) + "% of the way there</div></div>";
+      return '<div class="mini"><div class="small muted">' + esc(prog.name) + '</div><div class="bar"><span style="width:' + pct.toFixed(0) + '%"></span></div><div class="small muted">' + cr + " of " + prog.totalCredits + " credits (" + pct.toFixed(0) + "%)</div></div>";
     }
-    return '<div class="mini" aria-hidden="true"><div class="mrow"><span>Term 1</span><span><code>UNIV 1001</code> · <code>ENGL 1102</code></span></div><div class="mrow"><span>Term 2</span><span><code>MATH 1201</code> · <code>CS 1101</code></span></div><div class="mrow"><span>Term 3</span><span><code>PHIL 1404</code> · <code>CS 1102</code></span></div><div class="bar"><span style="width:35%"></span></div><div class="small muted">Example plan</div></div>';
+    return '<div class="mini"><div class="mini-r"><span>Term 1</span><b>UNIV 1001 · ENGL 1102</b></div><div class="mini-r"><span>Term 2</span><b>MATH 1201 · CS 1101</b></div><div class="mini-r"><span>Term 3</span><b>PHIL 1404 · CS 1102</b></div><div class="bar"><span style="width:32%"></span></div><div class="small muted">Example plan</div></div>';
   }
   function weekMini() {
-    if (week && week.courses.length) {
-      const items = week.tasks.slice(0, 3).map((t, i) => ({ t, on: !!week.done["0:" + i] }));
-      const done = Object.values(week.done).filter(Boolean).length, total = week.courses.length * week.tasks.length;
-      return '<div class="mini">' + items.map((x) => '<div class="chk' + (x.on ? " on" : "") + '"><i>' + (x.on ? "✓" : "") + "</i><span>" + esc(x.t) + "</span></div>").join("") + '<div class="small muted" style="margin-top:4px">' + done + " of " + total + " done this week</div></div>";
-    }
-    return '<div class="mini" aria-hidden="true"><div class="chk on"><i>✓</i><span>Discussion post</span></div><div class="chk"><i></i><span>Reply to 3 peers</span></div><div class="chk"><i></i><span>Written assignment</span></div></div>';
+    if (!week || !week.courses?.length) return "";
+    const done = week.courses.reduce((n, c) => n + c.tasks.filter((t) => t.done).length, 0);
+    const all = week.courses.reduce((n, c) => n + c.tasks.length, 0);
+    return '<p class="small muted" style="margin:0">' + done + " of " + all + ' weekly tasks done · <a href="#/week">open checklist</a></p>';
   }
-  function tiles() {
-    const t = (id, tab, title, desc, mini, go, wide) => '<a class="tile' + (wide ? " wide" : "") + '" href="#/' + id + '">' + (tab ? '<span class="tab">' + tab + "</span>" : "") + "<h2>" + title + "</h2><p>" + desc + "</p>" + mini + '<span class="go">' + go + " →</span></a>";
-    return '<div class="spread">' +
-      t("planner", "Plan", "Plan my degree", "Credits left, a term-by-term plan and your likely graduation term.", plannerMini(), "Open the planner", true) +
-      t("grades", "", "Check my grades", "What you need on the rest of a course.", '<div class="mini" aria-hidden="true"><div class="small muted">Example: midterm 78%, aiming for a B</div><div class="big">Final: 81%</div></div>', "Work it out") +
-      t("cite", "", "Cite a source", "APA 7 references and in-text citations.", '<div class="mini" aria-hidden="true"><div class="ref">Dillard, J. P. (2020). <i>Currents in the study of persuasion.</i> Routledge.</div></div>', "Make a citation") +
-      t("week", "Week", "Plan my week", "A small checklist per course, reset every week.", weekMini(), "Open this week", true) +
-      "</div>";
-  }
-  function graduation() {
+  function gradLine() {
     const pl = store.get("planner", null);
     if (!pl) return "";
-    const p = progressOf(D, pl, ts);
-    if (!p.started) return "";
-    const reached = milestones(p), latest = reached[reached.length - 1];
-    const wl = weeksLeft(p, D.calendar);
-    const stats = p.terms
-      ? "<b>" + p.terms + (p.terms === 1 ? " term" : " terms") + '</b> left <span class="muted">(about ' + wl + ' weeks)</span> · <b>' + p.pct + '%</b> done' + (p.last ? " · final term <b>" + esc(p.last.label.replace("AY ", "")) + "</b>" : "")
-      : "<b>All requirements covered.</b>";
-    return '<section class="grad" aria-labelledby="gh"><h2 id="gh">Graduation countdown</h2><p class="grad-line">' + stats + "</p>" +
-      (latest ? '<p class="miles"><span class="mile"><span aria-hidden="true">★</span> ' + esc(latest.label) + "</span></p>" : "") + "</section>";
+    const prog = programs.find((p) => p.id === (pl.programId || store.get("program", "")));
+    if (!prog) return "";
+    const p = progressOf(pl, prog, courses);
+    if (!p.earned && !p.progress) return "";
+    const left = weeksLeft(D.calendar, now, p.termsLeft);
+    const miles = milestones(p.earned + p.progress, p.total);
+    const when = left ? " · about " + left.terms + " term" + (left.terms === 1 ? "" : "s") + " (" + left.weeks + " study weeks) left" : "";
+    return '<div class="card grad-card"><p class="grad-line"><b>' + p.pct + "% through " + esc(prog.name) + "</b> (" + (p.earned + p.progress) + " of " + p.total + " credits)" + when + ' · <a href="#/planner">Open planner</a></p>' +
+      (miles.length ? '<div class="miles">' + miles.map((m) => '<span class="mile">' + esc(m.label) + "</span>").join(" ") + "</div>" : "") + "</div>";
   }
-  function celebrate() {
-    const pl = store.get("planner", null); if (!pl) return;
-    const p = progressOf(D, pl, ts); if (!p.started) return;
-    const seen = new Set(store.get("milestones", []));
-    const fresh = milestones(p).filter((m) => !seen.has(m.id));
-    if (!fresh.length) return;
-    fresh.forEach((m) => seen.add(m.id)); store.set("milestones", [...seen]);
-    const msg = document.createElement("div"); msg.className = "toast show"; msg.setAttribute("role", "status");
-    msg.textContent = "Milestone reached: " + fresh.map((m) => m.label).join(" and ") + ". Nice work!";
-    document.body.appendChild(msg); setTimeout(() => msg.remove(), 6000);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const cv = document.createElement("canvas"); cv.className = "confetti"; cv.setAttribute("aria-hidden", "true");
-    cv.width = innerWidth; cv.height = innerHeight; document.body.appendChild(cv);
-    const ctx = cv.getContext("2d"), colors = ["#b83a24", "#ffe36e", "#1e1a15", "#f2c500", "#ffffff"];
-    const bits = Array.from({ length: 45 }, () => ({ x: cv.width / 2 + (Math.random() - 0.5) * 200, y: cv.height * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 12 - 4, s: 5 + Math.random() * 6, r: Math.random() * 6, c: colors[(Math.random() * colors.length) | 0] }));
-    const t0 = performance.now();
-    (function frame(t) {
-      const dt = Math.min(40, t - t0) / 1000; ctx.clearRect(0, 0, cv.width, cv.height);
-      for (const b of bits) { b.vy += 0.35; b.x += b.vx; b.y += b.vy; b.r += 0.1; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.fillStyle = b.c; ctx.fillRect(-b.s / 2, -b.s / 2, b.s, b.s * 0.6); ctx.restore(); }
-      if (t - t0 < 2600) requestAnimationFrame(frame); else cv.remove();
-    })(t0);
+
+  const dates = keyDates(D.calendar, now, 3);
+  const datesBlock = dates.length ? '<section class="dates"><h3>Key academic dates</h3><ul>' + dates.map((d) =>
+    '<li><span class="dt"><b>' + fd(d.date, { day: "numeric" }) + "</b>" + fd(d.date, { month: "short" }) + '</span><span><b>' + esc(d.label) + '</b><span class="small muted">Term ' + d.term + " · AY 2026–2027</span></span></li>").join("") +
+    '</ul><p class="small muted">From the UoPeople academic calendar. <a href="#/deadlines">All dates</a></p></section>' : "";
+
+  el.innerHTML =
+    onboarding() +
+    gradLine() +
+    '<div class="desk">' +
+      '<div class="main-col">' +
+        '<section class="hero">' +
+          '<p class="kicker">University of the People · Student Toolkit</p>' +
+          '<h1>Plan your degree. Know your grades. Cite with confidence.</h1>' +
+          '<p class="lede">Free, offline-ready tools built for UoPeople coursework. No account required—your plans, grades, and notes stay on your device.</p>' +
+        "</section>" +
+        '<section class="spread" aria-label="Main tools">' +
+          '<a class="tile wide" href="#/planner"><div class="tile-body"><span class="tile-kicker">Plan</span><h2>Plan my degree</h2><p>Credits left, term-by-term course sequence, fee estimate, and expected graduation term.</p><span class="go">Open planner</span></div>' + plannerMini() + "</a>" +
+          '<a class="tile" href="#/grades"><span class="tile-kicker">Grades</span><h2>Grade calculator</h2><p>Paste Brightspace grades to see what you need on remaining work.</p><span class="go">Check grades</span></a>' +
+          '<a class="tile" href="#/cite"><span class="tile-kicker">Write</span><h2>Cite a source</h2><p>APA 7 references and in-text citations, with automatic DOI lookup.</p><span class="go">Create citation</span></a>' +
+        "</section>" +
+      "</div>" +
+      '<aside class="side">' +
+        '<div class="deadline-card" id="dueCard">' +
+          '<div class="dc-head"><span class="dc-label">Weekly work due in</span>' + (termLine ? '<span class="dc-term">' + esc(termLine) + "</span>" : "") + "</div>" +
+          '<div class="dc-clock" id="clk">' + countdown(due - now).text + "</div>" +
+          '<div class="dc-when">' + esc(f(due)) + ' <span class="muted">your time</span></div>' +
+          '<div class="dc-sub">Wed 11:55 PM UoPeople Time (GMT-5)</div>' +
+          '<div class="bar"><span style="width:' + (elapsed * 100).toFixed(0) + '%"></span></div>' +
+          '<div class="dc-actions">' +
+            '<a class="btn small" href="#/deadlines">Deadline clock</a>' +
+            (ts ? '<button class="btn small" id="homeIcs" type="button">Add term (.ics)</button>' : "") +
+          "</div>" +
+        "</div>" +
+        datesBlock +
+        weekMini() +
+      "</aside>" +
+    "</div>" +
+    '<div class="all-tools">' +
+      '<span>All tools:</span>' +
+      '<a href="#/cgpa">GPA Calculator</a>' +
+      '<a href="#/courses">Course Directory</a>' +
+      '<a href="#/check">APA Checker</a>' +
+      '<a href="#/discussion">Discussion Helper</a>' +
+      '<a href="#/peer">Peer Assessment</a>' +
+      '<a href="#/revision">Final Exam Plan</a>' +
+      '<a href="#/week">Weekly Checklist</a>' +
+      '<a href="#/timer">Study Timer</a>' +
+      '<a href="#/notes">Notes</a>' +
+      '<a href="#/about">Backup &amp; About</a>' +
+    "</div>";
+
+  const onb = el.querySelector("#onb");
+  if (onb) {
+    onb.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = onb.querySelector("#prog").value;
+      if (!id) return;
+      store.set("program", id);
+      if (id !== "other" && !store.get("planner", null)) store.set("planner", { ...PLANNER_DEFAULT, programId: id });
+      onb.remove();
+    });
+    onb.querySelector("#skip").addEventListener("click", () => { store.set("program", ""); onb.remove(); });
   }
-  function dates() {
-    const list = keyDates(D.calendar, now, 2);
-    if (!list.length) return "";
-    return '<section class="dates" aria-labelledby="kd"><h2 id="kd">Key dates</h2><ol>' + list.map((x) => '<li><span class="d">' + esc(fd(x.date, { day: "numeric" })) + "<small>" + esc(fd(x.date, { month: "short" })) + '</small></span><span class="t">' + esc(x.label) + "<span>Term " + x.term + " · AY " + esc(D.calendar.academicYear) + "</span></span></li>").join("") +
-      '</ol><p class="small muted" style="margin:8px 0 0">From the UoPeople academic calendar. <a href="#/deadlines">All dates</a></p></section>';
+  const icsBtn = el.querySelector("#homeIcs");
+  if (icsBtn && ts) {
+    icsBtn.addEventListener("click", () => {
+      download("uopeople-term-" + ts.term.term + "-deadlines.ics", termIcs(ts.term, D.calendar), "text/calendar");
+      toast("Term " + ts.term.term + " calendar (.ics) downloaded");
+    });
   }
-  function draw() {
-    el.innerHTML = onboarding() + '<div class="home"><div>' +
-      '<section class="hero"><div class="kicker">For University of the People students</div><h1>Plan your degree. Know your grades. <span class="ul">Cite with confidence.' + UL + "</span></h1>" +
-      "<p>Free, unofficial tools for UoPeople. No sign-up, <mark>everything stays on your device</mark>.</p></section>" + tiles() + "</div>" +
-      '<aside class="side"><a class="sticky" href="#/deadlines"><div class="l">Weekly work due in</div><div class="clock" id="dcd">–</div>' +
-      '<div class="when small">' + esc(f(due)) + " your time</div>" +
-      '<div class="progress" aria-hidden="true"><span style="width:' + (elapsed * 100).toFixed(1) + '%"></span></div>' +
-      '<div class="small" style="margin-top:8px">' + esc(termLine ? termLine + " · " : "") + "Wed 11:55 PM UoPeople Time</div></a>" +
-      graduation() +
-      dates() +
-      "</aside></div>";
-    tick();
-  }
-  const tick = () => { const n = el.querySelector("#dcd"); if (n) n.textContent = countdown(weeklyDeadline(Date.now()) - Date.now()).text; };
-  draw();
-  celebrate();
-  el.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const v = el.querySelector("#prog").value;
-    if (!v) return el.querySelector("#prog").focus();
-    store.set("program", v);
-    if (programs.some((p) => p.id === v)) { const pl = store.get("planner", null); store.set("planner", pl ? { ...pl, programId: v } : { ...PLANNER_DEFAULT, programId: v }); }
-    draw();
-  });
-  el.addEventListener("click", (e) => { if (e.target.id === "skip") { store.set("program", ""); draw(); } });
+  const clk = el.querySelector("#clk");
+  const tick = () => { const left = due - Date.now(); if (clk) clk.textContent = left > 0 ? countdown(left).text : "Due now"; };
   const iv = setInterval(tick, 1000);
   return () => clearInterval(iv);
 }
