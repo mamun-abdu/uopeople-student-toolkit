@@ -6,7 +6,7 @@
 
 **Degree planning, grades, deadlines and APA 7 for University of the People students.**
 
-[Live site](https://mamun-abdu.github.io/uopeople-student-toolkit/) · [Report a data error](https://github.com/mamun-abdu/uopeople-student-toolkit/issues/new?template=course_data_correction.yml)
+[Live site](https://uopeople-student-toolkit.pages.dev) · [GitHub Pages mirror](https://mamun-abdu.github.io/uopeople-student-toolkit/) · [Report a data error](https://github.com/mamun-abdu/uopeople-student-toolkit/issues/new?template=course_data_correction.yml)
 
 [![Deploy](https://github.com/mamun-abdu/uopeople-student-toolkit/actions/workflows/pages.yml/badge.svg)](https://github.com/mamun-abdu/uopeople-student-toolkit/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-b83a24.svg)](LICENSE)
@@ -71,7 +71,7 @@ Termwise is unofficial and is not affiliated with or endorsed by University of t
 
 ## License
 
-[MIT](LICENSE) © 2026 Md. Abdullah Al Mamun. Fonts: Inter and Fraunces. Icons: [Lucide](https://lucide.dev).
+[MIT](LICENSE) © 2026 Md. Abdullah Al Mamun. Fonts: Inter, Instrument Serif and JetBrains Mono. Icons: [Lucide](https://lucide.dev).
 
 ## Security & Privacy
 
