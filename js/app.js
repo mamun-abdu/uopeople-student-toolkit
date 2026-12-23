@@ -55,6 +55,8 @@ const NOT_FOUND = { group: "Termwise", id: "404", ico: "circle-alert", title: "P
   } }) };
 
 const CHANGES = [
+  ["v5.0 Bone & Obsidian redesign", "New Instrument Serif, Inter & JetBrains Mono typography, Obsidian dark mode, bespoke SVG logo and radial deadline ring."],
+  ["Strict security hardening", "Added strict Content-Security-Policy (no inline scripts), hardened shared-plan links against injection/deflate bombs, and noreferrer on all external links."],
   ["v4.0 Editorial redesign", "Cleaner layout, zero mobile overflow, single-line sidebar, and sharper dark mode."],
   ["APA 7 secondary sources", "APA Checker now detects \"as cited in\" secondary citations and checks APA 7 §8.6 rules."],
   ["Calendar & backup upgrades", "Term .ics export now includes Week 9 Final Exams and works right from Home; JSON backups are schema-validated."],
@@ -170,7 +172,7 @@ window.addEventListener("hashchange", route);
 route();
 
 // "What's new" popover in the footer, with a dot until it has been opened for this version.
-const WHATS_NEW = "4.0";
+const WHATS_NEW = "5.0";
 const foot = document.querySelector("footer p:last-child");
 if (foot) {
   const fresh = store.get("whatsnew:seen", "") !== WHATS_NEW;

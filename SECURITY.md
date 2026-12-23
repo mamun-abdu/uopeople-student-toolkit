@@ -9,7 +9,9 @@ Termwise is a 100% client-side, static web application with zero backend, zero u
 - The only optional outbound network requests are:
   - User-initiated DOI lookups to the public Crossref API (`api.crossref.org`) in the APA Citation Generator.
   - Optional cookie-free page counts if a self-hosted fork sets `GOATCOUNTER` in `js/config.js` (disabled by default).
-- `<meta name="referrer" content="no-referrer">` is set so outbound links do not leak page context.
+- `<meta name="referrer" content="no-referrer">` and a strict `Content-Security-Policy` (no `unsafe-inline` scripts, no `unsafe-eval`, `object-src 'none'`) are enforced in `index.html`.
+- All external `target="_blank"` links use `rel="noopener noreferrer"`.
+- Shared plan links (`js/lib/share.js`) and JSON backups (`js/store.js`) enforce size caps, schema validation, and prototype-pollution guards.
 
 ## Supported Versions
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## v5.0.0 — 2026-12-23
+
+- **Bone & Obsidian visual system**: Full anti-AI-slop design overhaul with crisp Bone (`#FAFAFA`) light mode, pitch-sharp Obsidian (`#09090B`) dark mode, Signal Emerald/Mint accent, 1px architectural borders, and subtle dot-matrix canvas.
+- **Typography overhaul**: Dropped Fraunces in favor of self-hosted **Instrument Serif** (editorial display), **Inter** (UI & prose with Hind Siliguri / Noto Sans Bengali fallbacks), and **JetBrains Mono** (tabular deadlines, GPA, credits, and course codes).
+- **Bespoke SVG brand mark & radial deadline ring**: Redesigned `assets/logo.svg` and added an SVG learning-week progress ring to the Home Deadline Card.
+- **Strict security hardening**: Moved theme init to external `js/theme.js` to enforce a strict **Content-Security-Policy** (no `unsafe-inline` scripts, no `unsafe-eval`), hardened `share.js` against prototype pollution and deflate bombs, upgraded all external `target="_blank"` links to `rel="noopener noreferrer"`, and added XSS/security regression tests.
+
 ## v4.0.0 — 2026-12-23
 
 - **Editorial UI & responsive overhaul**: refined warm-linen and dark-mode palette, single-line sidebar navigation with subtle scrollbar, clean editorial page headers, aligned Degree Planner controls, single-line stat cards, and zero horizontal overflow on 390px mobile screens.
