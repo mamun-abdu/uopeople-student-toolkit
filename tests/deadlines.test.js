@@ -54,7 +54,10 @@ test(".ics output is valid iCalendar", () => {
   assert.equal(unfolded[0], "BEGIN:VCALENDAR"); assert.equal(unfolded.at(-1), "END:VCALENDAR");
   assert.ok(unfolded.includes("VERSION:2.0")); assert.ok(unfolded.some((l) => l.startsWith("PRODID:")));
   const count = (k) => unfolded.filter((l) => l === k).length;
-  assert.equal(count("BEGIN:VEVENT"), 16); assert.equal(count("END:VEVENT"), 16);
+  assert.equal(count("BEGIN:VEVENT"), 18); assert.equal(count("END:VEVENT"), 18);
+  assert.ok(unfolded.some((l) => l.startsWith("SUMMARY:Final Exam period opens")));
+  const noExams = termIcs(calendar.terms[2], calendar, { exams: false, stamp: Date.UTC(2026, 11, 16) });
+  assert.equal((noExams.match(/BEGIN:VEVENT/g) || []).length, 16);
   assert.equal(count("BEGIN:VALARM"), count("END:VALARM"));
   const uids = unfolded.filter((l) => l.startsWith("UID:"));
   assert.equal(new Set(uids).size, uids.length);

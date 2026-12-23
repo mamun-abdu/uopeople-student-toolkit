@@ -353,6 +353,20 @@ export function checkApa(body, refsText, { now = new Date() } = {}) {
   const cites = parseCitations(text);
   const maxYear = now.getFullYear() + 1;
 
+  // Secondary sources (APA 7 §8.6): e.g. (Freud, 1923, as cited in Smith, 2020) or Freud (as cited in Smith, 2020).
+  const secondaryRx = /(?:\(([^()]+?),\s*as cited in\s+([^()]+?,\s*(?:\d{4}[a-z]?|n\.d\.|in press))\)|(\p{Lu}[\p{L}'’\-]+(?:\s+(?:&|and)\s+\p{Lu}[\p{L}'’\-]+|\s+et al\.)?)\s*\((?:\d{4}[a-z]?,\s*)?as cited in\s+([^()]+?,\s*(?:\d{4}[a-z]?|n\.d\.|in press))\))/gu;
+  const secondaryPrimaryNames = new Set();
+  const secondaryCites = [];
+  let sm;
+  while ((sm = secondaryRx.exec(text))) {
+    const primaryRaw = (sm[1] || sm[3] || "").trim();
+    const secRaw = (sm[2] || sm[4] || "").trim();
+    const primaryAuthor = firstName(primaryRaw.replace(/,\s*(?:\d{4}[a-z]?|n\.d\.|in press).*$/i, ""));
+    const secMatch = secRaw.match(/^(.+?),\s*(\d{4}[a-z]?|n\.d\.|in press)$/i);
+    if (primaryAuthor) secondaryPrimaryNames.add(norm(primaryAuthor));
+    if (secMatch) secondaryCites.push({ raw: sm[0], primary: primaryAuthor, names: secMatch[1].trim(), year: secMatch[2].toLowerCase() });
+  }
+
   // Abbreviations defined in first citations, e.g. (World Health Organization [WHO], 2020).
   const abbrMap = {};
   for (const c of cites) if (c.abbr) abbrMap[norm(c.abbr)] = c.names;
@@ -373,6 +387,7 @@ export function checkApa(body, refsText, { now = new Date() } = {}) {
     if (!r) {
       const word = firstName(c.names).toLowerCase();
       if (c.kind === "narrative" && (COMMON.has(word) || !refs.length)) continue; // "In March (2020)" etc.
+      if (secondaryPrimaryNames.has(norm(firstName(c.names))) && /as cited in/i.test(text)) continue;
       if (refs.length) add(c.kind === "parenthetical" ? "error" : "warn", "missing-reference", "No reference list entry matches " + c.raw + ".", "Add the reference, or check the author spelling and year (both must match).");
       continue;
     }
@@ -383,6 +398,14 @@ export function checkApa(body, refsText, { now = new Date() } = {}) {
     if (!r.group && n <= 2 && etal) add("warn", "et-al", c.raw + " uses et al., but the source has " + n + " author" + (n === 1 ? "" : "s") + ".", n === 2 ? "Name both authors every time." : "Name the author.");
     if (c.kind === "narrative" && /\s&\s/.test(c.names)) add("warn", "ampersand", "Narrative citation " + c.raw + " uses \"&\".", "Outside parentheses write \"and\": " + c.names.replace(/\s&\s/, " and ") + " (" + c.year + ")");
     if (c.kind === "parenthetical" && /\sand\s/.test(c.names) && !r.group) add("warn", "ampersand", "Parenthetical citation " + c.raw + " uses \"and\".", "Inside parentheses use \"&\".");
+  }
+  for (const sc of secondaryCites) {
+    const secRef = matchRef({ names: sc.names, year: sc.year });
+    if (secRef) cited.add(secRef);
+    else if (refs.length) add("error", "secondary-source", "Secondary citation " + sc.raw + " needs the secondary source (" + sc.names + ", " + sc.year + ") in your References.", "List only the source you actually read (" + sc.names + ", " + sc.year + "), not the original author.");
+    const primRef = sc.primary ? refs.find((r) => r.authors.length && norm(r.authors[0]) === norm(sc.primary)) : null;
+    if (primRef && !cited.has(primRef)) add("warn", "secondary-source", 'Secondary source rule (APA 7 §8.6): "' + short(primRef.ref, 55) + '" looks like the original work cited via "' + sc.names + '".', "In APA 7, include only the secondary source you read in References (unless you also read and cited the original work directly).");
+    add("info", "secondary-source", "Secondary citation detected: " + sc.raw + ".", "Use secondary sources sparingly—when possible, find and cite the original source directly.");
   }
   for (const c of cites) if (/et\.\s+al|et\s+al(?!\.)/.test(c.names)) add("warn", "et-al-format", "\"" + c.names + "\": the abbreviation is \"et al.\" (period after al only).", "Write et al.");
   for (const c of cites) if (/^\d{4}/.test(c.year) && +c.year.slice(0, 4) > maxYear) add("warn", "year", "The year in " + c.raw + " is in the future.", "Check the publication year.");

@@ -66,7 +66,7 @@ export function foldLine(line) {
 function esc(s) { return String(s).replace(/[\\,;]/g, (c) => "\\" + c).replace(/\n/g, "\\n"); }
 
 /** iCalendar file with the unit deadlines (and journal deadlines) of one term. */
-export function termIcs(term, calendar, { journals = true, stamp = Date.now() } = {}) {
+export function termIcs(term, calendar, { journals = true, exams = true, stamp = Date.now() } = {}) {
   const start = termStartMs(term);
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//uopeople-student-toolkit//EN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:UoPeople Term " + term.term + " deadlines"];
   const ev = (uid, ms, title, desc) => lines.push("BEGIN:VEVENT", "UID:" + uid + "@uopeople-student-toolkit", "DTSTAMP:" + icsDate(stamp), "DTSTART:" + icsDate(ms - 30 * 60000), "DTEND:" + icsDate(ms), "SUMMARY:" + esc(title), "DESCRIPTION:" + esc(desc), "BEGIN:VALARM", "TRIGGER:-PT12H", "ACTION:DISPLAY", "DESCRIPTION:" + esc(title), "END:VALARM", "END:VEVENT");
@@ -74,6 +74,12 @@ export function termIcs(term, calendar, { journals = true, stamp = Date.now() } 
     const due = start + (w * 7 - 1) * DAY + (23 * 60 + 50) * 60000; // Wednesday 23:55 (start is Thu 00:05)
     ev("t" + term.term + "-" + term.start + "-u" + w, due, "Unit " + w + " deadline (UoPeople)", "Unit " + w + " work due 11:55 pm UoPeople Time (GMT-5). Check your syllabus.");
     if (journals) ev("t" + term.term + "-" + term.start + "-lj" + w, due + DAY, "Learning Journal " + w + " due", "Learning Journal for Unit " + w + " due Thursday 11:55 pm UoPeople Time (GMT-5).");
+  }
+  if (exams) {
+    const examStart = start + 8 * 7 * DAY; // Thursday 00:05 Week 9
+    const examEnd = start + (8 * 7 + 3) * DAY + (23 * 60 + 50) * 60000; // Sunday 23:55 Week 9
+    ev("t" + term.term + "-" + term.start + "-exam-open", examStart + 30 * 60000, "Final Exam period opens (UoPeople)", "Week 9 Final Exam window opens Thursday 12:05 am UoPeople Time (GMT-5). Check your course syllabus for exact exam hours.");
+    ev("t" + term.term + "-" + term.start + "-exam-close", examEnd, "Final Exam period closes (UoPeople)", "Week 9 Final Exam window closes Sunday 11:55 pm UoPeople Time (GMT-5). Submit before the cutoff.");
   }
   lines.push("END:VCALENDAR");
   return lines.map(foldLine).join("\r\n") + "\r\n";
