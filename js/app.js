@@ -55,6 +55,7 @@ const NOT_FOUND = { group: "Termwise", id: "404", ico: "circle-alert", title: "P
   } }) };
 
 const CHANGES = [
+  ["v5.1 Warm academic palette & new logo", "Soft warm-paper light mode, calm charcoal-slate dark mode, Warm Academic Teal accent, and a custom bookmark-T Termwise mark & favicon."],
   ["v5.0 Bone & Obsidian redesign", "New Instrument Serif, Inter & JetBrains Mono typography, Obsidian dark mode, bespoke SVG logo and radial deadline ring."],
   ["Strict security hardening", "Added strict Content-Security-Policy (no inline scripts), hardened shared-plan links against injection/deflate bombs, and noreferrer on all external links."],
   ["v4.0 Editorial redesign", "Cleaner layout, zero mobile overflow, single-line sidebar, and sharper dark mode."],
@@ -172,7 +173,7 @@ window.addEventListener("hashchange", route);
 route();
 
 // "What's new" popover in the footer, with a dot until it has been opened for this version.
-const WHATS_NEW = "5.0";
+const WHATS_NEW = "5.1";
 const foot = document.querySelector("footer p:last-child");
 if (foot) {
   const fresh = store.get("whatsnew:seen", "") !== WHATS_NEW;

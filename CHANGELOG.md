@@ -1,5 +1,10 @@
 # Changelog
 
+## v5.1.0 — 2026-12-23
+
+- **Warm, friendly academic visual system**: Soft warm-paper light mode (`#F8F6F1`), calm charcoal-slate late-night dark mode (`#13171E`), Warm Academic Teal accent (`#0F6B6E` / `#4FD1C5`), friendly 12px card radii, and clean paper canvas without dot-matrix noise.
+- **Custom Termwise SVG logo & matching icons**: Replaced the generic arc/tick mark with a bespoke Warm Academic Teal geometric bookmark-ribbon "T" monogram across `assets/logo.svg`, `favicon.ico`, `apple-touch-icon.png`, and all PWA icons.
+
 ## v5.0.0 — 2026-12-23
 
 - **Bone & Obsidian visual system**: Full anti-AI-slop design overhaul with crisp Bone (`#FAFAFA`) light mode, pitch-sharp Obsidian (`#09090B`) dark mode, Signal Emerald/Mint accent, 1px architectural borders, and subtle dot-matrix canvas.
