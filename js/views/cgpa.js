@@ -31,7 +31,7 @@ export async function render(el) {
     const opts = (sel) => scale.map((g) => '<option value="' + g.letter + '"' + (sel === g.letter ? " selected" : "") + ">Projected: " + g.letter + " (" + g.points.toFixed(2) + ")</option>").join("") + gp.courses.map((g) => '<option value="gp:' + g.id + '"' + (sel === "gp:" + g.id ? " selected" : "") + ">From grade planner: " + esc(g.name) + "</option>").join("");
 
     el.innerHTML =
-      '<div class="card"><h2>You now</h2><div class="row">' +
+      '<div class="card"><h2>Current standing</h2><div class="row">' +
         '<div><label for="type">Student type</label><select id="type"><option value="degree-full-time"' + (st.type === "degree-full-time" ? " selected" : "") + '>Degree student (full-time)</option><option value="part-time"' + (st.type === "part-time" ? " selected" : "") + '>Degree student (part-time)</option><option value="foundations"' + (st.type === "foundations" ? " selected" : "") + ">UoPeople Foundations</option></select></div>" +
         '<div><label for="cg">Current CGPA</label><input id="cg" type="number" step="0.01" min="0" max="4" value="' + esc(st.cgpa) + '" placeholder="e.g. 3.45"></div>' +
         '<div><label for="cr">Credits in your CGPA</label><input id="cr" type="number" min="0" value="' + esc(st.credits) + '" placeholder="e.g. 42"></div>' +
@@ -45,7 +45,7 @@ export async function render(el) {
       (st.courses.length > cap ? '<div class="note warn">You listed more courses than your course-load limit (' + cap + ").</div>" : "") +
       '<div class="grid g3" style="margin-top:12px"><div class="stat"><div class="v">' + fmt(p.termGpa) + '</div><div class="l">projected term GPA</div></div><div class="stat"><div class="v">' + fmt(p.newCgpa) + '</div><div class="l">projected new CGPA (' + (credits + p.termCredits) + ' credits)</div></div><div class="stat"><div class="v">' + esc(after ? after.label : "–") + '</div><div class="l">honors level at that CGPA' + (now ? " (now: " + esc(now.label) + ")" : "") + "</div></div></div></div>" +
 
-      '<div class="card"><h2>Reverse mode: target CGPA</h2><div class="row"><div style="flex:0 1 200px"><label for="tg">Target CGPA after this term</label><input id="tg" type="number" step="0.01" min="0" max="4" value="' + esc(st.target) + '"></div><div>' +
+      '<div class="card"><h2>Target CGPA calculator</h2><div class="row"><div style="flex:0 1 200px"><label for="tg">Target CGPA after this term</label><input id="tg" type="number" step="0.01" min="0" max="4" value="' + esc(st.target) + '"></div><div>' +
         (!rev ? '<p class="muted">Unlock at least one course.</p>' : rev.status === "guaranteed" ? '<span class="badge ok">Already guaranteed</span> any passing grade keeps you at or above ' + esc(st.target) : rev.status === "impossible" ? '<span class="badge err">Not possible this term</span> it would need ' + fmtUp(rev.needPoints) + " grade points per course (max 4.00)." : '<p>Each unlocked course needs about <b>' + fmtUp(rev.needPoints) + "</b> grade points: at least <b>" + esc(rev.letter.letter) + "</b> (" + rev.letter.min + "%+).</p>") +
       '</div></div><p class="small muted">Equal split across unlocked courses; locked courses keep their grade above.</p></div>' +
 

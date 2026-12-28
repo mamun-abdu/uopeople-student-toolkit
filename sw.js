@@ -1,10 +1,9 @@
 // Offline support: precache the app shell, then serve stale-while-revalidate.
-const VERSION = "v5.3.0";
+const VERSION = "v5.4.0";
 const CACHE = "termwise-" + VERSION;
 const FILES = [
   "./",
   "assets/apple-touch-icon.png",
-  "assets/fonts/instrument-serif.woff2",
   "assets/fonts/jetbrains-mono.woff2",
   "assets/fonts/inter.woff2",
   "assets/icon-192.png",

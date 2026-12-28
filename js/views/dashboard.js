@@ -38,7 +38,7 @@ export async function render(el) {
     return '<form class="onboard" id="onb"><label for="prog">Your program</label><select id="prog"><option value="">Choose your program</option>' +
       programs.map((p) => '<option value="' + esc(p.id) + '">' + esc(p.name) + "</option>").join("") + '<option value="other">Another program</option></select>' +
       '<div class="onboard-actions"><button class="btn primary" type="submit">Save</button><button class="btn ghost" type="button" id="skip">Skip</button></div>' +
-      '<span class="small muted onboard-note">Optional. Pre-fills your Degree Planner and stays only on this device.</span></form>';
+      '<span class="onboard-note">Optional · stays on this device</span></form>';
   }
   function plannerMini() {
     const pl = store.get("planner", null);
@@ -77,7 +77,7 @@ export async function render(el) {
   const dates = keyDates(D.calendar, now, 3);
   const datesBlock = dates.length ? '<section class="dates"><h3>Key academic dates</h3><ul>' + dates.map((d) =>
     '<li><span class="dt"><b>' + fd(d.date, { day: "numeric" }) + "</b>" + fd(d.date, { month: "short" }) + '</span><span><b>' + esc(d.label) + '</b><span class="small muted">Term ' + d.term + " · AY 2026–2027</span></span></li>").join("") +
-    '</ul><p class="small muted">Verified UoPeople calendar. <a href="#/deadlines">All dates</a></p></section>' : "";
+    '</ul><p class="small muted">Official UoPeople calendar · <a href="#/deadlines">View all dates</a></p></section>' : "";
 
   el.innerHTML =
     onboarding() +
@@ -85,14 +85,14 @@ export async function render(el) {
     '<div class="desk">' +
       '<div class="main-col">' +
         '<section class="hero">' +
-          '<p class="kicker">UoPeople · Offline Toolkit</p>' +
-          '<h1>Plan your degree. Track your grades. Cite in APA&nbsp;7.</h1>' +
-          '<p class="lede">Fast, zero-account tools for UoPeople coursework. Works offline—plans, grades, references, and notes stay on your device.</p>' +
+          '<div class="hero-meta">' + (termLine ? '<span class="hero-pill">' + esc(termLine) + "</span>" : "") + '<span class="small muted">Works offline · saved on this device</span></div>' +
+          '<h1>Your UoPeople study workspace</h1>' +
+          '<p class="lede">Plan your degree, calculate grades and CGPA, check weekly deadlines, and format APA&nbsp;7 references without an account.</p>' +
         "</section>" +
         '<section class="spread" aria-label="Main tools">' +
-          '<a class="tile wide" href="#/planner"><div class="tile-body"><span class="tile-kicker">Plan</span><h2>Degree Planner</h2><p>Prerequisite-ordered term plan, credit audit, fee estimate, and expected graduation term.</p><span class="go">Open planner</span></div>' + plannerMini() + "</a>" +
-          '<a class="tile" href="#/grades"><span class="tile-kicker">Grades</span><h2>Grade Calculator</h2><p>Paste Brightspace grades to see what you need on remaining work.</p><span class="go">Calculate grades</span></a>' +
-          '<a class="tile" href="#/cite"><span class="tile-kicker">Write</span><h2>APA 7 Citations</h2><p>Formatted references and in-text citations with automatic DOI lookup.</p><span class="go">Cite a source</span></a>' +
+          '<a class="tile wide" href="#/planner"><div class="tile-body"><span class="tile-kicker">Plan</span><h2>Degree Planner</h2><p>Prerequisite-ordered term plan, credit breakdown, fee estimate, and expected graduation term.</p><span class="go">Open planner</span></div>' + plannerMini() + "</a>" +
+          '<a class="tile" href="#/grades"><span class="tile-kicker">Grades</span><h2>Grade Calculator</h2><p>Paste Brightspace grades to see what score you need on remaining coursework.</p><span class="go">Calculate grades</span></a>' +
+          '<a class="tile" href="#/cite"><span class="tile-kicker">Write</span><h2>APA 7 Citations</h2><p>Generate APA 7 references and in-text citations with automatic DOI lookup.</p><span class="go">Cite a source</span></a>' +
         "</section>" +
       "</div>" +
       '<aside class="side">' +

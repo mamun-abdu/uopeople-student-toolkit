@@ -11,10 +11,10 @@ export const TOOLS = [
   { group: "", id: "", ico: "home", title: "Home", desc: "Next deadline and quick start" },
   { group: "Plan", id: "planner", ico: "route", title: "Degree Planner", desc: "Credits left, term-by-term plan, graduation term",
     lede: "Mark the courses you've finished. You'll get the rest of your degree laid out term by term, in prerequisite order.", load: () => import("./views/planner.js") },
-  { group: "Plan", id: "courses", ico: "book-open", title: "Course Directory", desc: "Every course: credits, prerequisites, what it unlocks",
-    lede: "Search every undergraduate course in the catalog: credits, prerequisites, what each one unlocks and which programs use it.", load: () => import("./views/courses.js") },
-  { group: "Plan", id: "cgpa", ico: "chart-line", title: "GPA Calculator", desc: "Term GPA, CGPA, target CGPA and honors",
-    lede: "See how this term changes your CGPA, or work out the grades you need to reach a target.", load: () => import("./views/cgpa.js") },
+  { group: "Plan", id: "courses", ico: "book-open", title: "Course Directory", desc: "Every course: credits, prerequisites, and what it unlocks",
+    lede: "Search every undergraduate course in the catalog: credits, prerequisites, what each one unlocks, and which programs require it.", load: () => import("./views/courses.js") },
+  { group: "Grades", id: "cgpa", ico: "chart-line", title: "GPA Calculator", desc: "Term GPA, CGPA, target CGPA, and honors",
+    lede: "See how this term affects your CGPA, or calculate the grades needed to reach a target.", load: () => import("./views/cgpa.js") },
   { group: "Grades", id: "grades", ico: "target", title: "Grade Calculator", desc: "What you need on the rest of a course",
     lede: "Enter or paste your course grades and see what you need on the remaining work for each letter grade.", load: () => import("./views/gradeplanner.js") },
   { group: "Write", id: "cite", ico: "quote", title: "APA Citation Generator", nav: "APA Citations", desc: "APA 7 references and in-text citations",
@@ -22,7 +22,7 @@ export const TOOLS = [
   { group: "Write", id: "check", ico: "spell-check", title: "APA Checker", desc: "Check citations and tidy a reference list",
     lede: "Check that your citations and reference list match, or clean up and sort a reference list.", load: () => import("./views/apacheck.js") },
   { group: "Write", id: "discussion", ico: "messages-square", title: "Discussion Post Helper", nav: "Discussion Helper", desc: "Word target, citations, references and reply starters",
-    lede: "Paste a discussion post to check its length, citations and references, and get starters for replying to classmates.", load: () => import("./views/discussion.js") },
+    lede: "Paste a discussion post to check its word count, citations, and references, and get reply starters for classmates.", load: () => import("./views/discussion.js") },
   { group: "Write", id: "paper", ico: "file-text", title: "Title Page & Format", nav: "Title Page", desc: "APA 7 student title page and paper format",
     lede: "Make an APA 7 student title page and check the basic formatting rules.", load: () => import("./views/paper.js") },
   { group: "Write", id: "words", ico: "ruler", title: "Word Counter", desc: "Word count with or without references",
@@ -30,9 +30,9 @@ export const TOOLS = [
   { group: "Week", id: "revision", ico: "graduation-cap", title: "Final Exam Countdown", nav: "Final Exam Plan", desc: "Countdown and a day-by-day revision plan",
     lede: "Enter your final exam dates. Your revision sessions are spread over the days left, and you can tick them off or add them to your calendar.", load: () => import("./views/revision.js") },
   { group: "Week", id: "peer", ico: "pen-line", title: "Peer Assessment Helper", nav: "Peer Assessment", desc: "Score a rubric and draft kind, specific feedback",
-    lede: "Score a classmate's work against your course rubric and get a total, a percentage and a feedback draft you can edit.", load: () => import("./views/peer.js") },
+    lede: "Score a classmate's work against your course rubric and get a total, percentage, and editable feedback draft.", load: () => import("./views/peer.js") },
   { group: "Week", id: "deadlines", ico: "alarm-clock", title: "Deadline Clock", desc: "Weekly deadlines in your time zone",
-    lede: "UoPeople deadlines use UoPeople Time (GMT-5). Here they are in your own time zone.", load: () => import("./views/deadlines.js") },
+    lede: "UoPeople deadlines follow UoPeople Time (GMT-5). View every weekly and term deadline in your local time zone.", load: () => import("./views/deadlines.js") },
   { group: "Week", id: "week", ico: "calendar-check", title: "Weekly Checklist", desc: "Tasks per course, resets each week",
     lede: "A simple checklist for each course. It resets when a new learning week starts.", load: () => import("./views/week.js") },
   { group: "Week", id: "timer", ico: "timer", title: "Study Timer", desc: "Focus sessions with short breaks",
@@ -40,9 +40,9 @@ export const TOOLS = [
   { group: "Week", id: "notes", ico: "notebook-pen", title: "Notes", desc: "Reading notes by course and unit",
     lede: "Keep reading notes by course and unit, saved on this device.", load: () => import("./views/notes.js") },
   { group: "More", id: "lists", ico: "clipboard-check", title: "Checklists", desc: "Discussion posts, submitting, peer assessment, exams",
-    lede: "Short checklists for discussion posts, assignments, peer assessment and exams.", load: () => import("./views/lists.js") },
+    lede: "Quick checklists for discussion posts, assignments, peer assessments, and final exams.", load: () => import("./views/lists.js") },
   { group: "More", id: "community", ico: "messages-square", title: "Community", desc: "Questions, study partners, tips and feedback",
-    lede: "Ask questions, find study partners and share tips with other UoPeople students.", load: () => import("./views/community.js") },
+    lede: "Ask questions, find study partners, and share tips with other UoPeople students.", load: () => import("./views/community.js") },
   { group: "More", id: "about", ico: "info", title: "About & Backup", desc: "Data sources, privacy, backup",
     lede: "Where the rules and numbers come from, how your data is kept, and backup tools.", load: () => import("./views/about.js") },
   { group: "Plan", id: "plan", ico: "route", title: "Shared Degree Plan", desc: "", hidden: true,
@@ -50,13 +50,14 @@ export const TOOLS = [
 ];
 // Old links keep working.
 const NOT_FOUND = { group: "Termwise", id: "404", ico: "circle-alert", title: "Page not found", hidden: true,
-  lede: "That page isn't here, but these are.", load: async () => ({ render(el) {
+  lede: "This page doesn't exist. Jump to one of the tools below.", load: async () => ({ render(el) {
     el.innerHTML = '<div class="card nf"><p class="nf-code" aria-hidden="true">404</p><p>The link may be old or mistyped. Try one of these instead:</p><div class="inline" style="flex-wrap:wrap">' +
       [["", "Home"], ["planner", "Degree Planner"], ["grades", "Grade Calculator"], ["cite", "APA Citation Generator"], ["deadlines", "Deadline Clock"]].map(([i, t]) => '<a class="btn' + (i ? "" : " primary") + '" href="#/' + i + '">' + t + "</a>").join("") +
       '</div><p class="small muted" style="margin-top:12px">Or press <span class="kbd">Ctrl K</span> to search every tool. <a href="#/about">Report a broken link</a>.</p></div>';
   } }) };
 
 const CHANGES = [
+  ["v5.4 Clean workspace redesign", "Replaced the editorial serif theme with crisp Inter typography, a neutral light/dark academic palette, single-line deadline countdowns, mobile-first deadline placement, and clearer copy across all tools."],
   ["v5.2 Quick-Jump & sub-tool polish", "Ctrl+K now searches all UoPeople courses (e.g. CS 2205) and quick actions; improved mobile tables and clean PDF print styles."],
   ["v5.1 Warm academic palette & new logo", "Soft warm-paper light mode, calm charcoal-slate dark mode, Warm Academic Teal accent, and a custom bookmark-T Termwise mark & favicon."],
   ["v5.0 Bone & Obsidian redesign", "New Instrument Serif, Inter & JetBrains Mono typography, Obsidian dark mode, bespoke SVG logo and radial deadline ring."],

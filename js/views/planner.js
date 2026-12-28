@@ -56,9 +56,9 @@ export async function render(el) {
     const matches = transferMatches(D.transfer, a, open);
 
     el.innerHTML =
-      '<div class="note warn">Unofficial planning aid. Your official Learning Pathway and degree audit in the UoPeople portal always win. Course data: UoPeople Undergraduate Catalog 2026–27.</div>' +
+      '<div class="note warn">Unofficial planning aid. Your official Learning Pathway and degree audit in the UoPeople portal always take precedence. Course data: UoPeople Undergraduate Catalog 2026–27.</div>' +
       '<div class="card"><div class="row">' +
-        '<div class="field"><label for="prog">Program</label><select id="prog">' + D.programs.programs.map((p) => '<option value="' + p.id + '"' + (p.id === program.id ? " selected" : "") + ">" + esc(p.name) + "</option>").join("") + "</select></div>" +
+        '<div class="field" style="flex:1.7 1 240px"><label for="prog">Program</label><select id="prog">' + D.programs.programs.map((p) => '<option value="' + p.id + '"' + (p.id === program.id ? " selected" : "") + ">" + esc(p.name) + "</option>").join("") + "</select></div>" +
         '<div class="field"><label for="sy">First planned term</label><div class="inline"><select id="sy" aria-label="Academic year start">' + [2026, 2027, 2028].map((y) => '<option value="' + y + '"' + (y === st.start.year ? " selected" : "") + ">" + y + "–" + String(y + 1).slice(2) + "</option>").join("") + '</select><select id="stt" aria-label="Term">' + [1, 2, 3, 4, 5].map((t) => '<option value="' + t + '"' + (t === st.start.term ? " selected" : "") + ">Term " + t + "</option>").join("") + "</select></div></div>" +
         '<div class="field"><label for="pt">Courses per term</label><select id="pt">' + [1, 2, 3, 4].map((n) => '<option' + (n === st.perTerm ? " selected" : "") + ">" + n + "</option>").join("") + "</select></div>" +
         '<div class="field"><label for="br">Break terms (e.g. 3, 7)</label><input id="br" inputmode="numeric" value="' + esc(st.breaks) + '" placeholder="none"></div>' +

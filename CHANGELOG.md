@@ -1,5 +1,12 @@
 # Changelog
 
+## v5.4.0 — 2026-12-29
+
+- **Clean workspace redesign**: Replaced the editorial serif theme with crisp Inter typography, tabular numbers across all GPAs, credits, and countdowns, and a calm neutral light/dark palette with an academic blue accent.
+- **Home & mobile ergonomics**: Replaced the marketing hero with a compact live-term workspace header, made the program picker a single-row dismissible bar, fixed two-line countdown wrapping, and placed the Weekly Deadline card first on mobile.
+- **Navigation & form fixes**: Grouped GPA Calculator with Grade Calculator under Grades, widened the Degree Planner program selector so program names never truncate, and unified stat card borders.
+- **Copy & grammar polish**: Standardized American English spelling and Oxford commas, removed em-dash marketing copy, and clarified headings and disclaimers across views.
+
 ## v5.3.0 — 2026-12-23
 
 - **Degree progress visuals**: Degree Planner now shows a circular progress ring with a stacked credit breakdown (completed, transfer, in progress, remaining). Home shows a small progress ring next to your degree progress line.
