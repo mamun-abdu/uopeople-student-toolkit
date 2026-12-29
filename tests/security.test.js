@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { mdToHtml } from "../js/lib/study.js";
+import { formatReference } from "../js/lib/apa.js";
 import { payloadToPlan, decodePlan, encodePlan } from "../js/lib/share.js";
 
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
@@ -33,11 +33,9 @@ test("all target=_blank links include rel=noopener noreferrer", () => {
   }
 });
 
-test("XSS payloads are escaped in Markdown notes and rejected in shared plan links", async () => {
-  const xss = '<img src=x onerror=alert(1)> [click](javascript:alert(1))';
-  const html = mdToHtml(xss);
-  assert.doesNotMatch(html, /<img/i);
-  assert.doesNotMatch(html, /<a\b[^>]*javascript:/i);
+test("XSS payloads are escaped in references and rejected in shared plan links", async () => {
+  const { html } = formatReference("book", { authors: [{ family: '<img src=x onerror=alert(1)>', given: "A" }], year: "2020", title: "<script>alert(1)</script>", publisher: "P" });
+  assert.doesNotMatch(html, /<(img|script)/i);
   assert.match(html, /&lt;img/);
 
   assert.throws(() => payloadToPlan({ v: 1, p: '<img src=x>', s: {} }));

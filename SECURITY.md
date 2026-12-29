@@ -4,7 +4,7 @@
 
 Termwise is a 100% client-side, static web application with zero backend, zero user accounts, and zero telemetry by default:
 
-- All student data (degree plans, course statuses, grades, APA references, checklists, notes) stays in your browser's `localStorage`.
+- All student data (degree plans, course statuses, grades, APA references, checklists) stays in your browser's `localStorage`.
 - No personal data is transmitted to any server.
 - The only optional outbound network requests are:
   - User-initiated DOI lookups to the public Crossref API (`api.crossref.org`) in the APA Citation Generator.

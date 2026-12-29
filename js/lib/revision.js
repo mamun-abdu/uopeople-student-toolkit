@@ -56,7 +56,7 @@ export function revisionIcs(courses, today, stamp = Date.now()) {
   const ev = (uid, day, title, desc) => lines.push("BEGIN:VEVENT", "UID:" + uid + "@uopeople-student-toolkit", "DTSTAMP:" + dt, "DTSTART;VALUE=DATE:" + d8(day), "DTEND;VALUE=DATE:" + d8(day + 1), "SUMMARY:" + escIcs(title), "DESCRIPTION:" + escIcs(desc), "END:VEVENT");
   for (const c of courses || []) {
     if (daysLeft(c.exam, today) === null) continue;
-    planCourse(c, today).sessions.forEach((s, i) => ev("rev-" + c.id + "-" + i, dayNum(s.date), "Revise " + (c.name || "course") + ": " + s.unit, "Revision session from Termwise."));
+    planCourse(c, today).sessions.forEach((s, i) => ev("rev-" + c.id + "-" + i, dayNum(s.date), "Review " + (c.name || "course") + ": " + s.unit, "Revision session from Termwise."));
     ev("exam-" + c.id, dayNum(c.exam), "Final exam: " + (c.name || "course"), "Check the exam time and rules in your course.");
   }
   lines.push("END:VCALENDAR");

@@ -1,18 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { progressRing, breakdownBar } from "../js/lib/visuals.js";
+import { breakdownBar } from "../js/lib/visuals.js";
 import { activePlannerCourses, mergeActiveCourses, ensureStandardTasks } from "../js/lib/weekgen.js";
 import { neededFor, targetsTable } from "../js/lib/gradeplanner.js";
-
-test("progressRing: clamps percent and encodes dashoffset", () => {
-  const svg = progressRing(50, { size: 100, stroke: 10, label: "50%" });
-  const c = 2 * Math.PI * 45;
-  assert.match(svg, new RegExp('stroke-dashoffset="' + (c / 2).toFixed(2) + '"'));
-  assert.match(svg, /role="img"/);
-  assert.match(progressRing(140), /stroke-dashoffset="0.00"/);
-  assert.match(progressRing(-5, { aria: '<x>' }), /aria-label="&lt;x&gt;"/);
-});
 
 test("breakdownBar: widths proportional to total, zero parts hidden from bar", () => {
   const html = breakdownBar([{ key: "done", label: "Completed", value: 30 }, { key: "progress", label: "In progress", value: 6 }, { key: "left", label: "Remaining", value: 84 }], 120);

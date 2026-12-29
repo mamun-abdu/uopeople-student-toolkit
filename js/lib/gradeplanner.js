@@ -101,7 +101,7 @@ export function projectCgpa(currentCgpa, creditsDone, courses) {
  */
 export function requiredForTarget(currentCgpa, creditsDone, courses, target, scale) {
   let lockedPts = 0, lockedCr = 0, openCr = 0;
-  for (const c of courses) { if (c.locked) { lockedPts += (c.points || 0) * c.credits; lockedCr += c.credits; } else openCr += c.credits; }
+  for (const c of courses) { if (!(c.credits > 0)) continue; if (c.locked) { lockedPts += (c.points || 0) * c.credits; lockedCr += c.credits; } else openCr += c.credits; }
   if (!openCr) return null;
   const total = creditsDone + lockedCr + openCr;
   const need = (target * total - (Number(currentCgpa) || 0) * creditsDone - lockedPts) / openCr;

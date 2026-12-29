@@ -4,6 +4,9 @@ import { readFileSync } from "node:fs";
 import { nextDeadline, nextJournal, examWindow, upcomingDates, termStartMs, termIcs, timeLeft } from "../js/lib/deadlines.js";
 import { planCourse } from "../js/lib/revision.js";
 import { defaultStart } from "../js/lib/progress.js";
+import { openWeek, setStep, stepOf, progress, journalDone, setJournal, editLists, tasksOf, DEFAULT_TASKS } from "../js/lib/tracker.js";
+import { splitPost, countWords } from "../js/lib/discussion.js";
+import { journalDue } from "../js/lib/deadlines.js";
 import { gpa } from "../js/lib/grades.js";
 
 const load = (p) => JSON.parse(readFileSync(new URL("../data/" + p, import.meta.url)));
@@ -59,4 +62,36 @@ test("revision sessions stay on their planned day", () => {
 
 test("planner starts in the next year once the calendar has run out", () => {
   assert.deepEqual(defaultStart(null), { year: 2027, term: 1 });
+});
+
+const NOW = Date.UTC(2026, 11, 29, 6), DUE = Date.UTC(2026, 11, 31, 4, 55);
+
+test("a v5 checklist keeps its ticks and its Learning Journal", () => {
+  const old = { courses: ["CS 1101"], tasks: ["Self-quiz", "Learning journal"], weekKey: String(DUE), done: { "0:0": true, "0:1": true } };
+  const st = openWeek(old, NOW);
+  assert.equal(tasksOf(st, 0).length, 1);
+  assert.deepEqual(progress(st), { done: 1, total: 1 });
+  assert.ok(journalDone(st, DUE + 864e5, "CS 1101"));
+});
+
+test("three-step tasks, rollover and per-course history", () => {
+  const st = openWeek(null, NOW);
+  editLists(st, ["A", "B"], DEFAULT_TASKS);
+  setStep(st, 0, 2, 2);
+  assert.equal(progress(st).done, 0);
+  setStep(st, 0, 2, 3);
+  assert.equal(progress(st).done, 1);
+  editLists(st, ["C", "A"], DEFAULT_TASKS);
+  assert.equal(stepOf(st, 1, 2), 3);
+  st.off.A = [DEFAULT_TASKS[0]];
+  assert.equal(tasksOf(st, 1).length, DEFAULT_TASKS.length - 1);
+  const next = openWeek(st, NOW + 7 * 864e5);
+  assert.equal(progress(next).done, 0);
+  assert.equal(next.history[String(DUE)].A.done.length, 1);
+  setJournal(next, journalDue(termStartMs(cal.terms[1]), 7), "A", true);
+  assert.equal(next.history[String(DUE)].A.done.length, 1);
+});
+
+test("word count ignores Reference: headings", () => {
+  assert.equal(countWords(splitPost("One two three\nReference:\nSmith, A. (2020). Title.").body), 3);
 });

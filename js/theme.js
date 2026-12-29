@@ -1,6 +1,5 @@
-// Apply saved or system color scheme before first paint (external script for strict CSP).
+// Apply a saved theme before first paint. External file because the CSP blocks inline scripts.
 try {
-  var t = localStorage.getItem("upt:theme");
-  if (t) document.documentElement.dataset.theme = JSON.parse(t);
-  else if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark";
+  var saved = JSON.parse(localStorage.getItem("upt:theme"));
+  if (saved === "dark" || saved === "light") document.documentElement.dataset.theme = saved;
 } catch (e) {}

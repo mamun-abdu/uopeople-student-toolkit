@@ -15,7 +15,7 @@ export async function render(el, arg) {
   const sum = creditSummary(assignSlots(program, D.genEd, plan.statuses), C, plan.statuses, [], program);
   const groups = { done: [], progress: [], transfer: [] };
   for (const [c, s] of Object.entries(plan.statuses)) if (groups[s]) groups[s].push(c);
-  el.innerHTML = '<div class="note">Read-only view of a shared plan. Nothing here is saved unless you copy it.</div>' +
+  el.innerHTML = '<div class="note">Someone shared this plan with you. Nothing is saved unless you copy it.</div>' +
     '<div class="card"><h2>' + esc(program.name) + '</h2><div class="grid g3"><div class="stat"><div class="v">' + sum.earned + '</div><div class="l">credits earned</div></div><div class="stat"><div class="v">' + sum.progress + '</div><div class="l">in progress</div></div><div class="stat"><div class="v">' + sum.remaining + '</div><div class="l">left of ' + sum.total + "</div></div></div>" +
     Object.entries(groups).filter(([, l]) => l.length).map(([k, l]) => "<h3>" + LABEL[k] + " (" + l.length + ')</h3><ul class="plain">' + l.sort().map((c) => '<li><a class="mono" href="#/courses/' + encodeURIComponent(c) + '">' + esc(c) + "</a> " + esc(C[c]?.title ?? "") + "</li>").join("") + "</ul>").join("") +
     (Object.values(plan.statuses).some(isTaken) ? "" : '<p class="muted">No courses marked yet.</p>') +

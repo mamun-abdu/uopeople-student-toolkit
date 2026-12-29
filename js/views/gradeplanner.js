@@ -1,8 +1,7 @@
 import { store } from "../store.js";
-import { esc, loadData, fmt, fmtUp, toast, sourceNote } from "../ui.js";
+import { esc, loadFile, fmt, fmtUp, toast, sourceNote, redraw, redrawSoon } from "../ui.js";
 import { standing, neededFor, targetsTable, parseGradesText } from "../lib/gradeplanner.js";
 import { letterFor } from "../lib/grades.js";
-import { icon } from "../icons.js";
 
 // Example structure only (made-up numbers). Weights differ between courses: copy yours from the syllabus or grades page.
 function exampleItems() {
@@ -17,72 +16,79 @@ function exampleItems() {
   return items;
 }
 
-const newCourse = (n) => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: "Course " + n, credits: 3, week: 1, items: exampleItems() });
+const newCourse = (n, name) => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name || "Course " + n, credits: 3, example: true, items: exampleItems() });
+const num = (v, lo, hi) => Math.min(hi, Math.max(lo, +v || 0));
 
-export async function render(el) {
-  const D = await loadData();
-  const scale = D.grading.scale;
-  let st = store.get("gradeplanner", { courses: [], active: null, custom: 85 });
-  if (!st.courses.length) { st.courses.push(newCourse(1)); st.active = st.courses[0].id; }
+export async function render(el, arg) {
+  const grading = await loadFile("grading");
+  const scale = grading.scale;
+  const st = { courses: [], active: null, custom: 93, ...store.get("gradeplanner", {}) };
+  const unused = () => (store.get("week", null)?.courses || []).find((c) => c !== "My course" && !st.courses.some((x) => x.name === c));
+  if (!st.courses.length) { st.courses.push(newCourse(1, unused())); st.active = st.courses[0].id; }
+  if (arg && st.courses.some((c) => c.id === arg)) st.active = arg;
   const save = () => store.set("gradeplanner", st);
   const cur = () => st.courses.find((c) => c.id === st.active) || st.courses[0];
+  const badge = (r) => !r?.status ? "–" : r.status === "guaranteed" || r.status === "achieved" ? '<span class="badge ok">Secured</span>' : r.status === "impossible" ? '<span class="badge err">Out of reach</span>' : "<b>" + fmtUp(r.need, 1) + "%</b>";
 
   function results(c) {
     const s = standing(c.items);
-    const tt = targetsTable(c.items, scale);
-    const badge = (r) => r.status === "guaranteed" || r.status === "achieved" ? '<span class="badge ok">Locked in</span>' : r.status === "impossible" ? '<span class="badge err">Out of reach</span>' : '<span class="badge brand">Need ' + fmtUp(r.need, 1) + "%</span>";
-    const custom = neededFor(c.items, +st.custom || 0);
-    const remaining = c.items.filter((i) => i.status !== "graded");
-    return '<div class="grid g4">' +
-      '<div class="stat"><div class="v">' + (s.current === null ? "–" : fmt(s.current, 1) + "%") + '</div><div class="l">current grade (graded work only)' + (s.current !== null ? " · " + letterFor(s.current, scale).letter : "") + "</div></div>" +
-      '<div class="stat"><div class="v">' + fmt(s.asShown, 1) + '%</div><div class="l">what the grades page shows (ungraded = 0)</div></div>' +
-      '<div class="stat"><div class="v">' + fmt(s.earned, 2) + " / " + fmt(s.totalWeight, 0) + '</div><div class="l">weighted points earned so far</div></div>' +
-      '<div class="stat"><div class="v">' + fmt(s.maxPossible, 1) + '%</div><div class="l">maximum still possible</div></div></div>' +
-      (Math.abs(s.totalWeight - 100) > 0.5 ? '<div class="note warn">Item weights add up to ' + fmt(s.totalWeight, 2) + "%, not 100%. Check them against your grades page.</div>" : "") +
-      '<h3>What do I need?</h3><div class="row"><div style="flex:0 1 200px"><label for="ctarget">Custom target %</label><input id="ctarget" type="number" min="0" max="100" value="' + esc(st.custom) + '"></div><div>' + (custom ? badge(custom) + (custom.status === "possible" ? " average on the remaining " + fmt(s.remainingWeight, 2) + "% of the course" : "") : "") + "</div></div>" +
-      '<div class="table-wrap"><table><thead><tr><th>Grade</th><th>Min %</th><th>Average needed on remaining work</th></tr></thead><tbody>' + tt.map((r) => "<tr><td><b>" + r.letter + "</b></td><td>" + r.min + "</td><td>" + badge(r) + "</td></tr>").join("") + "</tbody></table></div>" +
-      (remaining.length && custom && custom.status === "possible" ? "<h3>Breakdown for " + esc(st.custom) + '%</h3><p class="small">Score at least <b>' + fmtUp(custom.need, 1) + "%</b> on each remaining item:</p><ul class=small>" + remaining.map((i) => "<li>" + esc(i.name) + " ,  ≥ " + fmtUp(custom.need, 1) + "% (" + fmt((i.weight * custom.need) / 100, 2) + " of " + fmt(i.weight, 2) + " weighted points)" + (i.status === "pending" ? ' <span class="badge warn">submitted, awaiting grade</span>' : "") + "</li>").join("") + "</ul>" : "") +
-      '<p class="small muted">Letter minimums from the official UoPeople grading scale (A ≥ 93, A− ≥ 90, B+ ≥ 88 …). A pass in most courses is a D− (60%); some courses need more, check your syllabus.</p>' + sourceNote(D.grading);
+    const target = +st.custom || 0, custom = neededFor(c.items, target);
+    const say = !custom ? "Add graded items with weights first." : custom.status === "possible" ? "You need to average <b>" + fmtUp(custom.need, 1) + "%</b> on the other " + fmt(s.remainingWeight, 1) + "% of the course." : custom.status === "impossible" ? "That's out of reach. The most you can finish with is " + fmt(s.maxPossible, 1) + "%." : "You've already secured that grade.";
+    return '<div class="grid g2 stats">' +
+      '<div class="stat"><div class="v">' + (s.current === null ? "–" : fmt(s.current, 1) + "%") + '</div><div class="l">' + (s.current === null ? "Nothing graded yet" : letterFor(s.current, scale).letter + " on graded work") + "</div></div>" +
+      '<div class="stat"><div class="v">' + fmt(s.maxPossible, 1) + '%</div><div class="l">Best possible finish</div></div></div>' +
+      '<p class="small muted">Counting ungraded work as zero, like the gradebook does: ' + fmt(s.asShown, 1) + "% (" + fmt(s.earned, 2) + " of " + fmt(s.totalWeight, s.totalWeight % 1 ? 2 : 0) + " points)</p>" +
+      (Math.abs(s.totalWeight - 100) > 0.5 ? '<div class="note warn">Weights add up to ' + fmt(s.totalWeight, 2) + "%, not 100%.</div>" : "") +
+      '<h3>What do I need?</h3><div class="row"><div style="flex:0 0 110px"><label for="ctarget">Target %</label><input id="ctarget" type="number" min="0" max="100" value="' + esc(st.custom) + '"></div><p aria-live="polite">' + say + "</p></div>" +
+      '<table class="tight"><thead><tr><th>Grade</th><th>Minimum</th><th>Needed from here</th></tr></thead><tbody>' + targetsTable(c.items, scale).map((r) => "<tr><td><b>" + r.letter + "</b></td><td>" + r.min + "%</td><td>" + badge(r) + "</td></tr>").join("") + "</tbody></table>" +
+      '<p class="small muted">The catalog gives whole-number cutoffs. Most courses pass at D- (60%), but ENGL 0101 needs 73%.</p>' + sourceNote(grading);
   }
 
   function draw() {
     const c = cur();
+    const open = el.querySelector("#imp")?.open ?? !c.items.some((i) => i.status === "graded");
     el.innerHTML =
-      '<div class="card no-print"><div class="row" style="align-items:center"><div><label for="csel">Course</label><select id="csel">' + st.courses.map((x) => '<option value="' + x.id + '"' + (x.id === c.id ? " selected" : "") + ">" + esc(x.name) + "</option>").join("") + '</select></div><div style="flex:0 0 auto" class="inline"><button class="btn" id="addCourse">+ Course</button><button class="btn" id="delCourse">Delete</button></div></div>' +
-      '<div class="row"><div><label for="cname">Course name</label><input id="cname" value="' + esc(c.name) + '"></div><div style="flex:0 1 110px"><label for="ccred">Credits</label><input id="ccred" type="number" min="1" value="' + c.credits + '"></div><div style="flex:0 1 140px"><label for="cweek">Current unit (1–9)</label><input id="cweek" type="number" min="1" max="9" value="' + c.week + '"></div></div>' +
-      '<p class="small muted">The starting items are an <b>example structure with made-up weights</b>. Weights differ by course: edit them to match your syllabus or paste your grades page below.</p></div>' +
-      '<div class="card"><div class="sect" style="margin:0 0 12px"><h2>Results</h2><button class="btn small no-print" id="printSum" type="button">' + icon("printer", { size: 16 }) + ' Print or save summary</button></div><p class="print-only"><b>Grade summary: ' + esc(c.name) + "</b> · " + esc(new Date().toLocaleDateString()) + " · made with Termwise (unofficial)</p>" + results(c) + "</div>" +
-      '<div class="card"><h2>Items</h2><div class="table-wrap"><table><thead><tr><th>Item</th><th style="width:90px">Weight %</th><th style="width:150px">Status</th><th style="width:100px">Score %</th><th><span class="sr-only">Remove</span></th></tr></thead><tbody>' +
-      c.items.map((it, i) => '<tr><td><input aria-label="Item name" data-i="' + i + '" data-f="name" value="' + esc(it.name) + '"></td><td><input aria-label="Weight" type="number" step="0.01" min="0" data-i="' + i + '" data-f="weight" value="' + it.weight + '"></td><td><select aria-label="Status" data-i="' + i + '" data-f="status"><option value="graded"' + (it.status === "graded" ? " selected" : "") + '>Graded</option><option value="pending"' + (it.status === "pending" ? " selected" : "") + '>Submitted</option><option value="future"' + (it.status === "future" ? " selected" : "") + '>Not yet due</option></select></td><td><input aria-label="Score percent" type="number" step="0.1" min="0" max="100" data-i="' + i + '" data-f="score" value="' + (it.score ?? "") + '"' + (it.status === "graded" ? "" : " disabled") + '></td><td><button class="btn small" data-rm="' + i + '" aria-label="Remove item">✕</button></td></tr>').join("") +
-      '</tbody></table></div><div class="inline" style="margin-top:10px;flex-wrap:wrap"><button class="btn" id="addItem">+ Item</button><button class="btn" id="example">Reset to example</button></div></div>' +
-      '<div class="card no-print"><h2>Paste your grades page</h2><p class="small muted">Open Grades in your course, select the table, copy, and paste here. Lines like <span class="mono">Discussion Forum Unit 1 … 94 / 100 6.27 / 6.67</span> become items. Items showing 0 are treated as not yet graded (change them if you really got 0). Nothing leaves your device.</p><textarea id="paste" placeholder="Paste grades here"></textarea><button class="btn primary" id="parse" style="margin-top:8px">Import items</button></div>';
+      '<div class="row no-print"><div><label for="csel">Course</label><select id="csel">' + st.courses.map((x) => '<option value="' + esc(x.id) + '"' + (x.id === c.id ? " selected" : "") + ">" + esc(x.name) + "</option>").join("") + '</select></div><div><label for="cname">Rename</label><input id="cname" value="' + esc(c.name) + '"></div><div style="flex:0 1 90px"><label for="ccred">Credits</label><input id="ccred" type="number" min="1" max="12" value="' + esc(c.credits) + '"></div><div class="inline" style="flex:0 0 auto"><button class="btn" id="addCourse">Add course</button>' + (st.courses.length > 1 ? '<button class="btn" id="delCourse">Delete</button>' : "") + "</div></div>" +
+      '<details class="no-print" id="imp"' + (open ? " open" : "") + '><summary>Paste grades from your course</summary><label for="paste">Open Grades in your course, select the whole table, copy it and paste it here.</label><textarea id="paste" rows="5" placeholder="Discussion Forum Unit 1   94 / 100   6.27 / 6.67"></textarea><p class="small muted">Ungraded items show as 0 in the gradebook, so zeros come in as not graded. Change any real zeros yourself, and check the weights.</p><button class="btn primary" id="parse">Fill in from paste</button></details>' +
+      '<div class="split"><section class="card no-print"><div class="sect"><h2>Graded items</h2><a class="jump" href="#res" id="jump">' + (standing(c.items).current === null ? "Results" : fmt(standing(c.items).current, 1) + "% so far") + '</a></div>' + (c.example !== false ? '<p class="small muted">New courses start with example weights. Use the ones in your syllabus.</p>' : "") +
+      '<table class="items"><thead><tr><th>Item</th><th>Weight %</th><th>Score %</th><th><span class="sr-only">Remove</span></th></tr></thead><tbody>' +
+      c.items.map((it, i) => '<tr><td><input aria-label="Item name" data-i="' + i + '" data-f="name" value="' + esc(it.name) + '"></td><td><input aria-label="Weight for ' + esc(it.name) + '" type="number" inputmode="decimal" step="any" min="0" data-i="' + i + '" data-f="weight" value="' + esc(it.weight) + '"></td><td><input aria-label="Score for ' + esc(it.name) + '" type="number" inputmode="decimal" step="any" min="0" max="100" data-i="' + i + '" data-f="score" placeholder="–" value="' + (it.status === "graded" ? esc(it.score ?? "") : "") + '"></td><td><button class="btn small ghost" data-rm="' + i + '" aria-label="Remove ' + esc(it.name) + '">×</button></td></tr>').join("") +
+      '</tbody></table><div class="inline gap"><button class="btn" id="addItem">Add item</button><button class="btn" id="clearItems">Clear all</button><button class="btn ghost" id="example">Load example</button></div><p class="small muted">Leave the score empty for anything not graded yet. You can also enter one row per category.</p></section>' +
+      '<section class="card result"><p class="print-only"><b>' + esc(c.name) + "</b>, " + esc(new Date().toLocaleDateString("en-US")) + '. Unofficial estimate from Termwise.</p><div id="res">' + results(c) + '</div><button class="btn small no-print" id="printSum" type="button">Print summary</button></section></div>';
   }
-
   draw();
   el.addEventListener("change", (e) => {
-    const t = e.target, c = cur();
-    if (t.id === "csel") st.active = t.value;
-    else if (t.id === "cname") c.name = t.value || "Course";
-    else if (t.id === "ccred") c.credits = Math.max(1, +t.value || 3);
-    else if (t.id === "cweek") c.week = Math.min(9, Math.max(1, +t.value || 1));
-    else if (t.id === "ctarget") st.custom = t.value;
-    else if (t.dataset.f) {
+    const t = e.target, c = cur(), f = t.dataset.f;
+    if (t.id === "csel") { st.active = t.value; el.querySelector("#imp").remove(); }
+    else if (t.id === "cname") c.name = t.value.trim() || "Course";
+    else if (t.id === "ccred") { c.credits = num(t.value || 3, 1, 12); save(); return; }
+    else if (t.id === "ctarget") st.custom = t.value === "" ? "" : num(t.value, 0, 100);
+    else if (f) {
       const it = c.items[+t.dataset.i];
-      if (t.dataset.f === "weight") it.weight = +t.value || 0;
-      else if (t.dataset.f === "score") it.score = t.value === "" ? null : Math.min(100, Math.max(0, +t.value));
-      else it[t.dataset.f] = t.value;
+      if (f === "weight") { it.weight = num(t.value, 0, 100); c.example = false; }
+      else if (f === "score") { it.score = t.value === "" ? null : num(t.value, 0, 100); it.status = it.score === null ? "future" : "graded"; t.value = it.score ?? ""; }
+      else it.name = t.value;
+      // Only refresh the results so the next field keeps focus and typed text.
+      save(); el.querySelector("#res").innerHTML = results(c); const s = standing(c.items); el.querySelector("#jump").textContent = s.current === null ? "Results" : fmt(s.current, 1) + "% so far"; return;
     } else return;
-    save(); draw();
+    save(); redrawSoon(el, draw);
   });
-  el.addEventListener("click", (e) => { if (e.target.closest("#printSum")) { window.print(); return; }
-    const c = cur(), t = e.target;
-    if (t.id === "addCourse") { const n = newCourse(st.courses.length + 1); st.courses.push(n); st.active = n.id; }
-    else if (t.id === "delCourse") { if (st.courses.length === 1 || !confirm("Delete " + c.name + "?")) return; st.courses = st.courses.filter((x) => x !== c); st.active = st.courses[0].id; }
-    else if (t.id === "addItem") c.items.push({ name: "New item", category: "", weight: 0, status: "future", score: null });
-    else if (t.id === "example") { if (!confirm("Replace items with the example structure?")) return; c.items = exampleItems(); }
+  el.addEventListener("click", (e) => {
+    if (e.target.id === "jump") { e.preventDefault(); el.querySelector("#res").scrollIntoView(); return; }
+    const c = cur(), t = e.target.closest("button"); if (!t) return;
+    if (t.id === "printSum") { window.print(); return; }
+    if (t.id === "addCourse") { const n = newCourse(st.courses.length + 1, unused()); st.courses.push(n); st.active = n.id; el.querySelector("#imp").remove(); }
+    else if (t.id === "delCourse") { if (!confirm("Delete " + c.name + " and its grades?")) return; st.courses = st.courses.filter((x) => x !== c); st.active = st.courses[0].id; }
+    else if (t.id === "addItem") { c.items.push({ name: "", category: "", weight: 0, status: "future", score: null }); save(); draw(); el.querySelector('[data-i="' + (c.items.length - 1) + '"][data-f="name"]').focus(); return; }
+    else if (t.id === "clearItems") { if (!confirm("Clear every item in " + c.name + "?")) return; c.items = [{ name: "", category: "", weight: 0, status: "future", score: null }]; c.example = false; }
+    else if (t.id === "example") { if (!confirm("Replace these items with the example?")) return; c.items = exampleItems(); c.example = true; }
     else if (t.dataset.rm !== undefined) c.items.splice(+t.dataset.rm, 1);
-    else if (t.id === "parse") { const items = parseGradesText(el.querySelector("#paste").value); if (!items.length) { toast("No grade lines found"); return; } c.items = items; toast("Imported " + items.length + " items"); }
-    else return;
-    save(); draw();
+    else if (t.id === "parse") {
+      const items = parseGradesText(el.querySelector("#paste").value);
+      if (!items.length) { toast("No grades found. Include the points and weight columns.", 4000); return; }
+      if (c.items.some((i) => i.status === "graded") && !confirm("Replace the current items with " + items.length + " pasted ones?")) return;
+      c.items = items; c.example = false; el.querySelector("#imp").open = false; toast("Filled in " + items.length + " items");
+    } else return;
+    save(); redraw(el, draw);
   });
 }

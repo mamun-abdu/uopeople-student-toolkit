@@ -1,14 +1,21 @@
 import { store } from "../store.js";
-import { esc, copy } from "../ui.js";
+import { esc, copy, copyRich, plural } from "../ui.js";
 import { formatReferenceList } from "../lib/apa.js";
 
 export async function render(el) {
-  const st = store.get("refs:fmt", "");
-  el.innerHTML = '<div class="note">Paste references (one per line). The formatter removes numbering and bullets, fixes "doi:" links to https://doi.org/, drops "Retrieved from" before URLs, removes duplicates and sorts alphabetically. It uses simple heuristics: it does not invent missing details, so review every entry.</div>' +
-    '<div class="grid g2"><div class="card"><label for="in">Your references</label><textarea id="in" style="min-height:260px">' + esc(st) + '</textarea></div><div class="card"><h2>Cleaned &amp; sorted <span id="n" class="badge"></span></h2><div id="out" class="output"></div><button class="btn small" id="cp" style="margin-top:8px">Copy</button></div></div>';
+  el.innerHTML = '<p>Paste a reference list with one entry per line. This sorts it, removes duplicates and numbering, fixes doi: links and drops "Retrieved from". It won\'t add missing details or italics.</p>' +
+    '<div class="grid g2"><div class="field"><label for="in">Your references</label><textarea id="in" rows="12">' + esc(store.get("refs:fmt", "")) + '</textarea></div><div><h2 id="n"></h2><div id="out"></div><div class="inline"><button class="btn primary" id="cp">Copy with hanging indent</button><button class="btn" id="cpt">Plain text</button></div></div></div>';
   let out = [];
-  const run = () => { const v = el.querySelector("#in").value; store.set("refs:fmt", v); out = formatReferenceList(v); el.querySelector("#n").textContent = out.length + " references"; el.querySelector("#out").innerHTML = out.map((r) => '<p class="ref">' + esc(r) + "</p>").join("") || '<span class="muted">Nothing yet</span>'; };
+  const run = () => {
+    const v = el.querySelector("#in").value; store.set("refs:fmt", v); out = formatReferenceList(v);
+    el.querySelector("#n").textContent = out.length ? plural(out.length, "reference") : "Sorted list";
+    el.querySelector("#out").innerHTML = out.map((r) => '<p class="ref">' + esc(r) + "</p>").join("") || '<p class="muted">Nothing to sort yet.</p>';
+    el.querySelectorAll("button").forEach((b) => { b.disabled = !out.length; });
+  };
   el.addEventListener("input", run);
-  el.querySelector("#cp").addEventListener("click", () => copy(out.join("\n")));
+  el.addEventListener("click", (e) => {
+    if (e.target.id === "cp") copyRich(out.map((r) => '<p style="margin:0;padding-left:0.5in;text-indent:-0.5in;line-height:2">' + esc(r) + "</p>").join(""), out.join("\n"));
+    if (e.target.id === "cpt") copy(out.join("\n"));
+  });
   run();
 }

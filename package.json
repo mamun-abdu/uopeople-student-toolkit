@@ -1,9 +1,9 @@
 {
   "name": "uopeople-student-toolkit",
-  "version": "5.4.0",
+  "version": "6.0.0",
   "private": true,
   "type": "module",
-  "description": "Unofficial all-in-one toolkit for University of the People students",
+  "description": "Unofficial toolkit for University of the People students",
   "license": "MIT",
   "scripts": {
     "test": "node scripts/verify-site.mjs && node --test tests/*.test.js",

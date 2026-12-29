@@ -38,7 +38,7 @@ export function searchPalette(query, { tools = [], courses = {}, actions = [] } 
 
   for (const t of tools) {
     if (t.hidden) continue;
-    const sc = scoreText(q, qc, t.title, (t.desc || "") + " " + (t.group || "") + " " + (t.id || ""));
+    const sc = scoreText(q, qc, t.title, (t.desc || "") + " " + (t.group || "") + " " + (t.id || "") + " " + (t.keywords || ""));
     if (sc > 0) hits.push({ score: sc + 5, kind: "tool", id: t.id, title: t.title, desc: t.desc, ico: t.ico, badge: t.group || "Tool" });
   }
 
@@ -49,7 +49,7 @@ export function searchPalette(query, { tools = [], courses = {}, actions = [] } 
 
   for (const [code, c] of Object.entries(courses || {})) {
     const title = c?.title || "";
-    const meta = (c?.credits ? c.credits + " credits" : "") + (c?.proctored ? " · proctored" : "");
+    const meta = (c?.credits ? c.credits + " credits" : "") + (c?.proctored ? ", proctored" : "");
     const codeScore = scoreText(q, qc, code, title + " " + meta);
     const titleScore = scoreText(q, qc, title, code + " " + meta);
     const sc = Math.max(codeScore, titleScore);
@@ -58,7 +58,7 @@ export function searchPalette(query, { tools = [], courses = {}, actions = [] } 
         score: sc,
         kind: "course",
         id: "courses/" + encodeURIComponent(code),
-        title: code + " · " + title,
+        title: code + " " + title,
         desc: meta || "Course details & prerequisites",
         ico: "book-open",
         badge: "Course",

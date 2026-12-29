@@ -1,12 +1,11 @@
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const $ = (sel, root = document) => root.querySelector(sel);
-export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 let toastTimer;
-export function toast(msg) {
+export function toast(msg, ms = 2600) {
   const t = document.getElementById("toast");
   t.textContent = msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), ms);
 }
 
 export async function copy(text) {
@@ -32,20 +31,56 @@ export function download(name, content, type = "text/plain") {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 
+/** Redraw a view without losing keyboard focus, so Tab keeps moving through a form. */
+const focusKey = (el, n) => {
+  if (!n || n === el || !el.contains(n)) return "";
+  if (n.id) return "#" + CSS.escape(n.id);
+  const own = [...n.attributes].filter((x) => x.name.startsWith("data-")).map((x) => "[" + x.name + '="' + CSS.escape(x.value) + '"]').join("");
+  return own;
+};
+export function redraw(el, draw) {
+  const sel = focusKey(el, document.activeElement);
+  draw();
+  const next = sel && el.querySelector(sel);
+  if (next) next.focus({ preventScroll: true });
+}
+let pressing = false;
+if (typeof document !== "undefined") {
+  document.addEventListener("pointerdown", () => { pressing = true; }, true);
+  for (const t of ["pointerup", "pointercancel"]) document.addEventListener(t, () => { pressing = false; }, true);
+}
+/** Redraw after a form change: wait until focus has moved and any click has landed. */
+export function redrawSoon(el, draw) {
+  const go = () => setTimeout(() => redraw(el, draw), 0);
+  if (!pressing) return go();
+  const done = () => { document.removeEventListener("pointerup", done); document.removeEventListener("pointercancel", done); go(); };
+  document.addEventListener("pointerup", done);
+  document.addEventListener("pointercancel", done);
+}
+
 /** Round a requirement UP so "you need X" is never an underestimate (81.75 -> 81.8). */
 export const fmtUp = (n, d = 2) => (n === null || n === undefined || isNaN(n) ? "–" : (Math.ceil(n * 10 ** d - 1e-9) / 10 ** d).toFixed(d));
 export const fmt = (n, d = 2) => (n === null || n === undefined || isNaN(n) ? "–" : Number(n).toFixed(d));
-export const seg = (name, options, value) => '<div class="seg" role="group" data-seg="' + esc(name) + '">' + options.map(([v, l]) => '<button type="button" data-v="' + esc(v) + '" aria-pressed="' + (String(v) === String(value)) + '">' + esc(l) + "</button>").join("") + "</div>";
 
-let dataCache = null;
+const cache = {};
+/** Fetch one data file. A failed request isn't cached, so the next visit retries. */
+export function loadFile(name) {
+  cache[name] ||= fetch("data/" + name + ".json").then((r) => { if (!r.ok) throw new Error("Couldn't load " + name + " data"); return r.json(); }).catch((e) => { delete cache[name]; throw e; });
+  return cache[name];
+}
 export async function loadData() {
-  if (dataCache) return dataCache;
-  const names = ["courses", "general-education", "programs", "fees", "calendar", "grading", "transfer"];
-  const all = await Promise.all(names.map((n) => fetch("data/" + n + ".json").then((r) => r.json())));
-  const [courses, genEd, programs, fees, calendar, grading, transfer] = all;
-  dataCache = { courses, genEd, programs, fees, calendar, grading, transfer };
-  return dataCache;
+  const [courses, genEd, programs, fees, calendar, grading, transfer] = await Promise.all(["courses", "general-education", "programs", "fees", "calendar", "grading", "transfer"].map(loadFile));
+  return { courses, genEd, programs, fees, calendar, grading, transfer };
 }
 
+/** One date format for everyone, so a page doesn't mix 31/12 and Dec 31. */
+export const fmtDay = (iso, opts = { month: "short", day: "numeric" }) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...opts }).format(new Date(iso + "T00:00:00Z"));
+export const fmtTime = (ms, timeZone, opts = { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) => new Intl.DateTimeFormat("en-US", { timeZone, ...opts }).format(ms);
+export function userZone(saved) {
+  const local = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  try { new Intl.DateTimeFormat("en-US", { timeZone: saved || local }); return saved || local; } catch { return local; }
+}
+export const plural = (n, word, many = word + "s") => n + " " + (n === 1 ? word : many);
+
 /** Small "source" line for data-backed numbers. */
-export const sourceNote = (d, label = "Source") => '<p class="small muted">' + label + ': <a href="' + esc(d.source || (d.sources || [])[0]) + '" target="_blank" rel="noopener noreferrer">UoPeople official document</a> · verified ' + esc(d.lastVerified) + ' · <a href="#/about">About the data</a></p>';
+export const sourceNote = (d, label = "Source") => '<p class="small muted source">' + label + ': <a href="' + esc(d.source || (d.sources || [])[0]) + '" target="_blank" rel="noopener noreferrer">UoPeople catalog</a>, checked ' + esc(fmtDay(d.lastVerified, { month: "short", day: "numeric", year: "numeric" })) + '.</p>';

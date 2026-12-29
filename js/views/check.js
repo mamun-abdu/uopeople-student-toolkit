@@ -1,31 +1,65 @@
 import { store } from "../store.js";
 import { esc } from "../ui.js";
 import { checkApa } from "../lib/apa.js";
+import { splitPost, countWords, analyzePost } from "../lib/discussion.js";
 
 const SAMPLE_BODY = "Online learners benefit from routines (Lee & Park, 2021). Smith and Jones (2019) found that \"weekly deadlines improve completion rates\" (Smith & Jones, 2019). Brown, Diaz, and Chen (2020) disagree.";
 const SAMPLE_REFS = "Smith, A., & Jones, B. (2019). Deadlines And Completion In Online Courses. Journal of Distance Education, 4(2), 10–20. https://doi.org/10.0000/example\nLee, C., & Park, D. (2021). Routines for online learners. Learning Press.\nBrown, E., Diaz, F., & Chen, G. (2020). Self-regulation online. Online Learning, 24(1), 1–15. https://doi.org/10.0000/example2";
 
+const LEVEL = { error: ["err", "Fix"], warn: ["warn", "Check"], info: ["brand", "Note"] };
+const ORDER = { error: 0, warn: 1, info: 2 };
+const BEFORE = ["Every part of the prompt is answered", "I checked the draft against the rubric", "Direct quotes have quotation marks and a page or paragraph number", "The file type and name match the instructions", "I opened the uploaded file and it looks right"];
+
+/** v5 kept drafts in three tools. Bring over whichever still holds text. */
+function earlierDrafts() {
+  const d = store.get("discussion", {}), w = store.get("words", {}), r = store.get("reply", {});
+  return [["Discussion helper", d?.text, d?.target], ["Word counter", w?.text, w?.target], ["Discussion checklist", r?.text, r?.target]].filter((x) => typeof x[1] === "string" && x[1].trim());
+}
+
 export async function render(el) {
-  const st = store.get("check", { body: "", refs: "" });
+  const st = { body: "", refs: "", target: 0, ...store.get("check", {}) };
+  let older = earlierDrafts();
+  const ticked = {};
+  if (!st.body && !st.refs && older.length && !st.adopted) { [, st.body, st.target = 0] = older[0]; st.adopted = true; store.set("check", st); }
+  older = older.filter((o) => o[1] !== st.body);
   el.innerHTML =
-    '<div class="note">Rule-based checks for common APA 7 mistakes. They are hints, not a guarantee: the tool never rewrites your work. <button class="btn small" id="sample">Try a sample</button></div>' +
-    '<div class="grid g2"><div class="card"><label for="body">Your text (discussion post or assignment)</label><textarea id="body" style="min-height:220px">' + esc(st.body) + '</textarea></div>' +
-    '<div class="card"><label for="refs">Reference list (one reference per line)</label><textarea id="refs" style="min-height:220px">' + esc(st.refs) + "</textarea></div></div>" +
-    '<div class="card"><h2>Results <span id="count" class="badge"></span></h2><div id="res"></div></div>';
+    (older.length ? '<p class="small" id="older">Drafts saved in the old tools: ' + older.map((o, i) => '<button class="linkbtn" data-old="' + i + '">' + o[0] + "</button>").join(", ") + "</p>" : "") +
+    '<div class="split"><div><div class="field"><label for="body">Your draft</label><textarea id="body" rows="14" placeholder="Paste a discussion post or assignment. You can include the references under a References heading.">' + esc(st.body) + "</textarea></div>" +
+    '<div class="row"><div style="flex:0 0 150px"><label for="tgt">Minimum words</label><input id="tgt" type="number" inputmode="numeric" min="0" placeholder="Optional" value="' + esc(st.target || "") + '"></div><div class="inline"><button class="btn" id="sample">Try an example</button><button class="btn ghost" id="clr">Clear</button></div></div>' +
+    '<div class="field gap" id="refField"><label for="refs">References, one per line</label><textarea id="refs" rows="6">' + esc(st.refs) + "</textarea></div></div>" +
+    '<section class="result" id="res"></section></div>' +
+    '<details><summary>Before you submit</summary><div id="before"></div></details>';
+  const q = (s) => el.querySelector(s);
+  q("#before").innerHTML = BEFORE.map((b, i) => '<label class="check' + (ticked[i] ? " done" : "") + '"><input type="checkbox" data-b="' + i + '"' + (ticked[i] ? " checked" : "") + "><span>" + b + "</span></label>").join("");
+
   const run = () => {
-    st.body = el.querySelector("#body").value; st.refs = el.querySelector("#refs").value; store.set("check", st);
-    const issues = checkApa(st.body, st.refs);
-    const icon = { error: '<span class="badge err">Fix</span>', warn: '<span class="badge warn">Check</span>', info: '<span class="badge brand">Tip</span>' };
-    const order = { error: 0, warn: 1, info: 2 };
-    issues.sort((a, b) => order[a.level] - order[b.level]);
+    st.body = q("#body").value; st.refs = q("#refs").value; st.target = Math.max(0, Math.round(+q("#tgt").value || 0));
+    store.set("check", st);
+    const sp = splitPost(st.body);
+    const refs = sp.hasRefsHeading ? sp.heading + "\n" + sp.refs : st.refs;
+    q("#refField").hidden = sp.hasRefsHeading;
+    if (!st.body.trim() && !st.refs.trim()) { q("#res").innerHTML = '<p class="muted">Your word count and any citation problems will show up here. References aren\'t counted as words.</p>'; return; }
+    const words = countWords(sp.body), togo = Math.max(0, st.target - words);
+    const a = analyzePost(sp.body + "\n\nReferences\n" + (sp.hasRefsHeading ? sp.refs : st.refs));
+    const issues = checkApa(sp.body, refs).sort((x, y) => ORDER[x.level] - ORDER[y.level]);
     const n = issues.filter((i) => i.level !== "info").length;
-    const empty = !st.body.trim() && !st.refs.trim();
-    el.querySelector("#count").textContent = empty ? "" : n ? n + " to review" : "no problems found";
-    el.querySelector("#count").hidden = empty;
-    el.querySelector("#count").className = "badge " + (n ? "warn" : "ok");
-    el.querySelector("#res").innerHTML = (!st.body.trim() && !st.refs.trim()) ? '<p class="muted">Paste your text and references to start.</p>' : issues.map((i) => '<div class="issue">' + icon[i.level] + "<div><p>" + esc(i.message) + "</p>" + (i.fix ? '<p class="fix">' + esc(i.fix) + "</p>" : "") + "</div></div>").join("");
+    q("#res").innerHTML = '<div class="grid g3 stats">' + [[words, words === 1 ? "Word" : "Words"], [a.citations, "Citations"], [a.references, "References"]].map(([v, l]) => '<div class="stat"><div class="v">' + v + '</div><div class="l">' + l + "</div></div>").join("") + "</div>" +
+      (st.target ? '<div class="progress"><span style="width:' + Math.min(100, (words / st.target) * 100) + '%"></span></div><p>' + (togo ? togo + " more to reach " + st.target : "You've reached " + st.target + " words") + "</p>" : "") +
+      '<h3>' + (n ? n + (n === 1 ? " thing" : " things") + " to look at" : a.citations || a.references ? "No problems found" : "No citations found") + "</h3>" +
+      (!a.citations && !a.references ? '<p class="small muted">Citations look like (Smith, 2020) or Smith (2020).</p>' : "") +
+      issues.map((i) => '<div class="issue"><span class="badge ' + LEVEL[i.level][0] + '">' + LEVEL[i.level][1] + "</span><div><p>" + esc(i.message) + "</p>" + (i.fix ? '<p class="fix">' + esc(i.fix) + "</p>" : "") + (/alphabetical/.test(i.message) ? '<p class="fix"><a href="#/refs" data-sort>Sort these references</a></p>' : "") + "</div></div>").join("") +
+      '<p class="small muted">This catches common APA 7 mistakes, not all of them.</p>';
   };
-  el.addEventListener("input", run);
-  el.querySelector("#sample").addEventListener("click", () => { el.querySelector("#body").value = SAMPLE_BODY; el.querySelector("#refs").value = SAMPLE_REFS; run(); });
+  const fill = (body, refs, target = st.target) => { q("#body").value = body; q("#refs").value = refs; q("#tgt").value = target || ""; run(); };
+  const free = () => !(st.body.trim() || st.refs.trim()) || confirm("Replace your current draft?");
+  el.addEventListener("input", (e) => { if (!e.target.dataset.b) run(); });
+  el.addEventListener("change", (e) => { if (e.target.dataset.b) { ticked[e.target.dataset.b] = e.target.checked; e.target.parentElement.classList.toggle("done", e.target.checked); } });
+  el.addEventListener("click", (e) => {
+    const t = e.target;
+    if (t.id === "sample" && free()) fill(SAMPLE_BODY + "\n\nReferences\n" + SAMPLE_REFS, "", 250);
+    else if (t.id === "clr" && (!st.body.trim() || confirm("Clear this draft?"))) fill("", "");
+    else if (t.dataset.old && free()) { const o = older[+t.dataset.old]; fill(o[1], "", o[2] || 0); }
+    else if (t.hasAttribute("data-sort")) { const sp = splitPost(st.body); store.set("refs:fmt", (sp.hasRefsHeading ? sp.refs : st.refs).trim()); }
+  });
   run();
 }

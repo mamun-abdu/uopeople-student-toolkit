@@ -1,6 +1,8 @@
-// Discussion Post Helper: word count vs target, citation/reference matching, reply starters.
+// Draft check: word count against a target and citation matching.
 import { parseCitations, parseReference } from "./apa.js";
-import { stats } from "../views/words.js";
+
+/** Count words the way a word processor roughly does. */
+export function countWords(text) { return (String(text || "").match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’\-]*/gu) || []).length; }
 
 const HEAD = /^\s*(references?|reference list|works cited|bibliography)\s*:?\s*$/im;
 
@@ -18,7 +20,7 @@ const COMMON = new Set(["in", "on", "since", "during", "from", "by", "until", "b
 
 export function analyzePost(text, target = 0) {
   const { body, refs, hasRefsHeading } = splitPost(text);
-  const words = stats(body).words;
+  const words = countWords(body);
   const tgt = Math.max(0, Number(target) || 0);
   const refLines = refs.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !HEAD.test(l));
   const parsed = refLines.map(parseReference);
@@ -51,22 +53,4 @@ export function analyzePost(text, target = 0) {
     unmatchedCitations, uncitedRefs,
     allMatch: cites.length > 0 && parsed.length > 0 && !unmatchedCitations.length && !uncitedRefs.length,
   };
-}
-
-export const REPLY_STARTERS = [
-  ["Agree", "I agree with your point about … because …"],
-  ["Add", "Building on your post, I would add that … (Author, year)."],
-  ["Different view", "I see it a bit differently, because …"],
-  ["Connect", "This connects to what we learned in Unit … about …"],
-  ["Experience", "In my own experience, …"],
-  ["Question", "One question I have is …"],
-  ["Thanks", "Thank you for sharing, … I especially liked …"],
-];
-
-/** Fill a starter with the peer's name and the topic, keeping "…" where nothing is given. */
-export function fillStarter(starter, { peer = "", topic = "" } = {}) {
-  let s = starter;
-  if (peer.trim()) s = s.replace("Thank you for sharing, …", "Thank you for sharing, " + peer.trim() + ",");
-  if (topic.trim()) s = s.replace("…", topic.trim());
-  return s;
 }

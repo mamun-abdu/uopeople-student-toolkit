@@ -1,13 +1,13 @@
 {
   "name": "Termwise: unofficial UoPeople student toolkit",
   "short_name": "Termwise",
-  "description": "Degree planner, grade and GPA calculators, APA 7 citation tools and a deadline clock for University of the People students. Unofficial.",
+  "description": "Weekly deadlines, a course checklist, grade calculators and a degree planner for University of the People students. Unofficial.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F8F6F1",
-  "theme_color": "#F8F6F1",
+  "background_color": "#FFFFFF",
+  "theme_color": "#16233F",
   "lang": "en",
   "categories": [
     "education",
@@ -41,16 +41,16 @@
   ],
   "shortcuts": [
     {
-      "name": "Grade Calculator",
+      "name": "Course grade",
       "url": "./#/grades"
     },
     {
-      "name": "APA Citation Generator",
-      "url": "./#/cite"
+      "name": "Calendar",
+      "url": "./#/deadlines"
     },
     {
-      "name": "Deadline Clock",
-      "url": "./#/deadlines"
+      "name": "APA citations",
+      "url": "./#/cite"
     }
   ]
 }

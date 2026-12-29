@@ -58,7 +58,7 @@ export function looksTitleCase(title) {
 }
 
 /**
- * Sentence case (APA 6.17): capitalise the first word, the first word after a colon, em dash or
+ * Sentence case (APA 6.17): capitalize the first word, the first word after a colon, em dash or
  * end punctuation, nouns followed by numerals/letters, acronyms, and proper nouns.
  * Proper nouns can't be detected automatically: pass them in keep. If the title is not in
  * Title Case it is assumed to be sentence case already and only the first-word rules apply.
@@ -86,7 +86,7 @@ export function sentenceCase(title, { keep = [] } = {}) {
   }).join(" ");
 }
 
-/** Title case (APA 6.17): capitalise major words and words of four letters or more. */
+/** Title case (APA 6.17): capitalize major words and words of four letters or more. */
 export function titleCase(title) {
   const words = String(title || "").trim().replace(/\s+/g, " ").split(" ");
   return words.map((w, i) => {
@@ -394,7 +394,7 @@ export function checkApa(body, refsText, { now = new Date() } = {}) {
     cited.add(r);
     const n = r.authors.length + (r.ellipsis ? 1 : 0);
     const etal = /et\.?\s+al/.test(c.names);
-    if (!r.group && n >= 3 && !etal) add("warn", "et-al", c.raw + " names several authors, but the source has " + (r.ellipsis ? "21+" : n) + ".", "From the first citation, use \"" + r.authors[0] + " et al.\"");
+    if (!r.group && n >= 3 && !etal) add("warn", "et-al", c.raw + " lists several authors. With three or more, APA 7 shortens this.", "From the first citation, use \"" + r.authors[0] + " et al.\"");
     if (!r.group && n <= 2 && etal) add("warn", "et-al", c.raw + " uses et al., but the source has " + n + " author" + (n === 1 ? "" : "s") + ".", n === 2 ? "Name both authors every time." : "Name the author.");
     if (c.kind === "narrative" && /\s&\s/.test(c.names)) add("warn", "ampersand", "Narrative citation " + c.raw + " uses \"&\".", "Outside parentheses write \"and\": " + c.names.replace(/\s&\s/, " and ") + " (" + c.year + ")");
     if (c.kind === "parenthetical" && /\sand\s/.test(c.names) && !r.group) add("warn", "ampersand", "Parenthetical citation " + c.raw + " uses \"and\".", "Inside parentheses use \"&\".");
@@ -424,7 +424,7 @@ export function checkApa(body, refsText, { now = new Date() } = {}) {
   }
 
   // Reference list.
-  for (let i = 1; i < refs.length; i++) if (refs[i].year && refs[i - 1].year && sortKey(refs[i].ref) < sortKey(refs[i - 1].ref)) { add("error", "order", "References are not in alphabetical order: \"" + short(refs[i].ref, 40) + "\" should come before \"" + short(refs[i - 1].ref, 40) + "\".", "Sort by the first author's surname (letter by letter). The Tidy tab can sort it for you."); break; }
+  for (let i = 1; i < refs.length; i++) if (refs[i].year && refs[i - 1].year && sortKey(refs[i].ref) < sortKey(refs[i - 1].ref)) { add("error", "order", "References are not in alphabetical order: \"" + short(refs[i].ref, 40) + "\" should come before \"" + short(refs[i - 1].ref, 40) + "\".", "Sort by the first author's surname (letter by letter)."); break; }
   let noLink = 0;
   for (const r of refs) {
     if (!r.year) { add("error", "year", "No date in parentheses after the author: " + short(r.ref), "Use (2020), (2020, March 5), (n.d.) or (in press)."); continue; }
@@ -436,7 +436,7 @@ export function checkApa(body, refsText, { now = new Date() } = {}) {
     if (!r.group && !r.ellipsis && r.authors.length >= 2 && !/&/.test(authorZone)) add("warn", "ampersand", "No \"&\" before the last author: " + short(r.ref), "Use \", &\" before the final author in the reference list.");
     if (r.rest) {
       const title = r.rest.split(/\.\s|\?\s|\[/)[0];
-      if (looksTitleCase(title)) add("info", "sentence-case", "Title looks like Title Case: \"" + short(title, 60) + "\"", "Use sentence case for article, book and webpage titles (keep proper nouns capitalised). Journal names stay in Title Case.");
+      if (looksTitleCase(title)) add("info", "sentence-case", "Title looks like Title Case: \"" + short(title, 60) + "\"", "Use sentence case for article, book and webpage titles (keep proper nouns capitalized). Journal names stay in Title Case.");
     }
   }
   if (noLink) add("info", "doi-url", noLink + " reference" + (noLink === 1 ? " has" : "s have") + " no DOI or URL.", "Add a DOI (https://doi.org/...) whenever the work has one, and a URL for web sources. Print books and database articles without DOIs need neither.");

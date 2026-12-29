@@ -31,26 +31,3 @@ export function requiredAverage(currentGpa, creditsDone, target, creditsLeft) {
   if (!(creditsLeft > 0)) return null;
   return (target * (creditsDone + creditsLeft) - currentGpa * creditsDone) / creditsLeft;
 }
-
-/**
- * Weighted course grade.
- * @param {Array<{name:string, weight:number, score:number|null}>} cats  weight in %, score in % (null = not graded yet)
- */
-export function courseGrade(cats) {
-  let w = 0, s = 0;
-  for (const c of cats) {
-    if (c.score === null || c.score === "" || isNaN(c.score)) continue;
-    w += Number(c.weight);
-    s += Number(c.weight) * Number(c.score);
-  }
-  const total = cats.reduce((a, c) => a + Number(c.weight || 0), 0);
-  return { current: w ? s / w : null, gradedWeight: w, totalWeight: total, earnedPoints: s / 100 };
-}
-
-/** Score needed on the ungraded categories (e.g. the final exam) to finish at the target %. */
-export function neededOnRemaining(cats, target) {
-  const { gradedWeight, totalWeight, earnedPoints } = courseGrade(cats);
-  const left = totalWeight - gradedWeight;
-  if (left <= 0) return null;
-  return ((target * totalWeight) / 100 - earnedPoints) / left * 100;
-}

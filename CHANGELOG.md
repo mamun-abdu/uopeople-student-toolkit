@@ -1,5 +1,26 @@
 # Changelog
 
+## v6.0.0 — 2026-12-29
+
+- Rebuilt the home page around the current unit. The checklist for each course lives there now, with counters for three discussion replies and three peer assessments, per-course tasks, and a record of each unit and Learning Journal.
+- Replaced the 18-item sidebar with five sections and a bottom bar on phones. New colors, typeface and logo.
+- Merged the word counter, discussion helper, APA checker and checklists into one draft check.
+- Removed the study timer, notes, community page, peer feedback writer, reply starters and progress image. Old notes can still be downloaded from settings, and old links redirect.
+- Exam prep defaults to the date finals open, and review sessions no longer shift every day.
+- Entering a score marks the item graded. The calendar shows the exam window and grade release dates.
+
+Fixes:
+- The planner crashed for B.A. General Studies (Organizational Management).
+- The countdown ran in exam week and between terms, and a journal deadline showed when none was due.
+- Calendar dates disappeared five hours early.
+- The skip link opened the 404 page, and the citation location field lost focus after one character.
+- CGPA was computed with missing credits or a missing CGPA. Values outside 0–4 are now clamped.
+- Saving the checklist unedited cleared every tick.
+- Course search didn't find "cs1101". A malformed course link showed an error.
+- The word counter counted references under a "Reference:" heading.
+- Restoring a backup said it replaced data but merged it, and any JSON object was accepted. The backup summary read "undefined notes".
+- The service worker could delete other sites' caches on the same origin.
+
 ## v5.4.0 — 2026-12-29
 
 - **Clean workspace redesign**: Replaced the editorial serif theme with crisp Inter typography, tabular numbers across all GPAs, credits, and countdowns, and a calm neutral light/dark palette with an academic blue accent.
