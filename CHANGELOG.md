@@ -1,5 +1,23 @@
 # Changelog
 
+## v6.0.1 — 2026-12-29
+
+- Tapping the settings button again closes settings and returns to the page you were on. Settings also has a Close button.
+- Buttons and standalone links are at least 44px on phones and tablets.
+- Brought back reminders for discussion posts, peer assessments and exams. Checklists now keep their ticks.
+- The draft check shows characters, sentences and paragraphs again.
+- After an update, the new version loads without a manual refresh.
+
+Fixes:
+- The theme menu in settings didn't follow the theme button in the header.
+- On phones, search covered the search button, and Back left the page with search still open.
+- The note about the removed study timer never appeared.
+- Clicking a course right after searching for it did nothing.
+- Back reset the scroll position and cleared the course search.
+- Adding or removing an author or a reference folded up the citation options.
+- Typed course links such as "cs2205" open the right course.
+- Clearing a filled citation form, a list of references, or an exam with reviewed units now asks first.
+
 ## v6.0.0 — 2026-12-29
 
 - Rebuilt the home page around the current unit. The checklist for each course lives there now, with counters for three discussion replies and three peer assessments, per-course tasks, and a record of each unit and Learning Journal.
