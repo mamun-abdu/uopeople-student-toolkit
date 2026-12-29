@@ -84,3 +84,62 @@ export function termIcs(term, calendar, { journals = true, exams = true, stamp =
   lines.push("END:VCALENDAR");
   return lines.map(foldLine).join("\r\n") + "\r\n";
 }
+
+const DUE_OFFSET = (6 * 24 * 60 + 23 * 60 + 50) * 60000; // Thursday 00:05 to Wednesday 23:55
+
+/** Deadlines for one unit (1-8): the unit itself and its Learning Journal a day later. */
+export function unitDue(start, unit) { return start + (unit - 1) * 7 * DAY + DUE_OFFSET; }
+export function journalDue(start, unit) { return unitDue(start, unit) + DAY; }
+/** Final exam window: Thursday 00:05 to Sunday 23:55 of week 9. */
+export function examWindow(start) { const open = start + 56 * DAY; return { open, close: open + 4 * DAY - 10 * 60000 }; }
+
+/**
+ * The next real deadline on the academic calendar, unlike weeklyDeadline which
+ * keeps counting down to Wednesdays in exam week and between terms.
+ */
+export function nextDeadline(nowMs, calendar) {
+  for (const term of calendar.terms) {
+    const start = termStartMs(term);
+    for (let u = 1; u <= 8; u++) {
+      const due = unitDue(start, u);
+      if (due > nowMs) return { kind: "unit", term, unit: u, due, from: start + (u - 1) * 7 * DAY, start };
+    }
+    const ex = examWindow(start);
+    if (ex.close > nowMs) return { kind: "exam", term, unit: 9, due: ex.close, from: ex.open, start };
+  }
+  return null;
+}
+
+/** The next Learning Journal deadline, or null when none is left on the calendar. */
+export function nextJournal(nowMs, calendar) {
+  for (const term of calendar.terms) {
+    const start = termStartMs(term);
+    for (let u = 1; u <= 8; u++) {
+      const due = journalDue(start, u);
+      if (due > nowMs) return { term, unit: u, due };
+    }
+  }
+  return null;
+}
+
+/** Calendar date (YYYY-MM-DD) in UoPeople Time. */
+export function uoDay(ms) { return toUo(ms).toISOString().slice(0, 10); }
+
+export const CAL_EVENTS = [["regOpens", "Registration opens"], ["regCloses", "Registration closes"], ["lateRegOpens", "Late registration opens"], ["lateRegCloses", "Late registration closes"], ["start", "Term starts"], ["lastDrop", "Last day to drop a course"], ["lastWithdraw", "Last day to withdraw"], ["exams", "Final exams open"], ["gradesBy", "Grades published by"]];
+
+/** Upcoming academic calendar dates. "Today" follows UoPeople Time, not UTC. */
+export function upcomingDates(calendar, nowMs, n = 4) {
+  const today = uoDay(nowMs), out = [];
+  for (const t of calendar.terms) {
+    const all = { ...t, exams: uoDay(examWindow(termStartMs(t)).open) };
+    for (const [k, label] of CAL_EVENTS) if (all[k] && all[k] >= today) out.push({ date: all[k], label, term: t.term });
+  }
+  return out.sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, n);
+}
+
+/** Short countdown without seconds: "2d 6h" or "40m". */
+export function timeLeft(ms) {
+  const { d, h, m } = countdown(ms);
+  if (ms < 60000) return "under 1m";
+  return d ? d + "d " + h + "h" : h ? h + "h " + m + "m" : m + "m";
+}

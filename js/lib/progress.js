@@ -6,7 +6,7 @@ const DAY = 864e5;
 
 /** The planner's default start: the next term that has not started yet. */
 export function defaultStart(ts, year = 2026) {
-  const next = ts ? (ts.inTerm ? ts.term.term + 1 : ts.term.term) : 1;
+  const next = ts ? (ts.inTerm ? ts.term.term + 1 : ts.term.term) : 6;
   return next > 5 ? { year: year + 1, term: 1 } : { year, term: next };
 }
 

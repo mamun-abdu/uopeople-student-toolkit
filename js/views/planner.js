@@ -6,19 +6,22 @@ import { encodePlan } from "../lib/share.js";
 import { openShareCard } from "./sharecard.js";
 import { progressRing, breakdownBar } from "../lib/visuals.js";
 
+const STATUS = { done: "Done", progress: "In progress", transfer: "Transfer" };
 const DEF = { programId: "bs-cs", statuses: {}, custom: [], perTerm: 2, breaks: "", start: null, feeOverride: null };
 
 export async function render(el) {
   const D = await loadData();
   const st = store.get("planner", DEF);
   const C = D.courses.courses;
+  st.statuses ||= {};
   const save = () => store.set("planner", st);
 
   // Default start: the next term that has not started yet.
   if (!st.start) {
     const ts = termStatus(Date.now(), D.calendar);
     const year = 2026, next = ts ? (ts.inTerm ? ts.term.term + 1 : ts.term.term) : 1;
-    st.start = next > 5 ? { year: year + 1, term: 1 } : { year, term: next };
+    // After the published calendar ends, plan from the following year instead of Term 1 of a finished year.
+    st.start = !ts ? { year: year + 1, term: 1 } : next > 5 ? { year: year + 1, term: 1 } : { year, term: next };
   }
 
   function courseRow(code) {
@@ -93,9 +96,9 @@ export async function render(el) {
 
       '<div class="card"><h2>Your courses</h2><p class="small muted">Mark what you have finished, are taking now, or transferred. Saved on this device only.</p>' +
         "<h3>Required &amp; pathway courses</h3><div class=course-list>" + fixed.map(courseRow).join("") + "</div>" +
-        groups.map((g) => "<h3>" + esc(D.genEd.groups[g].label) + ' <span class="small muted">(' + needCount(g) + " needed)</span></h3><div class=course-list>" + D.genEd.groups[g].options.filter((c) => !fixed.includes(c)).map(courseRow).join("") + "</div>").join("") +
-        '<h3>Major electives <span class="small muted">(' + needCount("major") + " needed)</span></h3><div class=course-list>" + program.majorElectives.map(courseRow).join("") + "</div>" +
-        '<h3>Other courses (general electives, transfers)</h3><div id="customList" class="course-list">' + custom.map((c, i) => '<div class="course"><div><span class="c">' + esc(c.code) + '</span> <span class="t">' + c.credits + " credits · " + esc(c.status) + '</span></div><button class="btn small" data-del="' + i + '">Remove</button></div>').join("") + "</div>" +
+        groups.map((g) => "<h3>" + esc(D.genEd.groups[g]?.label || "General education, any area") + ' <span class="small muted">(' + needCount(g) + " needed)</span></h3><div class=course-list>" + (D.genEd.groups[g]?.options || [...new Set(Object.values(D.genEd.groups).flatMap((x) => x.options))]).filter((c) => !fixed.includes(c)).map(courseRow).join("") + "</div>").join("") +
+        (program.majorElectives.length ? '<h3>Major electives <span class="small muted">(' + needCount("major") + " needed)</span></h3><div class=course-list>" + program.majorElectives.map(courseRow).join("") + "</div>" : "") +
+        '<h3>Other courses (general electives, transfers)</h3><div id="customList" class="course-list">' + custom.map((c, i) => '<div class="course"><div><span class="c">' + esc(c.code) + '</span> <span class="t">' + esc(c.credits) + " credits, " + esc(STATUS[c.status] || c.status) + '</span></div><button class="btn small" data-del="' + i + '">Remove</button></div>').join("") + "</div>" +
         '<div class="row" style="margin-top:8px"><div><label for="cc">Course name or code</label><input id="cc" placeholder="e.g. MATH 1281 or Sophia Intro to IT"></div><div><label for="ccr">Credits</label><input id="ccr" type="number" value="3" min="1" max="12"></div><div><label for="cst">Status</label><select id="cst"><option value="done">Done</option><option value="progress">In progress</option><option value="transfer">Transfer</option></select></div><div style="flex:0 0 auto"><button class="btn" id="addc">Add</button></div></div>' +
         (a.unassigned.length ? '<div class="note">Not counted toward this program (no open slot): ' + esc(a.unassigned.join(", ")) + "</div>" : "") +
         "<h3>Program notes</h3><ul class=small>" + program.notes.map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul>" + sourceNote(D.programs) +
@@ -131,7 +134,7 @@ export async function render(el) {
     if (b) { const code = b.parentElement.dataset.seg.slice(3); if (b.dataset.v) st.statuses[code] = b.dataset.v; else delete st.statuses[code]; save(); draw(); return; }
     const del = e.target.closest("[data-del]");
     if (del) { st.custom.splice(+del.dataset.del, 1); save(); draw(); return; }
-    if (e.target.id === "addc") { const code = el.querySelector("#cc").value.trim(); if (!code) return; st.custom = st.custom || []; st.custom.push({ code, credits: +el.querySelector("#ccr").value || 3, status: el.querySelector("#cst").value }); save(); draw(); return; }
+    if (e.target.id === "addc") { const code = el.querySelector("#cc").value.trim(); if (!code) return; st.custom = st.custom || []; st.custom.push({ code, credits: Math.min(12, Math.max(1, Math.round(+el.querySelector("#ccr").value) || 3)), status: el.querySelector("#cst").value }); save(); draw(); return; }
     if (e.target.id === "reset" && confirm("Clear all planner data on this device?")) { Object.assign(st, structuredClone(DEF)); st.start = null; store.remove("planner"); location.reload(); }
   });
   el.addEventListener("change", (e) => {
@@ -141,7 +144,7 @@ export async function render(el) {
     else if (id === "br") st.breaks = e.target.value;
     else if (id === "sy") st.start.year = +e.target.value;
     else if (id === "stt") st.start.term = +e.target.value;
-    else if (id === "fee") st.feeOverride = e.target.value === "" ? null : +e.target.value;
+    else if (id === "fee") st.feeOverride = e.target.value === "" ? null : Math.max(0, +e.target.value || 0);
     else return;
     save(); draw();
   });

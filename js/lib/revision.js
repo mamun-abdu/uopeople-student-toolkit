@@ -27,8 +27,11 @@ export function planCourse(course, today) {
   const units = unitList(course.units ?? 8);
   const left = daysLeft(course.exam, today);
   if (left === null || !units.length) return { daysLeft: left, sessions: [] };
-  const n = Math.max(1, left); // revision days; exam day only if no days remain
-  const start = left > 0 ? dayNum(today) : dayNum(course.exam);
+  // Anchor the plan to the day it was made so sessions don't slide forward every morning.
+  const anchored = /^\d{4}-\d{2}-\d{2}$/.test(course.from || "") && course.from < today ? course.from : today;
+  const span = dayNum(course.exam) - dayNum(anchored);
+  const n = Math.max(1, span); // revision days; exam day only if no days remain
+  const start = span > 0 ? dayNum(anchored) : dayNum(course.exam);
   const sessions = units.map((u, i) => ({ unit: u, date: isoOf(start + Math.floor((i * n) / units.length)), key: course.id + "|" + u }));
   return { daysLeft: left, sessions };
 }
