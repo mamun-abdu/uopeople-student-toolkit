@@ -60,16 +60,16 @@ export async function render(el) {
 
   function sorted() { return [...list].sort((a, b) => (sortKey(a.text) < sortKey(b.text) ? -1 : sortKey(a.text) > sortKey(b.text) ? 1 : 0)); }
   function drawList() {
-    const s = sorted();
+    const s = sorted(), open = el.querySelector("#rmList")?.open;
     el.querySelector("#list").innerHTML = s.length
       ? '<div class="ref-page" aria-label="Reference page preview"><h3>References</h3>' + s.map((r) => '<p class="ref">' + safe(r) + "</p>").join("") + "</div>" +
         '<div class="inline" style="margin-top:12px"><button class="btn small primary" id="copyAll">' + 'Copy for Word or Docs</button><button class="btn small" id="copyPlain">Plain text</button></div>' +
-        '<details style="margin-top:12px"><summary class="small">Remove a reference</summary>' + s.map((r) => '<div class="inline small" style="margin:6px 0;flex-wrap:nowrap"><button class="btn small ghost" data-del="' + esc(r.text) + '" aria-label="Remove ' + esc(r.text.slice(0, 40)) + '">' + "×" + "</button><span>" + esc(r.text.slice(0, 90)) + (r.text.length > 90 ? "…" : "") + "</span></div>").join("") + '<button class="btn small" id="clearAll" style="margin-top:6px">Clear the whole list</button></details>'
+        '<details id="rmList"' + (open ? " open" : "") + ' style="margin-top:12px"><summary class="small">Remove a reference</summary>' + s.map((r) => '<div class="inline small" style="margin:6px 0;flex-wrap:nowrap"><button class="btn small ghost" data-del="' + esc(r.text) + '" aria-label="Remove ' + esc(r.text.slice(0, 40)) + '">' + "×" + "</button><span>" + esc(r.text.slice(0, 90)) + (r.text.length > 90 ? "…" : "") + "</span></div>").join("") + '<button class="btn small" id="clearAll" style="margin-top:6px">Clear the whole list</button></details>'
       : '<p class="muted">Nothing saved yet. References you add are kept here in alphabetical order.</p>';
   }
 
   function draw() {
-    const f = F[d.type];
+    const f = F[d.type], more = el.querySelector("details.more")?.open, rm = el.querySelector("#rmList")?.open, doi = el.querySelector("#doiIn")?.value;
     el.innerHTML =
       '<div><div class="row"><div><label for="doiIn">Fill in from a DOI</label><input id="doiIn" placeholder="10.1037/0000165-000 or https://doi.org/…" inputmode="url"></div><div style="flex:0 0 auto"><button class="btn primary" id="lookup">' + 'Look up</button></div></div><p class="small muted" style="margin:8px 0 0">Only the DOI is sent to Crossref. Check the names and capitals afterward.</p></div>' +
       '<div class="split"><div class="card"><div class="field"><label for="rtype">Type of source</label><select id="rtype">' + TYPES.map(([v, l]) => '<option value="' + v + '"' + (v === d.type ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
@@ -79,7 +79,7 @@ export async function render(el) {
         (DATED.has(d.type) ? '<div><label for="month">Month</label><select id="month" data-f="month"><option value="">–</option>' + MONTHS.map((m, i) => '<option value="' + (i + 1) + '"' + (+d.month === i + 1 ? " selected" : "") + ">" + m + "</option>").join("") + '</select></div><div><label for="day">Day</label><input id="day" data-f="day" inputmode="numeric" value="' + esc(d.day) + '"></div>' : "") +
         "</div>" +
         '<div class="field gap"><label for="title">' + (d.type === "chapter" ? "Chapter title" : d.type === "journal" ? "Article title" : "Title") + '</label><input id="title" data-f="title" value="' + esc(d.title) + '"></div>' +
-        '<details class="more"><summary>More options</summary>' + '<div class="field"><label for="keep">Proper nouns to keep capitalized <span class="hint">comma-separated, e.g. Canada, Python, Freud</span></label><input id="keep" data-f="keep" value="' + esc(d.keep) + '"></div>' +
+        '<details class="more"' + (more ? " open" : "") + '><summary>More options</summary>' + '<div class="field"><label for="keep">Proper nouns to keep capitalized <span class="hint">comma-separated, e.g. Canada, Python, Freud</span></label><input id="keep" data-f="keep" value="' + esc(d.keep) + '"></div>' +
         '<label class="inline" style="font-weight:400"><input type="checkbox" data-f="keepTitle"' + (d.keepTitle ? " checked" : "") + "> Keep my capitalization</label>" + '<label class="inline" style="font-weight:400;margin-top:10px"><input type="checkbox" data-f="inPress"' + (d.inPress ? " checked" : "") + "> Not published yet (in press)</label></details>" +
         (d.type === "chapter" ? '<h3>Book editors</h3>' + personRows(d.editors, "editors", "Editor") : "") +
         '<h3>Details</h3>' + f.map(([k, l, ph]) => '<div class="field"><label for="f_' + k + '">' + l + '</label><input id="f_' + k + '" data-f="' + k + '" value="' + esc(d[k] || "") + '" placeholder="' + esc(ph) + '"></div>').join("") +
@@ -87,7 +87,9 @@ export async function render(el) {
         '<button class="btn small" id="reset">Clear form</button></div>' +
       '<div class="card result"><h2>Your citation</h2><div id="out"></div></div></div>' +
       '<div class="card"><div class="sect" style="margin:0 0 12px"><h2>My reference list</h2><span class="small muted">' + list.length + " saved</span></div><div id=\"list\"></div></div>";
+    if (doi) el.querySelector("#doiIn").value = doi;
     out(); drawList();
+    if (rm && el.querySelector("#rmList")) el.querySelector("#rmList").open = true;
   }
 
   draw();
@@ -102,6 +104,7 @@ export async function render(el) {
     if (t.id === "rtype") { d.type = t.value; save(); draw(); el.querySelector("#rtype").focus(); return; }
     if (t.dataset.f === "month") { d.month = t.value; save(); out(); }
   });
+  el.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "doiIn") { e.preventDefault(); el.querySelector("#lookup").click(); } });
   el.addEventListener("click", async (e) => {
     const b = e.target.closest("button"); if (!b) return;
     const act = b.dataset.act, p = b.dataset.p, i = +b.dataset.i;
@@ -127,7 +130,7 @@ export async function render(el) {
     }
     if (b.id === "copyPlain") return copy(sorted().map((x) => x.text).join("\n"));
     if (b.id === "clearAll") { if (confirm("Remove every reference from your list?")) { list = []; save(); draw(); } return; }
-    if (b.id === "reset") { d = blank(); save(); draw(); return; }
+    if (b.id === "reset") { if (filled() && !confirm("Clear this form?")) return; d = blank(); el.querySelector("#doiIn").value = ""; save(); draw(); el.querySelector("#reset").focus(); return; }
     if (b.id === "lookup") {
       const doi = normalizeDoi(el.querySelector("#doiIn").value).replace("https://doi.org/", "");
       if (!/^10\.\d{4,9}\//.test(doi)) return toast("That isn't a DOI. DOIs start with 10.");

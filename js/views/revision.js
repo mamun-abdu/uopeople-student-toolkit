@@ -1,10 +1,12 @@
 import { store } from "../store.js";
-import { esc, download, toast, loadFile, fmtDay, redraw, redrawSoon } from "../ui.js";
+import { esc, download, toast, loadFile, fmtDay, redraw, redrawSoon, checklist } from "../ui.js";
 import { nextDeadline, examWindow, uoDay } from "../lib/deadlines.js";
 import { planCourse, planAll, daysLeft, revisionIcs, todayIso, dayNum } from "../lib/revision.js";
 
 const fmtDate = (iso) => fmtDay(iso, { weekday: "short", month: "short", day: "numeric" });
 const leftText = (n) => n === null ? "Set an exam date" : n < 0 ? "Exam passed" : n === 0 ? "Exam today" : n === 1 ? "1 day left" : n + " days left";
+
+const READY = ["I checked the syllabus and announcements for the exam window and rules", "I know whether the exam is proctored and what it requires", "I tested my device, connection, webcam and microphone", "I have a quiet space and any ID ready", "I reviewed the quizzes from each unit", "I picked an exam time in my own time zone"];
 
 export async function render(el) {
   const cal = await loadFile("calendar");
@@ -14,6 +16,7 @@ export async function render(el) {
   const next = nextDeadline(Date.now(), cal);
   const finals = next ? uoDay(examWindow(next.start).open) : "";
   st.courses.forEach((c) => { c.from ||= today; });
+  const ready = checklist(store, "exam", "Before the exam", READY);
   function draw() {
     const dated = st.courses.filter((c) => daysLeft(c.exam, today) !== null);
     const upcoming = dated.map((c) => daysLeft(c.exam, today)).filter((n) => n >= 0).sort((a, b) => a - b);
@@ -28,6 +31,7 @@ export async function render(el) {
       (dated.length ? '<div class="card"><h2>Review plan ' + (upcoming.length ? '<span class="badge brand">Next exam: ' + leftText(upcoming[0]).toLowerCase() + "</span>" : "") + '</h2><div class="progress"><span style="width:' + (all.length ? (done / all.length) * 100 : 0) + '%"></span></div><p class="small muted">' + done + " / " + all.length + ' done.</p>' + (all.some((s) => s.date < today && !st.done[s.key]) ? '<p><button class="btn small" id="replan">Spread everything again from today</button></p>' : "") +
         plan.map((d) => '<div class="day" style="margin-top:16px"><h3 style="margin:0 0 6px">' + esc(fmtDate(d.date)) + (d.date === today ? ' <span class="badge">Today</span>' : dayNum(d.date) < dayNum(today) ? ' <span class="badge warn">Earlier</span>' : "") + "</h3>" +
           d.items.map((s) => '<label class="check' + (st.done[s.key] ? " done" : "") + '"><input type="checkbox" data-k="' + esc(s.key) + '"' + (st.done[s.key] ? " checked" : "") + "><span><b>" + esc(s.course) + "</b>, " + esc(s.unit) + "</span></label>").join("") + "</div>").join("") + "</div>" : "");
+    el.append(ready);
   }
   draw();
   el.addEventListener("input", (e) => { const d = e.target.dataset; if (d.f && d.f !== "exam") { st.courses[+d.i][d.f] = e.target.value; save(); } });
@@ -38,7 +42,10 @@ export async function render(el) {
   });
   el.addEventListener("click", (e) => {
     const rm = e.target.closest("[data-rm]");
-    if (rm) { const [c] = st.courses.splice(+rm.dataset.rm, 1); for (const k of Object.keys(st.done)) if (k.startsWith(c.id + "|")) delete st.done[k]; save(); redraw(el, draw); }
+    if (rm) {
+      const c0 = st.courses[+rm.dataset.rm];
+      if (Object.keys(st.done).some((k) => st.done[k] && k.startsWith(c0.id + "|")) && !confirm("Remove " + (c0.name || "this course") + " and its review progress?")) return;
+      const [c] = st.courses.splice(+rm.dataset.rm, 1); for (const k of Object.keys(st.done)) if (k.startsWith(c.id + "|")) delete st.done[k]; save(); redraw(el, draw); }
     else if (e.target.id === "addC") {
       const mine = (store.get("week", null)?.courses || []).find((c) => c !== "My course" && !st.courses.some((x) => x.name === c)) || "";
       st.courses.push({ id: "c" + Date.now().toString(36) + st.courses.length, name: mine, exam: finals >= today ? finals : "", units: "8", from: today });

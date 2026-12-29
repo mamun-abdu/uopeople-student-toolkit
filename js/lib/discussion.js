@@ -4,6 +4,12 @@ import { parseCitations, parseReference } from "./apa.js";
 /** Count words the way a word processor roughly does. */
 export function countWords(text) { return (String(text || "").match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’\-]*/gu) || []).length; }
 
+export function textStats(text) {
+  const t = String(text || "").trim();
+  if (!t) return { chars: 0, sentences: 0, paragraphs: 0 };
+  return { chars: [...t].length, sentences: t.split(/[.!?]+["')”’]*(?:\s+|$)/).filter((s) => /[\p{L}\p{N}]/u.test(s)).length, paragraphs: t.split(/\n\s*\n/).filter((p) => p.trim()).length };
+}
+
 const HEAD = /^\s*(references?|reference list|works cited|bibliography)\s*:?\s*$/im;
 
 /** Split a pasted post into body and reference list at a "References" heading line. */

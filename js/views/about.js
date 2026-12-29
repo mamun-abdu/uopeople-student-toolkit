@@ -31,7 +31,7 @@ export async function render(el) {
   el.innerHTML = '<div class="narrow">' +
     '<section class="card"><h2>Preferences</h2><div class="row"><div><label for="tz">Time zone for deadlines</label>' + zoneSelect(userZone(saved.tz)) + '</div><div style="flex:0 1 200px"><label for="theme">Theme</label><select id="theme">' + [["", "Match device"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) => '<option value="' + v + '"' + ((saved.theme || "") === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div></div>" +
     (standalone ? "" : '<div id="inst"></div>') + "</section>" +
-    '<section class="card"><h2>Your data</h2><p>' + (summary.length ? "Saved in this browser: " + summary.join(", ") + "." : "Nothing important is saved in this browser yet.") + ' Clearing site data or switching devices loses it, so keep a backup.</p>' +
+    '<section class="card"><h2>Your data</h2><p>' + (summary.length ? "Saved in this browser: " + summary.join(", ") + "." : Object.keys(saved).some((k) => !["theme", "tz"].includes(k)) ? "Your entries are saved in this browser." : "Nothing important is saved in this browser yet.") + ' Clearing site data or switching devices loses it, so keep a backup.</p>' +
     '<div class="inline"><button class="btn primary" id="exp">Download backup</button><button class="btn" id="impBtn">Restore backup</button><input type="file" id="imp" accept=".json,application/json" hidden><button class="btn danger" id="wipe">Delete everything</button></div>' +
     (notes ? '<p class="gap">You have notes from an earlier version. <button class="linkbtn" id="notes">Download them as Markdown</button></p>' : "") + "</section>" +
     '<section class="card"><h2>About</h2><p>I made Termwise as a UoPeople student to keep track of my own term. It has no connection to University of the People and the university hasn\'t endorsed it. It\'s free and ' + ext(GH, "open source") + ".</p>" +
@@ -46,12 +46,15 @@ export async function render(el) {
   const inst = () => { const b = q("#inst"); if (b) b.innerHTML = window.installPrompt ? '<p><button class="btn" id="install">Install Termwise on this device</button></p>' : ios ? '<p class="small muted">To install, tap Share in Safari, then Add to Home Screen.</p>' : ""; };
   inst();
   window.addEventListener("installable", inst);
+  const syncTheme = () => { q("#theme").value = document.documentElement.dataset.theme || ""; };
+  window.addEventListener("themechange", syncTheme);
   el.addEventListener("click", async (e) => {
     const id = e.target.id;
     if (id === "exp") download("termwise-backup-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(store.exportAll(), null, 2), "application/json");
+    if (id === "exp") toast("Backup downloaded");
     if (id === "impBtn") q("#imp").click();
     if (id === "notes") download("termwise-notes.md", oldNotes(store.get("notes", null)), "text/markdown");
-    if (id === "install") { const p = window.installPrompt; window.installPrompt = null; await p.prompt(); inst(); }
+    if (id === "install") { const p = window.installPrompt; window.installPrompt = null; try { await p.prompt(); } catch {} inst(); }
     if (id === "wipe" && confirm("Delete everything Termwise has saved in this browser?")) { Object.keys(store.exportAll()).forEach((k) => store.remove(k)); location.reload(); }
   });
   el.addEventListener("change", async (e) => {
@@ -73,5 +76,5 @@ export async function render(el) {
       } catch { toast("That file isn't a Termwise backup"); t.value = ""; }
     }
   });
-  return () => window.removeEventListener("installable", inst);
+  return () => { window.removeEventListener("installable", inst); window.removeEventListener("themechange", syncTheme); };
 }

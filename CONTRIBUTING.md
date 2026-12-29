@@ -42,6 +42,7 @@ No time for a PR? Open a **Course data correction** issue instead.
 ```bash
 python3 -m http.server 5173   # run the site
 npm test                      # unit tests (Node 18+)
+node tests/browser/controls.mjs  # optional browser checks, needs playwright-core
 ```
 
 - Logic goes in `js/lib/` as pure functions with tests in `tests/`.
