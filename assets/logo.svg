@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Termwise logo">
-  <rect width="64" height="64" rx="15" fill="#1D4ED8"/>
-  <path d="M15 21.5C15 19.6 16.6 18 18.5 18H45.5C47.4 18 49 19.6 49 21.5V24.5C49 26.4 47.4 28 45.5 28H37V44.5C37 46.7 35.2 48.5 33 48.5H31C28.8 48.5 27 46.7 27 44.5V28H18.5C16.6 28 15 26.4 15 24.5V21.5Z" fill="#FFFFFF"/>
-  <path d="M29 18H35V33.5L32 30.8L29 33.5V18Z" fill="#93C5FD"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="#16233F"/><path fill="#F2F4F7" d="M7 8h18v5H7zM13.5 15h5v4h-5z"/><path fill="#F2A93B" d="M13.5 21h5v4h-5z"/></svg>

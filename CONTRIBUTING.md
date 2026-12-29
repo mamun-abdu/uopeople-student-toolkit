@@ -9,7 +9,7 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Ground rules
 
 1. **Never guess university data.** Every course, rule, fee or date must come from an official UoPeople source (the catalog PDF at catalog.uopeople.edu, uopeople.edu, or official UoPeople guides). Put the link in your pull request.
-2. **Academic integrity first.** Features may help with planning, organising and formatting. They must never write, rewrite or answer coursework.
+2. **Academic integrity first.** Features may help with planning, organizing and formatting. They must never write, rewrite or answer coursework.
 3. **Privacy.** No accounts, and no tracking turned on by default. Student data stays in localStorage.
 4. **Keep it light.** Plain HTML, CSS and ES modules, with no framework and no build step.
 
