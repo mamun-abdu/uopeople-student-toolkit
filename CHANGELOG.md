@@ -1,6 +1,6 @@
 # Changelog
 
-## v6.0.1 — 2026-12-29
+## v6.0.1 (2026-12-29)
 
 - Tapping the settings button again closes settings and returns to the page you were on. Settings also has a Close button.
 - Buttons and standalone links are at least 44px on phones and tablets.
@@ -18,7 +18,7 @@ Fixes:
 - Typed course links such as "cs2205" open the right course.
 - Clearing a filled citation form, a list of references, or an exam with reviewed units now asks first.
 
-## v6.0.0 — 2026-12-29
+## v6.0.0 (2026-12-29)
 
 - Rebuilt the home page around the current unit. The checklist for each course lives there now, with counters for three discussion replies and three peer assessments, per-course tasks, and a record of each unit and Learning Journal.
 - Replaced the 18-item sidebar with five sections and a bottom bar on phones. New colors, typeface and logo.
@@ -39,14 +39,14 @@ Fixes:
 - Restoring a backup said it replaced data but merged it, and any JSON object was accepted. The backup summary read "undefined notes".
 - The service worker could delete other sites' caches on the same origin.
 
-## v5.4.0 — 2026-12-29
+## v5.4.0 (2026-12-29)
 
 - **Clean workspace redesign**: Replaced the editorial serif theme with crisp Inter typography, tabular numbers across all GPAs, credits, and countdowns, and a calm neutral light/dark palette with an academic blue accent.
 - **Home & mobile ergonomics**: Replaced the marketing hero with a compact live-term workspace header, made the program picker a single-row dismissible bar, fixed two-line countdown wrapping, and placed the Weekly Deadline card first on mobile.
 - **Navigation & form fixes**: Grouped GPA Calculator with Grade Calculator under Grades, widened the Degree Planner program selector so program names never truncate, and unified stat card borders.
 - **Copy & grammar polish**: Standardized American English spelling and Oxford commas, removed em-dash marketing copy, and clarified headings and disclaimers across views.
 
-## v5.3.0 — 2026-12-23
+## v5.3.0 (2026-12-23)
 
 - **Degree progress visuals**: Degree Planner now shows a circular progress ring with a stacked credit breakdown (completed, transfer, in progress, remaining). Home shows a small progress ring next to your degree progress line.
 - **Grade Calculator wording**: the "What do I need?" table now says **Locked in** when a grade is already secured and **Out of reach** when it needs more than 100% on the remaining work.
@@ -55,24 +55,24 @@ Fixes:
 - **Fixed**: Home crashed ("That didn't load") once the Degree Planner had saved progress, and again once the Weekly Checklist had been opened. The degree progress card now reads the planner correctly and the weekly-task count uses the checklist's saved format.
 - **CI guardrails**: `scripts/verify-site.mjs` runs before the tests and fails if an inline script appears, a `target="_blank"` link lacks `noopener noreferrer`, `_headers` loses a security header, `data/courses.json` is malformed, or versions drift between `package.json`, `sw.js` and `CHANGELOG.md`.
 
-## v5.2.0 — 2026-12-23
+## v5.2.0 (2026-12-23)
 
 - **Quick-Jump Command Palette (`Ctrl/Cmd+K`)**: Upgraded search (`js/lib/search.js`) to jump across all tools, every UoPeople course in `data/courses.json` by code or title (e.g. `CS 2205` or `Operating Systems`), and quick actions (Toggle dark mode, Download term deadlines `.ics`, Export backup `.json`).
 - **Sub-tool mobile & print polish**: Prevented crushed editable inputs in Peer Assessment and Grade Calculator tables on 390px screens, simplified mobile topbar breadcrumbs to keep tool titles readable, removed leftover legacy hex rules, and refined `@media print` layouts for clean PDF Degree Planner and Grade summaries.
 
-## v5.1.0 — 2026-12-23
+## v5.1.0 (2026-12-23)
 
 - **Warm, friendly academic visual system**: Soft warm-paper light mode (`#F8F6F1`), calm charcoal-slate late-night dark mode (`#13171E`), Warm Academic Teal accent (`#0F6B6E` / `#4FD1C5`), friendly 12px card radii, and clean paper canvas without dot-matrix noise.
 - **Custom Termwise SVG logo & matching icons**: Replaced the generic arc/tick mark with a bespoke Warm Academic Teal geometric bookmark-ribbon "T" monogram across `assets/logo.svg`, `favicon.ico`, `apple-touch-icon.png`, and all PWA icons.
 
-## v5.0.0 — 2026-12-23
+## v5.0.0 (2026-12-23)
 
 - **Bone & Obsidian visual system**: Full anti-AI-slop design overhaul with crisp Bone (`#FAFAFA`) light mode, pitch-sharp Obsidian (`#09090B`) dark mode, Signal Emerald/Mint accent, 1px architectural borders, and subtle dot-matrix canvas.
 - **Typography overhaul**: Dropped Fraunces in favor of self-hosted **Instrument Serif** (editorial display), **Inter** (UI & prose with Hind Siliguri / Noto Sans Bengali fallbacks), and **JetBrains Mono** (tabular deadlines, GPA, credits, and course codes).
 - **Bespoke SVG brand mark & radial deadline ring**: Redesigned `assets/logo.svg` and added an SVG learning-week progress ring to the Home Deadline Card.
 - **Strict security hardening**: Moved theme init to external `js/theme.js` to enforce a strict **Content-Security-Policy** (no `unsafe-inline` scripts, no `unsafe-eval`), hardened `share.js` against prototype pollution and deflate bombs, upgraded all external `target="_blank"` links to `rel="noopener noreferrer"`, and added XSS/security regression tests.
 
-## v4.0.0 — 2026-12-23
+## v4.0.0 (2026-12-23)
 
 - **Editorial UI & responsive overhaul**: refined warm-linen and dark-mode palette, single-line sidebar navigation with subtle scrollbar, clean editorial page headers, aligned Degree Planner controls, single-line stat cards, and zero horizontal overflow on 390px mobile screens.
 - **Home Deadline Card**: replaced the sticky-note widget with a tabular-numeral deadline card featuring a one-click **Add term (.ics)** button directly on Home.
