@@ -1,24 +1,40 @@
-name: Course data correction
-description: A course, prerequisite, fee, date or rule is wrong or outdated
+name: Course or calendar correction
+description: A course, prerequisite, academic date, fee or rule is wrong or outdated
+title: "Data: "
 labels: ["data"]
 body:
+  - type: markdown
+    attributes:
+      value: Report one correction per issue. Do not include personal details, student IDs or screenshots from the student portal.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type of correction
+      options:
+        - Course, credits or prerequisite
+        - Academic calendar date
+        - Program or general education requirement
+        - Fee, grade or other rule
+    validations:
+      required: true
   - type: input
     id: item
     attributes:
-      label: What is wrong?
-      placeholder: e.g. CS 3304 prerequisite, Term 3 start date
+      label: Course or date
+      placeholder: e.g. CS 3304, 2026-27 Term 3 start date
     validations:
       required: true
   - type: textarea
     id: correct
     attributes:
       label: Correct information
+      description: Give the corrected value. Write dates as YYYY-MM-DD. Name the program if only one program is affected.
     validations:
       required: true
   - type: input
     id: source
     attributes:
-      label: Official source link (and page number)
-      description: catalog.uopeople.edu, uopeople.edu or an official UoPeople document. Forum posts cannot be used as sources.
+      label: Official source
+      description: A public link to catalog.uopeople.edu, uopeople.edu or an official UoPeople document. Include the page number for PDFs. Forum posts cannot be used as sources.
     validations:
       required: true
