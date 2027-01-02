@@ -1,32 +1,32 @@
 # Termwise
 
-An unofficial toolkit for University of the People students. I'm a UoPeople student and made it to keep track of my own terms.
+An unofficial toolkit for University of the People students, built to track terms, deadlines, grades, and degree progress offline.
 
 **[Open Termwise](https://mamun-abdu.github.io/uopeople-student-toolkit/)** · [Report a wrong course or date](https://github.com/mamun-abdu/uopeople-student-toolkit/issues/new?template=course_data_correction.yml)
 
-![The home page in Unit 7, with the deadline countdown and a checklist for each course](docs/screenshots/week.png)
+| This week (GMT-5 to local zone) | Degree planner: prerequisite map & credit timeline |
+| --- | --- |
+| ![Termwise home page showing unit deadline in local time zone](docs/screenshots/week.png) | ![Termwise prerequisite course map and credit timeline](docs/screenshots/planner-dag.png) |
 
 ## What's in it
 
-- **This week.** Unit countdown in your time zone and checklists for each course, including discussions, peer assessments and Learning Journals.
-- **Calendar.** Deadlines, final exam windows and registration dates, with .ics export and an exam review plan.
+- **This week.** Unit countdown anchored to fixed UoPeople Time (UTC-5) and formatted in your IANA time zone with a clear zone label, plus per-course checklists.
+- **Calendar.** Unit deadlines, Learning Journals, final exam windows, and registration dates with .ics export.
 - **Grades.** Course grade targets and a CGPA calculator using UoPeople's grading scale.
-- **Degree.** A shareable planner for 8 undergraduate programs that orders courses by prerequisite and estimates your final term.
-- **Writing.** Word count and citation checks, APA 7 citations, a reference sorter and a student title page.
+- **Degree.** Planner for 8 undergraduate programs with an interactive **prerequisite course map** (tap any course to highlight its dependency path), a **term-by-term credit timeline** with Honors CGPA markers, and Markdown/TSV export.
+- **Writing.** Word count, APA 7 citations, reference sorting, and a student title page.
 
-Press `/` or `Ctrl K` to search. The site can be installed and works offline after the first visit.
+Press `/` or `Ctrl K` to search. Installs as a PWA and works offline after the first visit.
 
-<img src="docs/screenshots/grades.png" width="620" alt="Course grade calculator"> <img src="docs/screenshots/phone-dark.png" width="196" alt="The home page on a phone in dark mode">
+## Data and disclaimer
 
-## Data and privacy
+Data comes from the [Undergraduate Catalog 2026-27](https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf) and public uopeople.edu course pages. Termwise is unofficial and not affiliated with University of the People; always confirm deadlines and degree audits in the official portal and syllabus.
 
-Data comes from the [Undergraduate Catalog 2026-27](https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf) and public course pages on uopeople.edu. Each file in `data/` lists its source. Termwise isn't affiliated with University of the People; confirm important details with your syllabus and the portal.
+No account and no tracking. Data stays in your browser and can be exported or cleared in settings.
 
-There's no account and no tracking. What you enter stays in your browser and can be backed up, restored or deleted from settings. The only thing sent out is a DOI, to Crossref, when you look one up. See [SECURITY.md](SECURITY.md) for security reports.
+## Run locally and test
 
-## Run it locally
-
-Plain HTML, CSS and JavaScript modules, with no build step.
+Plain HTML, CSS, and ES modules with no build step:
 
 ```bash
 git clone https://github.com/mamun-abdu/uopeople-student-toolkit.git
@@ -35,8 +35,8 @@ python3 -m http.server 5173   # open http://localhost:5173
 npm test
 ```
 
-For corrections, include an official source. See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for data corrections and [SECURITY.md](SECURITY.md) for security reports.
 
 ## License
 
-[MIT](LICENSE). The Archivo typeface is under the [SIL Open Font License](https://openfontlicense.org).
+[MIT](LICENSE). Archivo font under the [SIL Open Font License](https://openfontlicense.org).

@@ -1,5 +1,12 @@
 # Changelog
 
+## v7.0.0 (2027-01-03)
+
+- Anchored UoPeople deadlines to explicit UTC-5 ISO timestamps and added active IANA time zone labels on the home page and calendar.
+- Added an interactive prerequisite course map (completed, unlocked next, and locked) with tap-to-highlight dependency paths in the Degree planner.
+- Added a term-by-term credit timeline with catalog Honors CGPA markers and Markdown/TSV export.
+- Guarded localStorage with an in-memory fallback, added 100dvh and reduced-motion polish, and added an "Update available — Reload" service worker banner.
+
 ## v6.0.1 (2026-12-29)
 
 - Tapping the settings button again closes settings and returns to the page you were on. Settings also has a Close button.

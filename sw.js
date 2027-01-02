@@ -1,10 +1,11 @@
 // Offline support: each release is cached whole, so files from two versions never mix.
-const VERSION = "v6.0.1";
+const VERSION = "v7.0.0";
 const CACHE = "termwise-" + VERSION;
 const FILES = [
  "./",
  "index.html",
  "favicon.ico",
+ "favicon.svg",
  "manifest.webmanifest",
  "assets/apple-touch-icon.png",
  "assets/fonts/archivo.woff2",
@@ -57,7 +58,11 @@ const FILES = [
 const ours = (keys) => keys.filter((k) => k.startsWith("termwise-") && k !== CACHE);
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))));
+});
+
+self.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 // v6.0.0 and older don't know to reload after an update, so do it for them.
