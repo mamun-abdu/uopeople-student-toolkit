@@ -20,7 +20,5 @@ jobs:
         run: node -e 'const fs=require("fs"); for(const f of fs.readdirSync("data").filter(x=>x.endsWith(".json"))){ JSON.parse(fs.readFileSync("data/"+f,"utf8")); } JSON.parse(fs.readFileSync("manifest.webmanifest","utf8")); console.log("All JSON files valid");'
       - name: Syntax-check all JS modules
         run: for f in js/*.js js/lib/*.js js/views/*.js sw.js; do node --check "$f"; done
-      - name: Check course and calendar data
-        run: node --test tests/data.test.js
       - name: Run test suite
         run: npm test
