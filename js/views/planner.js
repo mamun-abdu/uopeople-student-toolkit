@@ -1,6 +1,6 @@
 import { store } from "../store.js";
-import { esc, loadData, sourceNote, toast, fmtDay, redraw, redrawSoon } from "../ui.js";
-import { assignSlots, creditSummary, openRequirements, scheduleTerms, termLabel, transferMatches, slotLabel, isTaken, programCourses } from "../lib/planner.js";
+import { esc, loadData, sourceNote, toast, copy, download, fmtDay, redraw, redrawSoon } from "../ui.js";
+import { assignSlots, creditSummary, openRequirements, scheduleTerms, termLabel, transferMatches, slotLabel, isTaken, programCourses, buildPrereqGraph, prereqPath, buildCreditTimeline, timelineToMarkdown, timelineToTsv } from "../lib/planner.js";
 import { termStatus } from "../lib/deadlines.js";
 import { encodePlan } from "../lib/share.js";
 import { defaultStart } from "../lib/progress.js";
@@ -18,6 +18,9 @@ export async function render(el) {
   st.statuses ||= {};
   const save = () => store.set("planner", st);
 
+  let selectedDag = null;
+  let latestTimeline = null;
+  let latestProgramName = "";
   // Default start: the next term that has not started yet.
   if (!st.start) st.start = defaultStart(termStatus(Date.now(), D.calendar));
 
@@ -80,6 +83,59 @@ export async function render(el) {
         (a.unassigned.length ? '<div class="note">Not counted, because no requirement is left for it: ' + esc(a.unassigned.join(", ")) + "</div>" : "") +
         "</details>" +
 
+      (() => {
+        const graph = buildPrereqGraph(program, C, st.statuses);
+        if (selectedDag && !graph.nodes.some((n) => n.code === selectedDag)) selectedDag = null;
+        const path = selectedDag ? prereqPath(graph, selectedDag) : null;
+        const selNode = selectedDag ? graph.nodes.find((n) => n.code === selectedDag) : null;
+        const doneN = graph.nodes.filter((n) => n.state === "done").length;
+        const unlockN = graph.nodes.filter((n) => n.state === "unlocked").length;
+        const lockN = graph.nodes.filter((n) => n.state === "locked").length;
+        const layersHtml = graph.layers.map((layer, idx) =>
+          '<div class="dag-col"><div class="dag-col-h">Tier ' + (idx + 1) + '</div>' +
+          layer.map((n) => {
+            const cls = ["dag-node", "is-" + n.state];
+            if (selectedDag) {
+              if (n.code === selectedDag) cls.push("is-focus");
+              else if (path.ancestors.has(n.code) || path.descendants.has(n.code)) cls.push("is-path");
+              else cls.push("is-dim");
+            }
+            return '<button type="button" class="' + cls.join(" ") + '" data-dag="' + esc(n.code) + '" aria-pressed="' + (n.code === selectedDag) + '" aria-label="' + esc(n.code + " " + n.title + " (" + n.state + ")") + '"><span class="mono">' + esc(n.code) + '</span><small>' + esc(n.title) + "</small></button>";
+          }).join("") + "</div>"
+        ).join("");
+        const selInfo = selNode
+          ? '<div class="dag-info" role="status"><b>' + esc(selNode.code) + "</b> " + esc(selNode.title) +
+            " · Needs: " + (path.ancestors.size ? esc([...path.ancestors].join(", ")) : "none") +
+            " · Unlocks: " + (path.descendants.size ? esc([...path.descendants].join(", ")) : "none") +
+            ' <button type="button" class="linkbtn" id="dagClear">Clear highlight</button></div>'
+          : '<p class="small muted">Tap any course to highlight its prerequisites and what it unlocks.</p>';
+        return '<section class="card" id="prereq-map"><div class="sect" style="margin:0 0 10px"><h2>Prerequisite map</h2><span class="dag-legend"><span class="lg done">Done (' + doneN + ')</span><span class="lg unlocked">Unlocked (' + unlockN + ')</span><span class="lg locked">Locked (' + lockN + ')</span></span></div>' +
+          selInfo + '<div class="dag-wrap" role="region" aria-label="Prerequisite course graph">' + layersHtml + "</div></section>";
+      })() +
+
+      (() => {
+        const tl = buildCreditTimeline(plan, C, sum, st.start, D.grading, program);
+        latestTimeline = tl;
+        latestProgramName = program.name;
+        const honorsHtml = tl.honors.length
+          ? '<div class="honors-bar" aria-label="Honors CGPA thresholds"><span class="small muted">Graduation: ' + tl.graduationMinCGPA.toFixed(2) + '+ CGPA</span>' +
+            tl.honors.map((h) => '<span class="honors-pill">' + esc(h.label) + " " + h.min.toFixed(2) + "+</span>").join("") + "</div>"
+          : "";
+        const bars = tl.rows.length
+          ? '<ol class="tl-list">' + tl.rows.map((r) =>
+              '<li class="tl-row' + (r.break ? " is-break" : "") + '"><div class="tl-meta"><b>' + esc(r.label) + '</b><span class="small muted">' + (r.break ? "Break term" : esc(r.courses.join(", "))) + '</span></div>' +
+              '<div class="tl-bar-wrap" aria-label="' + r.cumulative + " of " + tl.total + ' credits"><div class="tl-bar" style="width:' + r.pct + '%"></div></div>' +
+              '<div class="tl-num mono">' + r.cumulative + "/" + tl.total + " <small>(" + r.pct + "%)</small></div></li>"
+            ).join("") + "</ol>"
+          : '<p class="small muted">All ' + tl.total + " credits are already completed or in progress.</p>";
+        return '<section class="card" id="credit-timeline"><div class="sect" style="margin:0 0 10px"><h2>Credit timeline</h2><span class="inline no-print">' +
+          '<button class="btn small" id="copyTlMd" type="button" aria-label="Copy timeline as Markdown">Copy Markdown</button>' +
+          '<button class="btn small" id="dlTlMd" type="button" aria-label="Download timeline as Markdown">Download .md</button>' +
+          '<button class="btn small" id="copyTlTsv" type="button" aria-label="Copy timeline as TSV">Copy TSV</button>' +
+          '<button class="btn small" id="dlTlTsv" type="button" aria-label="Download timeline as TSV">Download .tsv</button>' +
+          "</span></div>" + honorsHtml + bars + "</section>";
+      })() +
+
       '<div class="card" id="termplan"><div class="sect" style="margin:0 0 12px"><h2>Term plan</h2><span class="inline no-print"><button class="btn small" id="sharePlan" type="button">Copy share link</button><button class="btn small" id="printPlan" type="button">Print or PDF</button></span></div><p class="print-only small">Termwise degree plan, printed ' + esc(new Date().toLocaleDateString()) + '. Unofficial. Confirm with your Program Advisor.</p>' +
         (plan.warnings.length ? '<div class="note warn">' + plan.warnings.map(esc).join("<br>") + "</div>" : "") +
         '<div class="terms">' + plan.terms.map((t) => { const l = lbl(t.offset); const k = knownTerm(l); return '<div class="term"><h3><span>' + esc(l.label) + "</span>" + (k ? '<span class="small muted">Starts ' + day(k.start) + "</span>" : "") + "</h3>" + (t.break ? '<p class="muted small">Break term</p>' : "<ul>" + t.items.map((it) => "<li>" + (it.code ? "<b class=mono>" + esc(it.code) + "</b> " + esc(C[it.code]?.title || "") + (it.slot.group && it.slot.group !== "major" ? ' <span class="small muted">(' + esc(slotLabel(it.slot, D.genEd)) + ", or another option)</span>" : it.slot.group === "major" ? ' <span class="small muted">(major elective)</span>' : "") : '<span class="muted">General elective (any course)</span>') + "</li>").join("") + "</ul>") + "</div>"; }).join("") + "</div>" +
@@ -110,6 +166,13 @@ export async function render(el) {
       return;
     }
     if (e.target.closest && e.target.closest("#printPlan")) { window.print(); return; }
+    const dagBtn = e.target.closest && e.target.closest("[data-dag]");
+    if (dagBtn) { const c = dagBtn.dataset.dag; selectedDag = selectedDag === c ? null : c; redraw(el, draw); return; }
+    if (e.target.closest && e.target.closest("#dagClear")) { selectedDag = null; redraw(el, draw); return; }
+    if (e.target.closest && e.target.closest("#copyTlMd") && latestTimeline) { copy(timelineToMarkdown(latestTimeline, latestProgramName)); return; }
+    if (e.target.closest && e.target.closest("#dlTlMd") && latestTimeline) { download("termwise-timeline.md", timelineToMarkdown(latestTimeline, latestProgramName), "text/markdown"); toast("Markdown downloaded"); return; }
+    if (e.target.closest && e.target.closest("#copyTlTsv") && latestTimeline) { copy(timelineToTsv(latestTimeline)); return; }
+    if (e.target.closest && e.target.closest("#dlTlTsv") && latestTimeline) { download("termwise-timeline.tsv", timelineToTsv(latestTimeline), "text/tab-separated-values"); toast("TSV downloaded"); return; }
     const del = e.target.closest("[data-del]");
     if (del) { st.custom.splice(+del.dataset.del, 1); save(); redraw(el, draw); return; }
     if (e.target.id === "addc") { const code = el.querySelector("#cc").value.trim(); if (!code) return; st.custom = st.custom || []; st.custom.push({ code, credits: Math.min(12, Math.max(1, Math.round(+el.querySelector("#ccr").value) || 3)), status: el.querySelector("#cst").value }); save(); redraw(el, draw); return; }

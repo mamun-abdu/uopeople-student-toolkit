@@ -157,3 +157,137 @@ export function transferMatches(transfer, assignment, openItems) {
     .filter((m) => m.courses.length && m.courses.some((c) => openCodes.has(c) || openOptions.has(c)))
     .map((m) => ({ ...m, covers: m.courses.filter((c) => openCodes.has(c) || openOptions.has(c)) }));
 }
+
+/**
+ * Build a layered prerequisite DAG for a program's fixed courses (plus their prereqs).
+ * Each node has state: "done" (completed/in-progress/transfer), "unlocked" (all prereqs taken), or "locked".
+ */
+export function buildPrereqGraph(program, courses, statuses = {}) {
+  const PC = programCourses(courses, program);
+  const codes = [];
+  const seen = new Set();
+  const add = (code) => {
+    if (!code || seen.has(code) || !PC[code]) return;
+    seen.add(code);
+    for (const p of PC[code].prereqs || []) add(p);
+    codes.push(code);
+  };
+  for (const s of program.pathway) if (s.course) add(s.course);
+
+  const depth = new Map();
+  const visiting = new Set();
+  const layerOf = (code) => {
+    if (depth.has(code)) return depth.get(code);
+    if (visiting.has(code)) return 0;
+    visiting.add(code);
+    const pres = (PC[code]?.prereqs || []).filter((p) => seen.has(p));
+    const d = pres.length ? 1 + Math.max(...pres.map(layerOf)) : 0;
+    visiting.delete(code);
+    depth.set(code, d);
+    return d;
+  };
+
+  const nodes = codes.map((code) => {
+    const c = PC[code];
+    const pres = (c?.prereqs || []).filter((p) => seen.has(p));
+    const taken = isTaken(statuses[code]);
+    const state = taken ? "done" : pres.every((p) => isTaken(statuses[p])) ? "unlocked" : "locked";
+    return { code, title: c?.title || code, credits: c?.credits || 3, prereqs: pres, state, layer: layerOf(code) };
+  });
+
+  const maxLayer = nodes.reduce((m, n) => Math.max(m, n.layer), 0);
+  const layers = Array.from({ length: maxLayer + 1 }, () => []);
+  for (const n of nodes) layers[n.layer].push(n);
+
+  const edges = [];
+  for (const n of nodes) for (const p of n.prereqs) edges.push([p, n.code]);
+  return { nodes, layers, edges };
+}
+
+/** Return upstream prerequisite codes (ancestors) and downstream unlocked codes (descendants) for a course. */
+export function prereqPath(graph, code) {
+  const byCode = new Map(graph.nodes.map((n) => [n.code, n]));
+  const ancestors = new Set(), descendants = new Set();
+  if (!byCode.has(code)) return { ancestors, descendants };
+  const walkUp = (c) => {
+    for (const p of byCode.get(c)?.prereqs || []) {
+      if (!ancestors.has(p)) { ancestors.add(p); walkUp(p); }
+    }
+  };
+  const walkDown = (c) => {
+    for (const [from, to] of graph.edges) {
+      if (from === c && !descendants.has(to)) { descendants.add(to); walkDown(to); }
+    }
+  };
+  walkUp(code);
+  walkDown(code);
+  return { ancestors, descendants };
+}
+
+/** Program degree level ("Associate" or "Bachelor") for honors lookup in data/grading.json. */
+export function programLevel(program) {
+  return /^as-/i.test(program?.id || "") ? "Associate" : "Bachelor";
+}
+
+/**
+ * Build a term-by-term credit progression timeline with Honors thresholds from data/grading.json.
+ */
+export function buildCreditTimeline(plan, courses, sum, start, grading, program) {
+  let cumulative = sum.earned + sum.progress;
+  const rows = (plan.terms || []).map((t) => {
+    const lbl = termLabel(start.year, start.term, t.offset);
+    const added = t.break ? 0 : t.items.reduce((s, it) => s + (courses[it.code]?.credits ?? 3), 0);
+    cumulative = Math.min(sum.total, cumulative + added);
+    const pct = sum.total ? Math.round((cumulative / sum.total) * 100) : 100;
+    return {
+      offset: t.offset,
+      label: lbl.label,
+      break: !!t.break,
+      courses: t.break ? [] : t.items.map((it) => it.code || "General elective"),
+      added,
+      cumulative,
+      pct,
+    };
+  });
+  const level = programLevel(program);
+  const honors = (grading?.honors?.[level] || []).map((h) => ({ min: h.min, label: h.label }));
+  const graduationMinCGPA = grading?.graduationMinCGPA ?? null;
+  return { total: sum.total, startingCredits: sum.earned + sum.progress, rows, level, honors, graduationMinCGPA };
+}
+
+function safeTsvCell(v) {
+  let s = String(v ?? "").replace(/[\t\r\n]+/g, " ");
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return s;
+}
+
+/** Export term-by-term credit timeline as Markdown. */
+export function timelineToMarkdown(timeline, programName = "Degree Plan") {
+  const lines = [
+    "# " + programName + " — Credit Timeline",
+    "",
+    "Starting credits: " + timeline.startingCredits + " / " + timeline.total + ".",
+    timeline.honors.length
+      ? "Honors CGPA thresholds (" + timeline.level + "): " + timeline.honors.map((h) => h.label + " >= " + h.min.toFixed(2)).join(", ") + "."
+      : "",
+    "",
+    "| Term | Courses | Credits | Cumulative | Progress |",
+    "| --- | --- | ---: | ---: | ---: |",
+    ...timeline.rows.map((r) => "| " + r.label + " | " + (r.break ? "Break" : r.courses.join(", ")) + " | +" + r.added + " | " + r.cumulative + "/" + timeline.total + " | " + r.pct + "% |"),
+  ].filter((l, i, arr) => l !== "" || (i > 0 && arr[i - 1] !== ""));
+  return lines.join("\n") + "\n";
+}
+
+/** Export term-by-term credit timeline as TSV (safe for spreadsheets). */
+export function timelineToTsv(timeline) {
+  const head = ["Term", "Courses", "Credits", "Cumulative", "Total", "Progress%"].join("\t");
+  const body = timeline.rows.map((r) => [
+    safeTsvCell(r.label),
+    safeTsvCell(r.break ? "Break" : r.courses.join(", ")),
+    String(r.added),
+    String(r.cumulative),
+    String(timeline.total),
+    r.pct + "%",
+  ].join("\t"));
+  return [head, ...body].join("\n") + "\n";
+}

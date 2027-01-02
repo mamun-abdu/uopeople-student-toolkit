@@ -211,19 +211,34 @@ route();
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   const sw = navigator.serviceWorker;
-  let had = !!sw.controller, used = false;
-  for (const t of ["pointerdown", "keydown"]) document.addEventListener(t, () => { used = true; }, { capture: true, passive: true });
-  // A newer version took over. Reload now if the page was just opened, otherwise at the next page change.
+  const banner = $("#updateBanner"), reloadBtn = $("#reloadApp");
+  let waitingWorker = null;
+  const showUpdate = (w) => {
+    waitingWorker = w || waitingWorker;
+    if (banner) banner.hidden = false;
+  };
+  if (reloadBtn) {
+    reloadBtn.addEventListener("click", () => {
+      if (waitingWorker) waitingWorker.postMessage({ type: "SKIP_WAITING" });
+      else location.reload();
+    });
+  }
+  let had = !!sw.controller;
   sw.addEventListener("controllerchange", () => {
     if (!had) { had = true; return; }
-    if (!used || document.hidden) location.reload(); else stale = true;
+    location.reload();
   });
   sw.register("sw.js").then((reg) => {
-    // Installed apps stay open for days, so look for updates when they come back.
+    if (reg.waiting && sw.controller) showUpdate(reg.waiting);
+    reg.addEventListener("updatefound", () => {
+      const installing = reg.installing;
+      if (!installing) return;
+      installing.addEventListener("statechange", () => {
+        if (installing.state === "installed" && sw.controller) showUpdate(installing);
+      });
+    });
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) { if (stale) location.reload(); return; }
-      if (!document.activeElement?.matches("input,textarea,select")) used = false;
-      reg.update().catch(() => {});
+      if (!document.hidden) reg.update().catch(() => {});
     });
   }).catch(() => {});
 }
