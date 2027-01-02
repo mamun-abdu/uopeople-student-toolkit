@@ -8,29 +8,25 @@ An unofficial toolkit for University of the People students. I'm a UoPeople stud
 
 ## What's in it
 
-- **This week.** The time left in the unit, in your own time zone, and a checklist for each course. Discussion replies and peer assessments have 1-2-3 counters. Learning Journals follow their later deadline, and you can see how each past unit went.
-- **Calendar.** Unit and Learning Journal deadlines, the final exam window and registration dates. You can download the deadlines as an .ics file. Exam prep spreads your review over the days before finals.
-- **Grades.** The score you need on what's left in a course, and a CGPA calculator that uses UoPeople's scale, honors ranges and course-load limits.
-- **Degree.** A planner for the 8 undergraduate programs in the 2026–27 catalog. It puts remaining courses in prerequisite order and estimates your final term. You can share a plan as a link. The course list covers 106 courses with credits and prerequisites.
-- **Writing.** A draft check for word count and mismatched citations, an APA 7 citation tool that includes course slides, a reference sorter and a student title page.
+- **This week.** Unit countdown in your time zone and checklists for each course, including discussions, peer assessments and Learning Journals.
+- **Calendar.** Deadlines, final exam windows and registration dates, with .ics export and an exam review plan.
+- **Grades.** Course grade targets and a CGPA calculator using UoPeople's grading scale.
+- **Degree.** A shareable planner for 8 undergraduate programs that orders courses by prerequisite and estimates your final term.
+- **Writing.** Word count and citation checks, APA 7 citations, a reference sorter and a student title page.
 
-Press `/` or `Ctrl K` to search. The site works offline after the first visit and can be installed from your browser.
+Press `/` or `Ctrl K` to search. The site can be installed and works offline after the first visit.
 
 <img src="docs/screenshots/grades.png" width="620" alt="Course grade calculator"> <img src="docs/screenshots/phone-dark.png" width="196" alt="The home page on a phone in dark mode">
 
-## Where the data comes from
+## Data and privacy
 
-Courses, pathways, grades, fees and dates are taken from the [Undergraduate Catalog 2026–27](https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf) and a few course pages on uopeople.edu. Each file in `data/` records its source and when it was last checked.
+Data comes from the [Undergraduate Catalog 2026-27](https://catalog.uopeople.edu/wp-content/uploads/2026/09/UG-Catalog-AY2026-2027-September-Updates.pdf) and public course pages on uopeople.edu. Each file in `data/` lists its source. Termwise isn't affiliated with University of the People; confirm important details with your syllabus and the portal.
 
-Termwise isn't affiliated with or endorsed by University of the People. Check anything important against your syllabus, the catalog and the portal.
-
-## Privacy
-
-There's no account and no tracking. What you enter stays in your browser. The only thing sent out is a DOI, to Crossref, when you look one up. You can back up, restore or delete your data from settings. See [SECURITY.md](SECURITY.md) to report a security problem.
+There's no account and no tracking. What you enter stays in your browser and can be backed up, restored or deleted from settings. The only thing sent out is a DOI, to Crossref, when you look one up. See [SECURITY.md](SECURITY.md) for security reports.
 
 ## Run it locally
 
-It's plain HTML, CSS and JavaScript modules with no build step.
+Plain HTML, CSS and JavaScript modules, with no build step.
 
 ```bash
 git clone https://github.com/mamun-abdu/uopeople-student-toolkit.git
@@ -39,7 +35,7 @@ python3 -m http.server 5173   # open http://localhost:5173
 npm test
 ```
 
-Corrections to course data are welcome if you include the official source. See [CONTRIBUTING.md](CONTRIBUTING.md).
+For corrections, include an official source. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
