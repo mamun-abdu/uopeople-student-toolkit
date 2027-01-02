@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { weeklyDeadline, learningJournalDeadline, termStatus, termIcs, termStartMs, formatInZone, foldLine, nextAt } from "../js/lib/deadlines.js";
+import { fromUo, uoIso, parseUoIso, formatDeadline, unitDue } from "../js/lib/deadlines.js";
 
 const calendar = JSON.parse(readFileSync(new URL("../data/calendar.json", import.meta.url)));
 
@@ -73,4 +74,46 @@ test("line folding keeps multi-byte characters intact", () => {
   const folded = foldLine(long);
   for (const l of folded.split("\r\n")) assert.ok(new TextEncoder().encode(l).length <= 75);
   assert.equal(folded.replace(/\r\n /g, ""), long);
+});
+
+test("explicit UTC-5 ISO anchoring and Wed 23:55 GMT-5 conversions across timezones and DST", () => {
+  // Winter (EST in New York): Wed Nov 18, 2026 23:55 GMT-5 -> Thu Nov 19 04:55 UTC -> Thu Nov 19 10:55 Asia/Dhaka
+  const estWed = parseUoIso("2026-11-18T23:55:00-05:00");
+  assert.equal(estWed, fromUo(2026, 10, 18, 23, 55));
+  assert.equal(uoIso(2026, 10, 18, 23, 55), "2026-11-18T23:55:00-05:00");
+  assert.equal(formatInZone(estWed, "Asia/Dhaka"), "Thu 10:55");
+  assert.equal(formatInZone(estWed, "UTC"), "Thu 04:55");
+  assert.equal(formatInZone(estWed, "America/New_York"), "Wed 23:55");
+  assert.equal(formatDeadline(estWed, "Asia/Dhaka", { weekday: "short", hour: "numeric", minute: "2-digit" }).label, "Thu 10:55 AM (Asia/Dhaka)");
+  assert.equal(formatDeadline(estWed, "UTC", { weekday: "short", hour: "numeric", minute: "2-digit" }).label, "Thu 4:55 AM (UTC)");
+
+  // Spring DST boundary in New York (DST starts Sun Mar 14, 2027)
+  const beforeSpring = parseUoIso("2027-03-10T23:55:00-05:00");
+  const afterSpring = parseUoIso("2027-03-17T23:55:00-05:00");
+  assert.equal(formatInZone(beforeSpring, "America/New_York"), "Wed 23:55");
+  assert.equal(formatInZone(afterSpring, "America/New_York"), "Thu 00:55");
+  assert.equal(formatInZone(beforeSpring, "Asia/Dhaka"), "Thu 10:55");
+  assert.equal(formatInZone(afterSpring, "Asia/Dhaka"), "Thu 10:55");
+  assert.equal(formatInZone(beforeSpring, "UTC"), "Thu 04:55");
+  assert.equal(formatInZone(afterSpring, "UTC"), "Thu 04:55");
+
+  // Fall DST boundary in New York (DST ends Sun Nov 1, 2026)
+  const beforeFall = parseUoIso("2026-10-28T23:55:00-05:00");
+  const afterFall = parseUoIso("2026-11-04T23:55:00-05:00");
+  assert.equal(formatInZone(beforeFall, "America/New_York"), "Thu 00:55");
+  assert.equal(formatInZone(afterFall, "America/New_York"), "Wed 23:55");
+  assert.equal(formatInZone(beforeFall, "Asia/Dhaka"), "Thu 10:55");
+  assert.equal(formatInZone(afterFall, "Asia/Dhaka"), "Thu 10:55");
+
+  // Unit 8 of Term 2 (starts Thu Nov 12, 2026 -> Unit 8 closes Wed Jan 6, 2027 23:55 GMT-5)
+  const term2Start = termStartMs({ start: "2026-11-12" });
+  const unit8Due = unitDue(term2Start, 8);
+  assert.equal(unit8Due, parseUoIso("2027-01-06T23:55:00-05:00"));
+  assert.equal(formatInZone(unit8Due, "Asia/Dhaka"), "Thu 10:55");
+  assert.equal(formatInZone(unit8Due, "UTC"), "Thu 04:55");
+  assert.equal(formatInZone(unit8Due, "America/New_York"), "Wed 23:55");
+
+  // Reject ambiguous timestamps without explicit -05:00 offset
+  assert.throws(() => parseUoIso("2026-11-18T23:55:00"), RangeError);
+  assert.throws(() => parseUoIso("2026-11-18T23:55:00Z"), RangeError);
 });

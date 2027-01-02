@@ -34,7 +34,7 @@ export async function render(el) {
     el.innerHTML =
       '<dl class="facts">' + (n ? item(n.kind === "exam" ? "Final exams close" : "Unit " + n.unit + " (Term " + n.term.term + ")", n.due) + item("Unit " + j.unit + " Learning Journal", j.due) : item("End of the UoPeople week", weeklyDeadline(now))) + '<div><dt>UoPeople Time now</dt><dd data-clock>' + esc(fmtTime(now, "Etc/GMT+5", SHORT)) + "</dd></div></dl>" +
       '<div class="row"><div><label for="tz">Show times in</label>' + zoneSelect(tz) + '</div><div><label for="term">Term</label><select id="term">' + cal.terms.map((x) => '<option value="' + x.term + '"' + (x.term === pick ? " selected" : "") + ">Term " + x.term + ", starts " + fmtDay(x.start, { month: "short", day: "numeric", year: "numeric" }) + (ts?.inTerm && ts.term.term === x.term ? " (now)" : "") + "</option>").join("") + "</select></div></div>" +
-      '<section class="card"><h2>Term ' + t.term + ' deadlines</h2>' +
+      '<section class="card"><h2>Term ' + t.term + ' deadlines <span class="tz-tag" data-tz="' + esc(tz) + '">' + esc(tz) + '</span></h2>' +
       '<div class="inline"><button class="btn primary" type="button" id="ics">Download for my calendar</button><label class="inline"><input type="checkbox" id="lj"' + (journals ? " checked" : "") + "> Include Learning Journals</label></div>" +
       '' +
       '<div class="table-wrap"><table class="sched"><thead><tr><th>Unit</th><th>Opens</th><th>Work due</th><th>Learning Journal due</th></tr></thead><tbody>' + rows +

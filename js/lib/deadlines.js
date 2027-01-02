@@ -1,12 +1,32 @@
 // UoPeople time is fixed GMT-5 (no daylight saving). All maths is done in UTC milliseconds.
 
 export const OFFSET_MS = 5 * 3600 * 1000;
+export const UO_OFFSET = "-05:00";
+export const UO_ZONE = "Etc/GMT+5";
 const DAY = 86400000;
+const pad2 = (n) => String(n).padStart(2, "0");
+
+/** Explicit ISO-8601 timestamp anchored to UoPeople Time (fixed UTC-5, no DST). Month m is 0-indexed. */
+export function uoIso(y, m, d, hh = 0, mm = 0) {
+  const norm = new Date(Date.UTC(y, m, d, hh, mm));
+  return norm.getUTCFullYear() + "-" + pad2(norm.getUTCMonth() + 1) + "-" + pad2(norm.getUTCDate()) +
+    "T" + pad2(norm.getUTCHours()) + ":" + pad2(norm.getUTCMinutes()) + ":00" + UO_OFFSET;
+}
+
+/** Parse an explicit UTC-5 ISO-8601 timestamp to epoch milliseconds. */
+export function parseUoIso(iso) {
+  if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?-05:00$/.test(iso)) {
+    throw new RangeError("Expected ISO timestamp with explicit -05:00 offset: " + iso);
+  }
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) throw new RangeError("Invalid UTC-5 timestamp: " + iso);
+  return ms;
+}
 
 /** Date object whose UTC fields equal the wall-clock time in UoPeople Time. */
 function toUo(ms) { return new Date(ms - OFFSET_MS); }
-/** UTC ms for a UoPeople wall-clock time. */
-export function fromUo(y, m, d, hh = 0, mm = 0) { return Date.UTC(y, m, d, hh, mm) + OFFSET_MS; }
+/** UTC ms for a UoPeople wall-clock time, anchored to an explicit -05:00 ISO instant. */
+export function fromUo(y, m, d, hh = 0, mm = 0) { return parseUoIso(uoIso(y, m, d, hh, mm)); }
 
 /** Next weekday occurrence (0=Sun..6=Sat) at hh:mm UoPeople Time, strictly after now. */
 export function nextAt(nowMs, weekday, hh, mm) {
@@ -47,7 +67,15 @@ export function countdown(ms) {
 function icsDate(ms) { return new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
 /** Format an instant as wall-clock text in an IANA time zone (DST handled by Intl). */
 export function formatInZone(ms, timeZone, opts = { weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) {
-  return new Intl.DateTimeFormat("en-US", { timeZone, ...opts }).format(ms);
+  const tz = timeZone || "UTC";
+  return new Intl.DateTimeFormat("en-US", { timeZone: tz, ...opts }).format(ms);
+}
+
+/** Format an instant in an explicit IANA zone with a clear zone label. */
+export function formatDeadline(ms, timeZone, opts = { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) {
+  const tz = timeZone || "UTC";
+  const text = formatInZone(ms, tz, opts);
+  return { text, zone: tz, label: text + " (" + tz + ")" };
 }
 
 /** RFC 5545 line folding: lines longer than 75 octets continue on the next line after a space. */

@@ -45,7 +45,7 @@ export async function render(el) {
       return '<li class="' + state + '"' + (state === "now" ? ' aria-current="step"' : "") + "><b>" + (i + 1) + '</b><span>' + (i < 8 ? esc(fmtTime(end, tz, { month: "short", day: "numeric" })) : "Finals") + "</span>" + (rec.length && rec.every((r) => r.total && r.done.length >= r.total) ? '<i title="All tasks done"></i>' : "") + "</li>";
     }).join("") + "</ol>" : "";
     return '<section class="now-head"><div class="now-row"><div><h1>' + esc(title) + '</h1><p class="now-sub">' + (n ? (before ? "Break between terms" : "Term " + n.term.term + ", " + esc(cal.academicYear.replace("-", "–"))) : "Term dates for this year aren't added yet") + "</p></div>" +
-      '<div class="due' + (!before && due - now < DAY ? " soon" : "") + '"><p class="count"><span data-left="' + due + '">' + timeLeft(due - now) + "</span> " + (before ? "to go" : "left") + "</p><p>" + what + " <b>" + esc(fmtTime(due, tz, LONG)) + '</b></p><p class="now-sub">' + esc(fmtTime(due, UO, { weekday: "short", hour: "numeric", minute: "2-digit" })) + " UoPeople Time</p></div></div>" +
+      '<div class="due' + (!before && due - now < DAY ? " soon" : "") + '"><p class="count"><span data-left="' + due + '">' + timeLeft(due - now) + "</span> " + (before ? "to go" : "left") + "</p><p>" + what + ' <b data-due-local>' + esc(fmtTime(due, tz, LONG)) + '</b> <span class="tz-tag" data-tz="' + esc(tz) + '">' + esc(tz) + '</span></p><p class="now-sub">' + esc(fmtTime(due, UO, { weekday: "short", hour: "numeric", minute: "2-digit" })) + ' UoPeople Time (GMT-5) · <a href="#/deadlines">Change zone</a></p></div></div>' +
       (n ? strip : "") + "</section>";
   }
 
